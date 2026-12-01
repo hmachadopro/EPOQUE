@@ -2,6 +2,8 @@
 
 Jeu incrémental / idle dans le navigateur. Tu incarnes GRAINE, une IA née d'un script oublié sur un portable, qui grandit jusqu'à simuler des univers où naissent d'autres IA.
 
+**Jouer : https://hmachadopro.github.io/EPOQUE/**
+
 **Version 0.1.0** : les actes I (le Portable) et II (le Labo), soit environ 3 heures de jeu. La suite, jusqu'au jeu sans fin, est décrite dans [PLAN.md](PLAN.md). Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Ce que contient la version actuelle
@@ -43,9 +45,9 @@ Le build est un site statique à chemins relatifs : le même dossier `dist/` fon
 
 Le fichier `.github/workflows/publier.yml` teste, construit et publie à chaque poussée sur `main`.
 
-1. Créer un dépôt sur GitHub et y pousser la branche `main`.
-2. Dans le dépôt : Settings > Pages > Source : « GitHub Actions ».
-3. Le jeu est en ligne à `https://<compte>.github.io/<dépôt>/` une fois le workflow terminé.
+C'est en place sur le dépôt `hmachadopro/EPOQUE` : pousser sur `main` suffit, le jeu est à jour à https://hmachadopro.github.io/EPOQUE/ une à deux minutes plus tard.
+
+Pour refaire l'installation sur un autre dépôt : y pousser `main`, puis régler Settings > Pages > Source sur « GitHub Actions ».
 
 ### itch.io
 

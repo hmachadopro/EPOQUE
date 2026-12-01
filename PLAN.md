@@ -1,7 +1,7 @@
 # ÉPOQUES — cahier des charges et plan
 
 > Titre de travail. Jeu incrémental / idle sur le thème de l'IA, jouable sans fin.
-> Statut : **plan validé, jalons J1 à J7 terminés, J8 terminé sauf la publication.**
+> Statut : **plan validé, MVP terminé (jalons J1 à J8), v0.1.0 en ligne sur https://hmachadopro.github.io/EPOQUE/. Prochaine étape : J9.**
 
 ## 1. Objectif
 
@@ -186,11 +186,11 @@ Chaque jalon dure 1 à 3 h et se termine par quelque chose qui tourne.
 - [x] **J5 — Journal.** Moteur de déclencheurs et textes des actes I et II. *Visible : l'histoire se déroule en jouant.*
 - [x] **J6 — Réentraînement.** Prestige 1, Intuitions, arbre à 6 nœuds. *Visible : un deuxième cycle nettement plus rapide.*
 - [x] **J7 — Interface.** Identité visuelle terminal, mise en page mobile, navigation clavier, contrastes.
-- [ ] **J8 — Équilibrage et mise en ligne.** Simulateur sans interface (script qui joue 3 h en 1 s), tests des formules, publication. **→ v0.1**
+- [x] **J8 — Équilibrage et mise en ligne.** Simulateur sans interface (script qui joue 3 h en 1 s), tests des formules, publication. **→ v0.1**
   - [x] Simulateur (`npm run simuler`) et garde-fous d'équilibrage dans les tests
   - [x] Réglage : partie complète en 3 h 04 simulées (4 h 52 avant réglage), ordre du journal corrigé
   - [x] Version 0.1.0, CHANGELOG, build à chemins relatifs vérifié en local, workflow GitHub Pages prêt
-  - [ ] Premier commit, puis publication (GitHub Pages, itch.io ou les deux) : en attente de décision
+  - [x] Publication sur GitHub Pages le 2026-12-01 : https://hmachadopro.github.io/EPOQUE/ (dépôt `hmachadopro/EPOQUE`, redéployé à chaque poussée sur `main`)
 
 ### Vers l'infini
 
