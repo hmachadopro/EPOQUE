@@ -11,7 +11,7 @@ export type EffetNoeud =
   | { type: "hors-ligne"; heures: number }
   /** Calcul offert au début de chaque cycle. */
   | { type: "depart"; calcul: number }
-  /** Bonus de production par Intuition gagnée depuis le début (0,05 = +5 % chacune). */
+  /** Bonus de production par Intuition gagnée dans l'ère, dépensée ou non (0,05 = +5 % chacune). */
   | { type: "production-par-intuition"; part: number }
   /** Les paliers de quantité multiplient par ce nombre au lieu de 2. */
   | { type: "paliers"; base: number };

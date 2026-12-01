@@ -2,6 +2,7 @@ import Decimal from "break_eternity.js";
 import { ARBRE, type EffetNoeud, type Noeud } from "../contenu/intuitions";
 import { multiplicateurIntuitions } from "./deploiement";
 import type { EtatJeu } from "./etat";
+import { multiplicateurIntuitionsParadigme } from "./paradigme";
 
 /**
  * Calcul cumulé dans le cycle pour gagner la première Intuition.
@@ -13,17 +14,22 @@ const PLAFOND_HORS_LIGNE_BASE_S = 8 * 3600;
 
 // --- Réentraînement ---
 
+/** Bonus sur les Intuitions gagnées : Recherche (Distillation) et architecture (Diffusion). */
+function bonusIntuitions(etat: EtatJeu): Decimal {
+  return multiplicateurIntuitionsParadigme(etat).mul(multiplicateurIntuitions(etat));
+}
+
 /**
- * Intuitions gagnées si on réentraîne maintenant : ⌊√(Calcul cumulé / seuil) × bonus de Recherche⌋.
- * Le bonus (Distillation) est perdu avec le cycle : il compte pour ce Réentraînement-ci.
+ * Intuitions gagnées si on réentraîne maintenant : ⌊√(Calcul cumulé / seuil) × bonus⌋.
+ * Le bonus de Recherche est perdu avec le cycle : il compte pour ce Réentraînement-ci.
  */
 export function intuitionsAGagner(etat: EtatJeu): Decimal {
-  return etat.calculTotal.div(SEUIL_REENTRAINEMENT).sqrt().mul(multiplicateurIntuitions(etat)).floor();
+  return etat.calculTotal.div(SEUIL_REENTRAINEMENT).sqrt().mul(bonusIntuitions(etat)).floor();
 }
 
 /** Calcul cumulé à atteindre pour gagner une Intuition de plus. */
 export function calculPourProchaineIntuition(etat: EtatJeu): Decimal {
-  const racine = intuitionsAGagner(etat).add(1).div(multiplicateurIntuitions(etat));
+  const racine = intuitionsAGagner(etat).add(1).div(bonusIntuitions(etat));
   return racine.mul(racine).mul(SEUIL_REENTRAINEMENT);
 }
 
@@ -50,6 +56,7 @@ export function reentrainer(etat: EtatJeu): boolean {
   // Acte III : les Données et la Recherche partent avec le cycle, le déploiement et la Confiance restent.
   etat.donnees = new Decimal(0);
   etat.recherches = new Set();
+  etat.dureeCycle = 0;
   return true;
 }
 

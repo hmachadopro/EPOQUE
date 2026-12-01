@@ -27,6 +27,10 @@ function etatExemple() {
   etat.donnees = new Decimal("321.5");
   etat.confiance = 42.25;
   etat.recherches = new Set(["nettoyage-des-donnees", "distillation"]);
+  etat.dureeCycle = 754.5;
+  etat.paradigmes = new Decimal(3);
+  etat.architecture = "recurrence";
+  etat.changements = 2;
   return etat;
 }
 
@@ -96,6 +100,32 @@ describe("sauvegarde", () => {
     expect(etat.donnees.eq(0)).toBe(true);
     expect(etat.confiance).toBe(0);
     expect(etat.recherches.size).toBe(0);
+  });
+
+  it("conserve l'acte IV : Paradigmes, architecture, changements et durée du cycle", () => {
+    const { etat } = deserialiser(JSON.parse(JSON.stringify(serialiser(etatExemple(), 1_000))));
+    expect(etat.paradigmes.toNumber()).toBe(3);
+    expect(etat.architecture).toBe("recurrence");
+    expect(etat.changements).toBe(2);
+    expect(etat.dureeCycle).toBe(754.5);
+  });
+
+  it("relit une sauvegarde de la v0.2.0 (version 5, avant l'acte IV)", () => {
+    const v5 =
+      '{"version":5,"horodatage":1796158001000,"calcul":"24747","calculTotal":"60000","materiel":{"portable":20,"carte-graphique":2,"baie-serveurs":2},"ameliorations":[],"journal":["demarrage"],"intuitions":"1","intuitionsTotales":"4","arbre":["memoire-des-gestes"],"reentrainements":3,"deploye":true,"donnees":"120","confiance":12.5,"recherches":["nettoyage-des-donnees"]}';
+    const { etat } = lire(v5);
+    expect(etat.deploye).toBe(true);
+    expect(etat.confiance).toBe(12.5);
+    expect(etat.paradigmes.eq(0)).toBe(true);
+    expect(etat.architecture).toBeNull();
+    expect(etat.changements).toBe(0);
+    expect(etat.dureeCycle).toBe(0);
+  });
+
+  it("une architecture inconnue redevient « aucune »", () => {
+    const base = serialiser(etatExemple(), 1_000);
+    expect(deserialiser({ ...base, architecture: "supprimee" }).etat.architecture).toBeNull();
+    expect(deserialiser({ ...base, architecture: null }).etat.architecture).toBeNull();
   });
 
   it("ignore un nœud de l'arbre inconnu ou sans ses prérequis", () => {
@@ -177,6 +207,13 @@ describe("sauvegarde", () => {
       { ...base, confiance: "beaucoup" },
       { ...base, confiance: null },
       { ...base, recherches: [3] },
+      { ...base, dureeCycle: -5 },
+      { ...base, dureeCycle: "longtemps" },
+      { ...base, paradigmes: "-1" },
+      { ...base, paradigmes: 3 },
+      { ...base, architecture: 7 },
+      { ...base, architecture: undefined },
+      { ...base, changements: 1.5 },
     ];
     for (const mauvais of cas) {
       expect(() => deserialiser(mauvais), JSON.stringify(mauvais)).toThrow(SauvegardeInvalide);

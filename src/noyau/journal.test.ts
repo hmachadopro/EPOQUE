@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import Decimal from "break_eternity.js";
 import { AMELIORATIONS } from "../contenu/ameliorations";
+import { ARCHITECTURES } from "../contenu/architectures";
 import { GENERATEURS } from "../contenu/generateurs";
 import { ARBRE } from "../contenu/intuitions";
 import { JOURNAL } from "../contenu/journal";
@@ -118,6 +119,7 @@ describe("catalogue du journal", () => {
       if (d.type === "amelioration") expect(ameliorations.has(d.cible), entree.id).toBe(true);
       if (d.type === "noeud") expect(ARBRE.some((n) => n.id === d.cible), entree.id).toBe(true);
       if (d.type === "recherche") expect(RECHERCHES.some((r) => r.id === d.cible), entree.id).toBe(true);
+      if (d.type === "architecture") expect(ARCHITECTURES.some((a) => a.id === d.cible), entree.id).toBe(true);
     }
   });
 
@@ -132,7 +134,12 @@ describe("catalogue du journal", () => {
     etat.donnees = new Decimal(1e9);
     etat.confiance = 1e6;
     for (const recherche of RECHERCHES) etat.recherches.add(recherche.id);
-    debloquerJournal(etat);
+    etat.changements = 10;
+    // Une seule architecture est active à la fois : on les adopte l'une après l'autre.
+    for (const architecture of ARCHITECTURES) {
+      etat.architecture = architecture.id;
+      debloquerJournal(etat);
+    }
     expect(etat.journal.length).toBe(JOURNAL.length);
   });
 });

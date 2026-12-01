@@ -27,12 +27,23 @@ export interface EtatJeu {
   journal: string[];
   /** Intuitions disponibles à dépenser dans l'arbre. */
   intuitions: Decimal;
-  /** Intuitions gagnées depuis le début de la partie, dépensées ou non. */
+  /** Intuitions gagnées depuis le début de l'ère (le dernier Changement de paradigme), dépensées ou non. */
   intuitionsTotales: Decimal;
   /** Identifiants des nœuds achetés dans l'arbre d'Intuitions. */
   arbre: Set<string>;
-  /** Nombre de Réentraînements effectués. */
+  /** Nombre de Réentraînements effectués depuis le début de la partie. */
   reentrainements: number;
+  /** Temps de jeu écoulé dans le cycle en cours, en secondes (absences comprises). */
+  dureeCycle: number;
+
+  // --- Conservé d'une ère à l'autre (acte IV) : un Changement de paradigme efface tout ce qui précède,
+  //     sauf le journal, la mise en ligne, la Confiance et le compte des Réentraînements ---
+  /** Paradigmes accumulés. */
+  paradigmes: Decimal;
+  /** Identifiant de l'architecture active, ou `null` avant le premier Changement de paradigme. */
+  architecture: string | null;
+  /** Nombre de Changements de paradigme effectués. */
+  changements: number;
 }
 
 export function creerEtat(): EtatJeu {
@@ -50,6 +61,10 @@ export function creerEtat(): EtatJeu {
     intuitionsTotales: new Decimal(0),
     arbre: new Set(),
     reentrainements: 0,
+    dureeCycle: 0,
+    paradigmes: new Decimal(0),
+    architecture: null,
+    changements: 0,
   };
 }
 

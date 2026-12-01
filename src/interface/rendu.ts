@@ -172,7 +172,8 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
     montrer(ligneDebit, production.gt(0));
     ecrire(affichagePerte, perte(etat).toFixed(4));
     ecrire(gainClic, `+${formater(valeurClic(etat), "debit")} par clic`);
-    ecrire(affichageCycle, `cycle ${etat.reentrainements + 1}`);
+    const cycle = `cycle ${etat.reentrainements + 1}`;
+    ecrire(affichageCycle, etat.changements > 0 ? `ère ${etat.changements + 1} · ${cycle}` : cycle);
     actualiserTitre();
     const base = basePaliers(etat);
 

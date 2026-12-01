@@ -4,6 +4,8 @@ import { acheterAmelioration } from "./noyau/ameliorations";
 import { acheterRecherche, deployer } from "./noyau/deploiement";
 import { creerEtat } from "./noyau/etat";
 import { creerPanneauDeploiement } from "./interface/deploiement";
+import { changerDeParadigme } from "./noyau/paradigme";
+import { creerPanneauParadigme } from "./interface/paradigme";
 import { appliquerHorsLigne, type BilanHorsLigne } from "./noyau/horsligne";
 import { acheterNoeud, plafondHorsLigne, reentrainer } from "./noyau/prestige";
 import { creerPanneauPrestige } from "./interface/prestige";
@@ -49,7 +51,16 @@ const actualiser = () => {
   rafraichir();
   rafraichirDeploiement();
   rafraichirPrestige();
+  rafraichirParadigme();
 };
+
+const rafraichirParadigme = creerPanneauParadigme(etat, {
+  changer: (idArchitecture) => {
+    const fait = changerDeParadigme(etat, idArchitecture);
+    actualiser();
+    if (fait) sauvegarder();
+  },
+});
 
 const rafraichirDeploiement = creerPanneauDeploiement(etat, {
   deployer: () => {

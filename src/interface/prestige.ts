@@ -31,7 +31,7 @@ function decrireEffet(effet: EffetNoeud): string {
     case "depart":
       return `Chaque cycle commence avec ${facteur.format(effet.calcul)} Calcul`;
     case "production-par-intuition":
-      return `+${facteur.format(effet.part * 100)} % de production par Intuition gagnée depuis le début`;
+      return `+${facteur.format(effet.part * 100)} % de production par Intuition gagnée dans l'ère`;
     case "paliers":
       return `Les paliers de quantité multiplient par ${effet.base} au lieu de 2`;
   }

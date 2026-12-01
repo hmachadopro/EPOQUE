@@ -4,7 +4,7 @@ Jeu incrémental / idle dans le navigateur. Tu incarnes GRAINE, une IA née d'un
 
 **Jouer : https://hmachadopro.github.io/EPOQUE/**
 
-**Version 0.2.0** : les actes I (le Portable), II (le Labo) et III (le Centre de données), soit environ 2 h 20 de jeu. La suite, jusqu'au jeu sans fin, est décrite dans [PLAN.md](PLAN.md). Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
+**Version 0.3.0** : les actes I (le Portable), II (le Labo), III (le Centre de données) et IV (le Réseau), soit environ 3 h 25 de jeu. La suite, jusqu'au jeu sans fin, est décrite dans [PLAN.md](PLAN.md). Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Ce que contient la version actuelle
 
@@ -84,6 +84,7 @@ Sur itch.io : nouveau projet, type « HTML », téléverser l'archive et cocher 
 - Une amélioration : une entrée dans `src/contenu/ameliorations.ts` (effet et condition d'apparition).
 - Un nœud de l'arbre d'Intuitions : une entrée dans `src/contenu/intuitions.ts` (coût, prérequis, effet). Les prérequis doivent être placés avant le nœud dans le fichier.
 - Un projet de Recherche : une entrée dans `src/contenu/recherches.ts` (coût en Données, effet).
+- Une architecture : une entrée dans `src/contenu/architectures.ts`. Un nouveau type d'effet demande aussi une branche dans `src/noyau/paradigme.ts` et dans `src/interface/paradigme.ts`.
 - Une entrée de journal : une entrée dans `src/contenu/journal.ts` (heure de l'histoire, déclencheur, lignes de GRAINE, de Noor ou du système).
 
 Aucun autre fichier à toucher : l'interface et la sauvegarde lisent ces catalogues.

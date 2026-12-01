@@ -538,6 +538,40 @@ h3 {
   background: color-mix(in srgb, var(--voix-noor) 12%, transparent);
 }
 
+/* ───────── Changement de paradigme ───────── */
+
+/* Les architectures se choisissent comme des boutons radio : la retenue est pleine, les autres éteintes. */
+.architecture {
+  background: transparent;
+  border-color: var(--trait);
+}
+
+.architecture[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.architecture .cout {
+  color: var(--accent);
+}
+
+#changer-paradigme {
+  margin-top: var(--e3);
+  color: var(--voix-noor);
+  border-color: var(--voix-noor);
+}
+
+#changer-paradigme:hover {
+  background: color-mix(in srgb, var(--voix-noor) 12%, transparent);
+}
+
+#changer-paradigme[aria-disabled="true"] {
+  color: var(--discret);
+  border-color: var(--trait);
+  background: transparent;
+  cursor: not-allowed;
+}
+
 #deployer[aria-disabled="true"] {
   color: var(--discret);
   border-color: var(--trait);

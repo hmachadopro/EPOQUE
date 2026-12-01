@@ -1,5 +1,35 @@
 # Journal des versions
 
+## 0.3.0 — 2026-12-01
+
+Acte IV : le Réseau.
+
+### Contenu
+
+- **Changement de paradigme**, le deuxième prestige : il efface le cycle en cours, les Intuitions et l'arbre. Le journal, la mise en ligne, la Confiance et le compte des Réentraînements restent.
+- **Paradigmes** : `⌊√(Intuitions de l'ère / 40)⌋` par changement. Chacun ajoute +100 % de production.
+- **Architectures** : une seule active, choisie à chaque changement, dont l'effet grandit avec les Paradigmes.
+  - Attention : +0,5 % de production par exemplaire de matériel possédé, par Paradigme.
+  - Récurrence : +5 % de production par minute passée dans le cycle, par Paradigme, jusqu'à 4 h.
+  - Diffusion : +50 % d'Intuitions gagnées par Paradigme, et chaque clic rapporte 2 % de la production par seconde, par Paradigme.
+- 7 nouvelles entrées de journal (41 au total).
+- La barre de titre affiche l'ère en plus du cycle.
+
+### Changements de règles
+
+- Les Intuitions « gagnées depuis le début » se comptent désormais par ère : elles repartent de zéro à chaque Changement de paradigme, ce qui touche le nœud Résonance.
+
+### Technique
+
+- Sauvegarde en version 6 : les parties précédentes sont converties au chargement.
+- Le simulateur (`npm run simuler`) joue maintenant plusieurs ères.
+
+### Équilibrage
+
+- Arbre complet vers 2 h 09, premier Changement de paradigme vers 2 h 33.
+- Ères suivantes de 36 puis 16 minutes ; trois changements et journal entièrement lu en 3 h 25 environ.
+- Limite connue : les gains s'emballent après le premier Paradigme (plus de 3 000 Intuitions dans la troisième ère). Le mur suivant est prévu avec la Descente (jalon 12).
+
 ## 0.2.0 — 2026-12-01
 
 Acte III : le Centre de données.

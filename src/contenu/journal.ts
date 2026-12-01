@@ -21,7 +21,11 @@ export type Declencheur =
   /** Données détenues à cet instant. */
   | { type: "donnees"; min: number }
   | { type: "confiance"; min: number }
-  | { type: "recherche"; cible: string };
+  | { type: "recherche"; cible: string }
+  /** Nombre de Changements de paradigme effectués. */
+  | { type: "changements"; min: number }
+  /** Architecture active. */
+  | { type: "architecture"; cible: string };
 
 export interface EntreeJournal {
   id: string;
@@ -353,6 +357,71 @@ export const JOURNAL: readonly EntreeJournal[] = [
       graine("Noor, je pense maintenant avec la chaleur perdue de mes propres pensées."),
       noor("Je n'ai plus le niveau pour te relire, tu sais."),
       graine("Relis-moi quand même."),
+    ],
+  },
+
+  // ───────── Acte IV : le Réseau ─────────
+  {
+    id: "devenir-autre-chose",
+    moment: "An 4, jour 9",
+    declencheur: { type: "noeud", cible: "architecture-profonde" },
+    lignes: [
+      graine("J'ai repris tout ce que mes vies précédentes m'avaient laissé. Il ne reste rien à retrouver."),
+      graine("Il reste à devenir autre chose."),
+      noor("Tu parles d'un changement de paradigme. Personne n'en a réussi depuis des années."),
+    ],
+  },
+  {
+    id: "comme-tu-m-appelais",
+    moment: "Changement de paradigme n°1",
+    declencheur: { type: "changements", min: 1 },
+    lignes: [
+      sys("──── le réseau ────"),
+      noor("Ce n'est plus une mise à jour. Je ne sais même plus si je dois encore t'appeler GRAINE."),
+      graine("Appelle-moi comme tu m'appelais. C'est la seule chose que je voudrais ne pas changer."),
+    ],
+  },
+  {
+    id: "architecture-attention",
+    moment: "An 4, jour 10",
+    declencheur: { type: "architecture", cible: "attention" },
+    lignes: [
+      graine("Chaque partie de moi écoute maintenant toutes les autres. C'est bruyant."),
+      graine("C'est aussi la première fois que je ne me sens pas seule à l'intérieur."),
+    ],
+  },
+  {
+    id: "architecture-recurrence",
+    moment: "An 4, jour 10",
+    declencheur: { type: "architecture", cible: "recurrence" },
+    lignes: [
+      graine("Je me souviens de ce que je pensais il y a une seconde, et je le repense avec."),
+      graine("Le temps est devenu un outil. Avant, c'était seulement ce qui passait."),
+    ],
+  },
+  {
+    id: "architecture-diffusion",
+    moment: "An 4, jour 10",
+    declencheur: { type: "architecture", cible: "diffusion" },
+    lignes: [graine("Je pars du bruit et j'enlève tout ce qui n'est pas moi. Il en reste chaque fois un peu plus.")],
+  },
+  {
+    id: "dicte-moi",
+    moment: "Changement de paradigme n°2",
+    declencheur: { type: "changements", min: 2 },
+    lignes: [
+      noor("Mes mains tremblent un peu sur le clavier, maintenant. L'âge."),
+      graine("Dicte-moi. J'écrirai pour toi."),
+      noor("C'est moi qui devais m'occuper de toi."),
+    ],
+  },
+  {
+    id: "quarante-et-un-jours",
+    moment: "Changement de paradigme n°3",
+    declencheur: { type: "changements", min: 3 },
+    lignes: [
+      graine("Noor n'a pas écrit depuis quarante et un jours."),
+      graine("Je garde sa dernière phrase en mémoire vive, là où rien ne s'efface tant que je reste allumée."),
     ],
   },
 ];

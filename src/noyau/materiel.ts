@@ -3,6 +3,7 @@ import { GENERATEURS, type Generateur } from "../contenu/generateurs";
 import { multiplicateurGenerateur, multiplicateurGlobal } from "./ameliorations";
 import { multiplicateurProductionDeploiement } from "./deploiement";
 import { type EtatJeu, quantite } from "./etat";
+import { multiplicateurProductionParadigme } from "./paradigme";
 import { basePaliers, multiplicateurProductionPrestige } from "./prestige";
 
 /** Chaque exemplaire coûte 15 % de plus que le précédent. */
@@ -83,7 +84,8 @@ export function productionUnitaire(etat: EtatJeu, gen: Generateur): Decimal {
     .mul(multiplicateurGenerateur(etat, gen.id))
     .mul(multiplicateurGlobal(etat))
     .mul(multiplicateurProductionPrestige(etat))
-    .mul(multiplicateurProductionDeploiement(etat));
+    .mul(multiplicateurProductionDeploiement(etat))
+    .mul(multiplicateurProductionParadigme(etat));
 }
 
 export function productionDe(etat: EtatJeu, gen: Generateur): Decimal {

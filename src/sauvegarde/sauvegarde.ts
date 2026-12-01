@@ -1,5 +1,6 @@
 import Decimal from "break_eternity.js";
 import { AMELIORATIONS } from "../contenu/ameliorations";
+import { ARCHITECTURES } from "../contenu/architectures";
 import { GENERATEURS } from "../contenu/generateurs";
 import { ARBRE } from "../contenu/intuitions";
 import { RECHERCHES } from "../contenu/recherches";
@@ -10,7 +11,7 @@ import { entreeJournal } from "../noyau/journal";
  * Version du schéma de sauvegarde. À chaque changement de forme :
  * incrémenter, puis ajouter dans MIGRATIONS la fonction qui convertit l'ancienne version.
  */
-export const VERSION = 5;
+export const VERSION = 6;
 
 export interface Sauvegarde {
   version: number;
@@ -29,6 +30,10 @@ export interface Sauvegarde {
   donnees: string;
   confiance: number;
   recherches: string[];
+  dureeCycle: number;
+  paradigmes: string;
+  architecture: string | null;
+  changements: number;
 }
 
 export class SauvegardeInvalide extends Error {}
@@ -45,7 +50,23 @@ const MIGRATIONS: Migrations = {
   3: (ancienne) => ({ ...ancienne, intuitions: "0", intuitionsTotales: "0", arbre: [], reentrainements: 0 }),
   // v4 → v5 (jalon J9) : acte III, déploiement, Données, Confiance et Recherche.
   4: (ancienne) => ({ ...ancienne, deploye: false, donnees: "0", confiance: 0, recherches: [] }),
+  // v5 → v6 (jalon J10) : acte IV, Changement de paradigme et architectures.
+  5: (ancienne) => ({ ...ancienne, dureeCycle: 0, paradigmes: "0", architecture: null, changements: 0 }),
 };
+
+function lireEntier(valeur: unknown, champ: string): number {
+  if (typeof valeur !== "number" || !Number.isSafeInteger(valeur) || valeur < 0) {
+    throw new SauvegardeInvalide(`Champ « ${champ} » incorrect.`);
+  }
+  return valeur;
+}
+
+function lireDuree(valeur: unknown, champ: string): number {
+  if (typeof valeur !== "number" || !Number.isFinite(valeur) || valeur < 0) {
+    throw new SauvegardeInvalide(`Champ « ${champ} » incorrect.`);
+  }
+  return valeur;
+}
 
 function lireListe(valeur: unknown, champ: string): string[] {
   if (!Array.isArray(valeur) || valeur.some((id) => typeof id !== "string")) {
@@ -71,6 +92,10 @@ export function serialiser(etat: EtatJeu, maintenant: number): Sauvegarde {
     donnees: etat.donnees.toString(),
     confiance: etat.confiance,
     recherches: [...etat.recherches],
+    dureeCycle: etat.dureeCycle,
+    paradigmes: etat.paradigmes.toString(),
+    architecture: etat.architecture,
+    changements: etat.changements,
   };
 }
 
@@ -168,6 +193,17 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
   for (const recherche of RECHERCHES) {
     if (recherches.includes(recherche.id)) etat.recherches.add(recherche.id);
   }
+
+  etat.dureeCycle = lireDuree(brut.dureeCycle, "dureeCycle");
+  etat.paradigmes = lireDecimal(brut.paradigmes, "paradigmes");
+  etat.changements = lireEntier(brut.changements, "changements");
+
+  const architecture = brut.architecture;
+  if (architecture !== null && typeof architecture !== "string") {
+    throw new SauvegardeInvalide("Champ « architecture » incorrect.");
+  }
+  // Une architecture retirée du jeu redevient « aucune » : les Paradigmes gardent leur bonus de base.
+  etat.architecture = ARCHITECTURES.some((a) => a.id === architecture) ? architecture : null;
   return { etat, horodatage };
 }
 

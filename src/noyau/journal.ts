@@ -23,6 +23,10 @@ export function declencheurRempli(etat: EtatJeu, declencheur: Declencheur): bool
       return etat.confiance >= declencheur.min;
     case "recherche":
       return etat.recherches.has(declencheur.cible);
+    case "changements":
+      return etat.changements >= declencheur.min;
+    case "architecture":
+      return etat.architecture === declencheur.cible;
   }
 }
 

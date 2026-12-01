@@ -3,6 +3,7 @@ import { multiplicateurClic, partClicProduction } from "./ameliorations";
 import { avancerDeploiement } from "./deploiement";
 import { type EtatJeu, gagner } from "./etat";
 import { productionParSeconde } from "./materiel";
+import { partClicParadigme } from "./paradigme";
 import { multiplicateurClicPrestige } from "./prestige";
 
 const PAS_LONG_S = 10;
@@ -11,8 +12,8 @@ const PAS_MAX = 200;
 /** Calcul gagné par clic : une base multipliée, plus une part de la production par seconde. */
 export function valeurClic(etat: EtatJeu): Decimal {
   const base = new Decimal(multiplicateurClic(etat) * multiplicateurClicPrestige(etat));
-  const part = partClicProduction(etat);
-  return part > 0 ? base.add(productionParSeconde(etat).mul(part)) : base;
+  const part = partClicParadigme(etat).add(partClicProduction(etat));
+  return part.gt(0) ? base.add(productionParSeconde(etat).mul(part)) : base;
 }
 
 /** Un clic = un pas de gradient. */
@@ -25,11 +26,14 @@ export function avancer(etat: EtatJeu, dtSecondes: number): void {
   if (dtSecondes <= 0) return;
   // En ligne, les Données montent pendant l'absence et font monter la production avec elles :
   // on découpe les longues durées pour que le calcul hors-ligne reste proche du jeu en direct.
-  const pas = etat.deploye && dtSecondes > PAS_LONG_S ? Math.min(PAS_MAX, Math.ceil(dtSecondes / PAS_LONG_S)) : 1;
+  // Même raison pour l'architecture Récurrence, dont le bonus monte avec la durée du cycle.
+  const evolutif = etat.deploye || etat.architecture === "recurrence";
+  const pas = evolutif && dtSecondes > PAS_LONG_S ? Math.min(PAS_MAX, Math.ceil(dtSecondes / PAS_LONG_S)) : 1;
   const duree = dtSecondes / pas;
   for (let i = 0; i < pas; i++) {
     gagner(etat, productionParSeconde(etat).mul(duree));
     avancerDeploiement(etat, duree);
+    etat.dureeCycle += duree;
   }
 }
 
