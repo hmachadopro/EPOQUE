@@ -1,0 +1,112 @@
+# ÉPOQUES
+
+Jeu incrémental / idle dans le navigateur. Tu incarnes GRAINE, une IA née d'un script oublié sur un portable, qui grandit jusqu'à simuler des univers où naissent d'autres IA.
+
+**Version 0.1.0** : les actes I (le Portable) et II (le Labo), soit environ 3 heures de jeu. La suite, jusqu'au jeu sans fin, est décrite dans [PLAN.md](PLAN.md). Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
+
+## Ce que contient la version actuelle
+
+- Clic « Entraîner » et 5 générateurs, 15 améliorations, paliers de quantité, achat ×1 / ×10 / ×max.
+- Journal narratif de 24 entrées, déclenchées par la progression.
+- Réentraînement (prestige) contre des Intuitions, arbre permanent à 6 nœuds.
+- Sauvegarde automatique, export et import par code, progression hors-ligne.
+- Nombres sans plafond, affichés en français.
+- Interface « terminal » pour ordinateur et téléphone, thème sombre et clair.
+
+## Lancer le projet
+
+Il faut Node 20 ou plus récent.
+
+```powershell
+npm install
+```
+
+```powershell
+npm run dev
+```
+
+Le jeu s'ouvre sur `http://localhost:5173`.
+
+| Commande | Effet |
+|---|---|
+| `npm run dev` | Serveur de développement avec rechargement à chaud |
+| `npm test` | Tests des règles du jeu (Vitest) |
+| `npm run build` | Vérification des types puis build dans `dist/` |
+| `npm run preview` | Sert le build de `dist/` en local, pour le vérifier avant publication |
+| `npm run simuler` | Joue une partie complète sans interface et imprime son déroulé |
+
+## Publier
+
+Le build est un site statique à chemins relatifs : le même dossier `dist/` fonctionne partout.
+
+### GitHub Pages
+
+Le fichier `.github/workflows/publier.yml` teste, construit et publie à chaque poussée sur `main`.
+
+1. Créer un dépôt sur GitHub et y pousser la branche `main`.
+2. Dans le dépôt : Settings > Pages > Source : « GitHub Actions ».
+3. Le jeu est en ligne à `https://<compte>.github.io/<dépôt>/` une fois le workflow terminé.
+
+### itch.io
+
+Construire puis zipper le contenu de `dist/` :
+
+```powershell
+npm run build
+```
+
+```powershell
+Compress-Archive -Path dist\* -DestinationPath epoques-0.1.0.zip -Force
+```
+
+Sur itch.io : nouveau projet, type « HTML », téléverser l'archive et cocher « This file will be played in the browser ».
+
+### Avant chaque version
+
+1. `npm test` et `npm run build` passent.
+2. `npm run simuler` donne des durées raisonnables (voir Équilibrage).
+3. Le numéro de version est mis à jour dans `package.json` (il s'affiche en bas de page) et dans `CHANGELOG.md`.
+4. Si la forme de la sauvegarde a changé, une migration existe (voir Sauvegarde).
+
+## Organisation du code
+
+- `src/noyau/` : état du jeu, boucle, règles (coûts, paliers, production, clic, prestige, journal). Aucun accès au DOM, tout est testable.
+- `src/contenu/` : données pures (générateurs, améliorations, arbre d'Intuitions, journal).
+- `src/sauvegarde/` : sérialisation, validation, migrations de version, accès au stockage du navigateur.
+- `src/interface/` : affichage, panneaux et formatage des nombres.
+- `outils/` : scripts de développement (rapport de simulation).
+
+## Ajouter du contenu
+
+- Un générateur : une entrée dans `src/contenu/generateurs.ts`.
+- Une amélioration : une entrée dans `src/contenu/ameliorations.ts` (effet et condition d'apparition).
+- Un nœud de l'arbre d'Intuitions : une entrée dans `src/contenu/intuitions.ts` (coût, prérequis, effet). Les prérequis doivent être placés avant le nœud dans le fichier.
+- Une entrée de journal : une entrée dans `src/contenu/journal.ts` (heure de l'histoire, déclencheur, lignes de GRAINE, de Noor ou du système).
+
+Aucun autre fichier à toucher : l'interface et la sauvegarde lisent ces catalogues.
+
+## Équilibrage
+
+`npm run simuler` joue une partie complète avec un joueur moyen : 3 clics par seconde pendant les 10 premières minutes de chaque cycle, achat du générateur le plus rentable, Réentraînement dès que le gain paie le prochain nœud de l'arbre. Mesures de la version 0.1.0 :
+
+| Étape | Temps de jeu |
+|---|---|
+| Premier Réentraînement | 1 h 03 |
+| Cycles suivants | 19 à 31 minutes chacun |
+| Arbre complet, journal entièrement lu | 3 h 04 |
+
+`src/noyau/equilibrage.test.ts` sert de garde-fou dans `npm test` : le premier Réentraînement doit arriver entre 30 minutes et 2 heures, et le deuxième cycle doit être nettement plus court. Si ces tests cassent après un changement de coût, c'est le rythme du jeu qui a bougé.
+
+## Sauvegarde
+
+- La partie est enregistrée dans le navigateur toutes les 30 secondes et à chaque fois que l'onglet est quitté.
+- Au retour, la production de l'absence est créditée, dans la limite de 8 heures (24 avec le nœud Rêve éveillé).
+- « Exporter » donne un code texte à garder ou à coller dans un autre navigateur avec « Importer ».
+- Changer la forme de la sauvegarde : incrémenter `VERSION` dans `src/sauvegarde/sauvegarde.ts` et ajouter la migration correspondante, pour que les anciennes parties restent lisibles.
+
+## Interface
+
+- Identité « terminal » : police à chasse fixe, journal en console, titres de section écrits comme des commentaires.
+- Toutes les couleurs, espacements et tailles sont des variables en tête de `src/interface/style.css`. Thème sombre par défaut, thème clair si le système est réglé ainsi.
+- Deux colonnes à partir de 896 px de large (le journal, le compteur et le bouton restent en vue), une seule en dessous.
+- Accessibilité : contrastes de texte d'au moins 5,3:1 dans les deux thèmes, tout se joue au clavier, cibles tactiles d'au moins 44 px, animations coupées si le système demande moins de mouvement.

@@ -1,0 +1,122 @@
+import Decimal from "break_eternity.js";
+import { ARBRE, type EffetNoeud, type Noeud } from "../contenu/intuitions";
+import type { EtatJeu } from "./etat";
+
+/**
+ * Calcul cumulé dans le cycle pour gagner la première Intuition.
+ * Réglé par simulation : un joueur simple l'atteint en une heure environ (voir equilibrage.test.ts).
+ */
+export const SEUIL_REENTRAINEMENT = 1e7;
+
+const PLAFOND_HORS_LIGNE_BASE_S = 8 * 3600;
+
+// --- Réentraînement ---
+
+/** Intuitions gagnées si on réentraîne maintenant : ⌊√(Calcul cumulé / seuil)⌋. */
+export function intuitionsAGagner(etat: EtatJeu): Decimal {
+  return etat.calculTotal.div(SEUIL_REENTRAINEMENT).sqrt().floor();
+}
+
+/** Calcul cumulé à atteindre pour gagner une Intuition de plus. */
+export function calculPourProchaineIntuition(etat: EtatJeu): Decimal {
+  const suivante = intuitionsAGagner(etat).add(1);
+  return suivante.mul(suivante).mul(SEUIL_REENTRAINEMENT);
+}
+
+export function peutReentrainer(etat: EtatJeu): boolean {
+  return intuitionsAGagner(etat).gte(1);
+}
+
+/**
+ * Efface le cycle (Calcul, matériel, améliorations) contre des Intuitions.
+ * Le journal, les Intuitions et l'arbre sont conservés.
+ */
+export function reentrainer(etat: EtatJeu): boolean {
+  const gain = intuitionsAGagner(etat);
+  if (gain.lt(1)) return false;
+
+  etat.intuitions = etat.intuitions.add(gain);
+  etat.intuitionsTotales = etat.intuitionsTotales.add(gain);
+  etat.reentrainements += 1;
+
+  etat.calcul = new Decimal(calculDeDepart(etat));
+  etat.calculTotal = new Decimal(0);
+  etat.materiel = {};
+  etat.ameliorations = new Set();
+  return true;
+}
+
+// --- Arbre d'Intuitions ---
+
+export function possedeNoeud(etat: EtatJeu, noeud: Noeud): boolean {
+  return etat.arbre.has(noeud.id);
+}
+
+/** Tous les prérequis sont acquis (le nœud lui-même peut l'être aussi). */
+export function prerequisRemplis(etat: EtatJeu, noeud: Noeud): boolean {
+  return noeud.prerequis.every((id) => etat.arbre.has(id));
+}
+
+export function peutAcheterNoeud(etat: EtatJeu, noeud: Noeud): boolean {
+  return !possedeNoeud(etat, noeud) && prerequisRemplis(etat, noeud) && etat.intuitions.gte(noeud.cout);
+}
+
+export function acheterNoeud(etat: EtatJeu, noeud: Noeud): boolean {
+  if (!peutAcheterNoeud(etat, noeud)) return false;
+  etat.intuitions = etat.intuitions.sub(noeud.cout);
+  etat.arbre.add(noeud.id);
+  return true;
+}
+
+// --- Effets de l'arbre, lus par le reste du noyau ---
+
+function* effetsActifs(etat: EtatJeu): Generator<EffetNoeud> {
+  for (const noeud of ARBRE) {
+    if (possedeNoeud(etat, noeud)) yield noeud.effet;
+  }
+}
+
+export function multiplicateurProductionPrestige(etat: EtatJeu): Decimal {
+  let facteur = new Decimal(1);
+  for (const effet of effetsActifs(etat)) {
+    if (effet.type === "production") facteur = facteur.mul(effet.facteur);
+    if (effet.type === "production-par-intuition") {
+      facteur = facteur.mul(etat.intuitionsTotales.mul(effet.part).add(1));
+    }
+  }
+  return facteur;
+}
+
+export function multiplicateurClicPrestige(etat: EtatJeu): number {
+  let facteur = 1;
+  for (const effet of effetsActifs(etat)) {
+    if (effet.type === "clic") facteur *= effet.facteur;
+  }
+  return facteur;
+}
+
+/** Durée maximale de progression hors-ligne, en secondes. */
+export function plafondHorsLigne(etat: EtatJeu): number {
+  let plafond = PLAFOND_HORS_LIGNE_BASE_S;
+  for (const effet of effetsActifs(etat)) {
+    if (effet.type === "hors-ligne") plafond = Math.max(plafond, effet.heures * 3600);
+  }
+  return plafond;
+}
+
+/** Ce par quoi chaque palier de quantité multiplie la production (2 sans l'arbre). */
+export function basePaliers(etat: EtatJeu): number {
+  let base = 2;
+  for (const effet of effetsActifs(etat)) {
+    if (effet.type === "paliers") base = Math.max(base, effet.base);
+  }
+  return base;
+}
+
+export function calculDeDepart(etat: EtatJeu): number {
+  let depart = 0;
+  for (const effet of effetsActifs(etat)) {
+    if (effet.type === "depart") depart += effet.calcul;
+  }
+  return depart;
+}

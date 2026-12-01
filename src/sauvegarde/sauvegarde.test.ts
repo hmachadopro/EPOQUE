@@ -1,0 +1,184 @@
+import { describe, expect, it } from "vitest";
+import Decimal from "break_eternity.js";
+import { creerEtat } from "../noyau/etat";
+import {
+  deserialiser,
+  exporter,
+  importer,
+  lire,
+  migrer,
+  SauvegardeInvalide,
+  serialiser,
+  VERSION,
+} from "./sauvegarde";
+
+function etatExemple() {
+  const etat = creerEtat();
+  etat.calcul = new Decimal("1234.5");
+  etat.calculTotal = new Decimal("98765.25");
+  etat.materiel = { portable: 12, "carte-graphique": 3 };
+  etat.ameliorations = new Set(["taux-apprentissage", "pate-thermique"]);
+  etat.journal = ["demarrage", "premier-portable", "premiers-sons"];
+  etat.intuitions = new Decimal(4);
+  etat.intuitionsTotales = new Decimal(7);
+  etat.arbre = new Set(["memoire-des-gestes", "doigte"]);
+  etat.reentrainements = 3;
+  return etat;
+}
+
+describe("sauvegarde", () => {
+  it("un aller-retour redonne le même état", () => {
+    const sauvegarde = serialiser(etatExemple(), 1_000);
+    const { etat, horodatage } = deserialiser(JSON.parse(JSON.stringify(sauvegarde)));
+    expect(horodatage).toBe(1_000);
+    expect(etat.calcul.toNumber()).toBe(1234.5);
+    expect(etat.calculTotal.toNumber()).toBe(98765.25);
+    expect(etat.materiel).toEqual({ portable: 12, "carte-graphique": 3 });
+    expect([...etat.ameliorations].sort()).toEqual(["pate-thermique", "taux-apprentissage"]);
+  });
+
+  it("relit une vraie sauvegarde du jalon J3 (version 1, sans améliorations)", () => {
+    const v1 =
+      '{"version":1,"horodatage":1796155882464,"calcul":"16","calculTotal":"131","materiel":{"portable":1,"carte-graphique":1}}';
+    const { etat, horodatage } = lire(v1);
+    expect(horodatage).toBe(1796155882464);
+    expect(etat.calcul.toNumber()).toBe(16);
+    expect(etat.materiel).toEqual({ portable: 1, "carte-graphique": 1 });
+    expect(etat.ameliorations.size).toBe(0);
+  });
+
+  it("relit une vraie sauvegarde du jalon J4 (version 2, sans journal)", () => {
+    const v2 =
+      '{"version":2,"horodatage":1796156165234,"calcul":"170.01241945263598","calculTotal":"920.0374300000075","materiel":{"portable":12,"carte-graphique":2},"ameliorations":["taux-apprentissage"]}';
+    const { etat } = lire(v2);
+    expect(etat.materiel).toEqual({ portable: 12, "carte-graphique": 2 });
+    expect([...etat.ameliorations]).toEqual(["taux-apprentissage"]);
+    expect(etat.journal).toEqual([]);
+  });
+
+  it("conserve le prestige : Intuitions, arbre et nombre de Réentraînements", () => {
+    const { etat } = deserialiser(JSON.parse(JSON.stringify(serialiser(etatExemple(), 1_000))));
+    expect(etat.intuitions.toNumber()).toBe(4);
+    expect(etat.intuitionsTotales.toNumber()).toBe(7);
+    expect([...etat.arbre]).toEqual(["memoire-des-gestes", "doigte"]);
+    expect(etat.reentrainements).toBe(3);
+  });
+
+  it("relit une sauvegarde du jalon J5 (version 3, sans prestige)", () => {
+    const v3 =
+      '{"version":3,"horodatage":1796156339000,"calcul":"23","calculTotal":"60","materiel":{"portable":1},"ameliorations":[],"journal":["demarrage","premiers-sons","premier-portable"]}';
+    const { etat } = lire(v3);
+    expect(etat.journal).toEqual(["demarrage", "premiers-sons", "premier-portable"]);
+    expect(etat.intuitions.eq(0)).toBe(true);
+    expect(etat.arbre.size).toBe(0);
+    expect(etat.reentrainements).toBe(0);
+  });
+
+  it("ignore un nœud de l'arbre inconnu ou sans ses prérequis", () => {
+    const base = serialiser(etatExemple(), 1_000);
+    const { etat } = deserialiser({ ...base, arbre: ["resonance", "memoire-des-gestes", "invente"] });
+    expect([...etat.arbre]).toEqual(["memoire-des-gestes"]);
+  });
+
+  it("garde l'ordre du journal, sans doublon ni entrée inconnue", () => {
+    const base = serialiser(etatExemple(), 1_000);
+    expect(deserialiser(base).etat.journal).toEqual(["demarrage", "premier-portable", "premiers-sons"]);
+    const { etat } = deserialiser({ ...base, journal: ["le-chat", "supprimee", "demarrage", "le-chat"] });
+    expect(etat.journal).toEqual(["le-chat", "demarrage"]);
+  });
+
+  it("ignore une amélioration inconnue ou en double", () => {
+    const base = serialiser(etatExemple(), 1_000);
+    const { etat } = deserialiser({ ...base, ameliorations: ["mini-lots", "mini-lots", "supprimee"] });
+    expect([...etat.ameliorations]).toEqual(["mini-lots"]);
+  });
+
+  it("conserve les nombres au-delà de 10^308", () => {
+    const etat = creerEtat();
+    etat.calcul = new Decimal("3.5e5000");
+    etat.calculTotal = new Decimal("1e1000000000000");
+    const relu = lire(JSON.stringify(serialiser(etat, 0))).etat;
+    expect(relu.calcul.eq("3.5e5000")).toBe(true);
+    expect(relu.calculTotal.eq("1e1000000000000")).toBe(true);
+  });
+
+  it("porte le numéro de version courant", () => {
+    expect(serialiser(creerEtat(), 0).version).toBe(VERSION);
+  });
+
+  it("le code d'export se réimporte", () => {
+    const code = exporter(etatExemple(), 42);
+    expect(code).toMatch(/^[A-Za-z0-9+/=]+$/);
+    const { etat, horodatage } = importer(`  ${code}\n`);
+    expect(horodatage).toBe(42);
+    expect(etat.materiel.portable).toBe(12);
+  });
+
+  it("refuse ce qui n'est pas une sauvegarde", () => {
+    for (const mauvais of [null, 12, "texte", [], {}]) {
+      expect(() => deserialiser(mauvais)).toThrow(SauvegardeInvalide);
+    }
+    expect(() => lire("{pas du json")).toThrow(SauvegardeInvalide);
+    expect(() => importer("")).toThrow(SauvegardeInvalide);
+    expect(() => importer("ceci n'est pas du base64 !")).toThrow(SauvegardeInvalide);
+    expect(() => importer(btoa("bonjour"))).toThrow(SauvegardeInvalide);
+  });
+
+  it("refuse les valeurs trafiquées", () => {
+    const base = serialiser(etatExemple(), 1_000);
+    const cas: object[] = [
+      { ...base, calcul: "-5" },
+      { ...base, calcul: "NaN" },
+      { ...base, calcul: 12 },
+      { ...base, calculTotal: "Infinity" },
+      { ...base, horodatage: "hier" },
+      { ...base, materiel: null },
+      { ...base, materiel: { portable: -1 } },
+      { ...base, materiel: { portable: 2.5 } },
+      { ...base, materiel: { portable: "beaucoup" } },
+      { ...base, ameliorations: "mini-lots" },
+      { ...base, ameliorations: [1, 2] },
+      { ...base, ameliorations: undefined },
+      { ...base, journal: "demarrage" },
+      { ...base, journal: [null] },
+      { ...base, intuitions: "-1" },
+      { ...base, intuitionsTotales: 7 },
+      { ...base, arbre: {} },
+      { ...base, reentrainements: -2 },
+      { ...base, reentrainements: 1.5 },
+      { ...base, reentrainements: "3" },
+    ];
+    for (const mauvais of cas) {
+      expect(() => deserialiser(mauvais), JSON.stringify(mauvais)).toThrow(SauvegardeInvalide);
+    }
+  });
+
+  it("ignore un générateur inconnu sans échouer", () => {
+    const base = serialiser(etatExemple(), 1_000);
+    const { etat } = deserialiser({ ...base, materiel: { portable: 2, "truc-supprime": 9 } });
+    expect(etat.materiel).toEqual({ portable: 2 });
+  });
+});
+
+describe("migrations", () => {
+  const migrations = {
+    1: (s: Record<string, unknown>) => ({ ...s, ajoutV2: true }),
+    2: (s: Record<string, unknown>) => ({ ...s, ajoutV3: "oui" }),
+  };
+
+  it("enchaîne les migrations jusqu'à la version cible", () => {
+    expect(migrer({ version: 1, a: 1 }, migrations, 3)).toEqual({ version: 3, a: 1, ajoutV2: true, ajoutV3: "oui" });
+    expect(migrer({ version: 2, a: 1 }, migrations, 3)).toEqual({ version: 3, a: 1, ajoutV3: "oui" });
+  });
+
+  it("ne touche pas une sauvegarde déjà à jour", () => {
+    expect(migrer({ version: 3, a: 1 }, migrations, 3)).toEqual({ version: 3, a: 1 });
+  });
+
+  it("refuse une version future, absente ou sans migration", () => {
+    expect(() => migrer({ version: 4 }, migrations, 3)).toThrow(/plus récente/);
+    expect(() => migrer({}, migrations, 3)).toThrow(SauvegardeInvalide);
+    expect(() => migrer({ version: 1.5 }, migrations, 3)).toThrow(SauvegardeInvalide);
+    expect(() => migrer({ version: 1 }, {}, 3)).toThrow(/Migration manquante/);
+  });
+});

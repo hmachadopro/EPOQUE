@@ -1,0 +1,101 @@
+import Decimal from "break_eternity.js";
+import { GENERATEURS, type Generateur } from "../contenu/generateurs";
+import { multiplicateurGenerateur, multiplicateurGlobal } from "./ameliorations";
+import { type EtatJeu, quantite } from "./etat";
+import { basePaliers, multiplicateurProductionPrestige } from "./prestige";
+
+/** Chaque exemplaire coûte 15 % de plus que le précédent. */
+export const CROISSANCE_COUT = 1.15;
+
+// --- Coûts ---
+
+/** Coût du prochain exemplaire quand on en possède déjà `possedes`. */
+export function coutSuivant(gen: Generateur, possedes: number): Decimal {
+  return new Decimal(gen.coutBase).mul(Decimal.pow(CROISSANCE_COUT, possedes));
+}
+
+/** Coût de `n` exemplaires d'un coup (somme d'une suite géométrique). */
+export function coutLot(gen: Generateur, possedes: number, n: number): Decimal {
+  // Cas à part : la formule générale ajoute une erreur d'arrondi qui refuserait un achat au prix exact.
+  if (n === 1) return coutSuivant(gen, possedes);
+  return coutSuivant(gen, possedes)
+    .mul(Decimal.pow(CROISSANCE_COUT, n).sub(1))
+    .div(CROISSANCE_COUT - 1);
+}
+
+/** Nombre maximal d'exemplaires achetables avec `calcul`. */
+export function maxAchetable(gen: Generateur, possedes: number, calcul: Decimal): number {
+  const premier = coutSuivant(gen, possedes);
+  if (calcul.lt(premier)) return 0;
+  const estimation = calcul
+    .mul(CROISSANCE_COUT - 1)
+    .div(premier)
+    .add(1)
+    .log(CROISSANCE_COUT)
+    .floor()
+    .toNumber();
+  let n = Number.isFinite(estimation) ? Math.max(1, Math.min(estimation, 1e9)) : 1;
+  // L'estimation peut être fausse d'une unité à cause des arrondis : on recale.
+  while (n > 1 && coutLot(gen, possedes, n).gt(calcul)) n--;
+  if (coutLot(gen, possedes, n + 1).lte(calcul)) n++;
+  return n;
+}
+
+export function peutAcheter(etat: EtatJeu, gen: Generateur, n = 1): boolean {
+  return Number.isInteger(n) && n >= 1 && etat.calcul.gte(coutLot(gen, quantite(etat, gen.id), n));
+}
+
+/** Achète `n` exemplaires, tout ou rien. Retourne `false` sans rien changer si le Calcul manque. */
+export function acheter(etat: EtatJeu, gen: Generateur, n = 1): boolean {
+  if (!peutAcheter(etat, gen, n)) return false;
+  const possedes = quantite(etat, gen.id);
+  etat.calcul = etat.calcul.sub(coutLot(gen, possedes, n));
+  etat.materiel[gen.id] = possedes + n;
+  return true;
+}
+
+// --- Paliers de quantité : 25, 50, 100, puis le double à chaque fois ---
+
+export function paliersAtteints(possedes: number): number {
+  if (possedes < 25) return 0;
+  if (possedes < 50) return 1;
+  let atteints = 2;
+  for (let seuil = 100; possedes >= seuil; seuil *= 2) atteints++;
+  return atteints;
+}
+
+export function prochainPalier(possedes: number): number {
+  if (possedes < 25) return 25;
+  if (possedes < 50) return 50;
+  let seuil = 100;
+  while (possedes >= seuil) seuil *= 2;
+  return seuil;
+}
+
+// --- Production ---
+
+/** Production par seconde d'un seul exemplaire, tous bonus compris. */
+export function productionUnitaire(etat: EtatJeu, gen: Generateur): Decimal {
+  return new Decimal(gen.productionBase)
+    // L'opérateur ** est exact, alors que Decimal.pow passe par des logarithmes (8 deviendrait 7,999…).
+    .mul(basePaliers(etat) ** paliersAtteints(quantite(etat, gen.id)))
+    .mul(multiplicateurGenerateur(etat, gen.id))
+    .mul(multiplicateurGlobal(etat))
+    .mul(multiplicateurProductionPrestige(etat));
+}
+
+export function productionDe(etat: EtatJeu, gen: Generateur): Decimal {
+  return productionUnitaire(etat, gen).mul(quantite(etat, gen.id));
+}
+
+export function productionParSeconde(etat: EtatJeu): Decimal {
+  return GENERATEURS.reduce((total, gen) => total.add(productionDe(etat, gen)), new Decimal(0));
+}
+
+/**
+ * Un générateur apparaît quand on en possède déjà, ou quand le Calcul cumulé
+ * atteint la moitié de son prix : on voit la prochaine étape sans voir toute la liste.
+ */
+export function estVisible(etat: EtatJeu, gen: Generateur): boolean {
+  return quantite(etat, gen.id) > 0 || etat.calculTotal.gte(gen.coutBase / 2);
+}

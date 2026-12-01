@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.simulation/
+coverage/
+*.log
+.env
+.env.*
+.vite/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+.vscode/
+.idea/

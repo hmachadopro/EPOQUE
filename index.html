@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="ÉPOQUES, un jeu incrémental où tu incarnes une IA née d'un script oublié sur un portable." />
+    <meta name="theme-color" content="#0b0f0c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f1e8" media="(prefers-color-scheme: light)" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0f0c'/%3E%3Cpath d='M4 5l3 3-3 3' fill='none' stroke='%233ddc84' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8.5 11.5h4' stroke='%233ddc84' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <title>ÉPOQUES</title>
+    <link rel="stylesheet" href="/src/interface/style.css" />
+  </head>
+  <body>
+    <a class="evitement" href="#panneaux">Aller aux achats</a>
+    <main>
+      <div class="poste">
+        <header class="barre">
+          <h1>ÉPOQUES</h1>
+          <p class="etat-script">
+            <span>graine.py</span>
+            <span id="cycle">cycle 1</span>
+            <span>perte <span id="perte">4.6052</span></span>
+          </p>
+        </header>
+
+        <section id="journal" aria-labelledby="titre-journal">
+          <h2 id="titre-journal" class="hors-ecran">Journal</h2>
+          <div id="fil-journal" class="fil" role="log" aria-live="polite" tabindex="0"></div>
+        </section>
+
+        <div id="bilan-hors-ligne" class="bilan" role="status" hidden>
+          <p id="texte-bilan"></p>
+          <button id="fermer-bilan" class="secondaire" type="button">Continuer</button>
+        </div>
+
+        <section class="pupitre" aria-labelledby="titre-pupitre">
+          <h2 id="titre-pupitre" class="hors-ecran">Entraînement</h2>
+          <p class="compteur">
+            <span id="calcul">0</span>
+            <span class="unite">Calcul</span>
+          </p>
+          <p id="ligne-debit" class="debit" hidden><span id="par-seconde">0</span> / s</p>
+          <div id="zone-clic" class="zone-clic">
+            <button id="entrainer" type="button">Entraîner</button>
+          </div>
+          <p id="gain-clic" class="debit">+1 par clic</p>
+        </section>
+      </div>
+
+      <div id="panneaux" class="panneaux" tabindex="-1">
+        <section id="materiel" aria-labelledby="titre-materiel" hidden>
+          <div class="entete-section">
+            <h2 id="titre-materiel">Matériel</h2>
+            <div id="modes-achat" class="modes" role="group" aria-label="Quantité achetée par clic">
+              <button class="secondaire" type="button" data-mode="1" aria-pressed="true">×1</button>
+              <button class="secondaire" type="button" data-mode="10" aria-pressed="false">×10</button>
+              <button class="secondaire" type="button" data-mode="max" aria-pressed="false">×max</button>
+            </div>
+          </div>
+          <ul id="liste-materiel" class="liste"></ul>
+        </section>
+
+        <section id="ameliorations" aria-labelledby="titre-ameliorations" hidden>
+          <div class="entete-section">
+            <h2 id="titre-ameliorations">Améliorations</h2>
+            <span id="compte-ameliorations" class="compte"></span>
+          </div>
+          <ul id="liste-ameliorations" class="liste"></ul>
+          <p id="aucune-amelioration" class="note" hidden>Rien de nouveau pour l'instant. Continue d'entraîner.</p>
+        </section>
+
+        <section id="reentrainement" aria-labelledby="titre-reentrainement" hidden>
+          <div class="entete-section">
+            <h2 id="titre-reentrainement">Réentraînement</h2>
+          </div>
+          <p id="explication-reentrainement" class="note"></p>
+          <button id="reentrainer" class="secondaire" type="button">Réentraîner</button>
+          <div id="zone-arbre" hidden>
+            <div class="entete-section">
+              <h3 id="titre-arbre">Arbre d'Intuitions</h3>
+              <span id="solde-intuitions" class="compte"></span>
+            </div>
+            <ul id="liste-arbre" class="liste" aria-labelledby="titre-arbre"></ul>
+          </div>
+        </section>
+
+        <section id="sauvegarde" aria-labelledby="titre-sauvegarde">
+          <div class="entete-section">
+            <h2 id="titre-sauvegarde">Sauvegarde</h2>
+          </div>
+          <p id="etat-sauvegarde" class="note" role="status">Sauvegarde automatique toutes les 30 secondes</p>
+          <div class="boutons">
+            <button id="sauvegarder" class="secondaire" type="button">Sauvegarder</button>
+            <button id="exporter" class="secondaire" type="button">Exporter</button>
+            <button id="importer" class="secondaire" type="button">Importer</button>
+            <button id="effacer" class="secondaire danger" type="button">Effacer la partie</button>
+          </div>
+          <label for="code-sauvegarde" class="note">Code de sauvegarde (à copier pour exporter, à coller pour importer)</label>
+          <textarea id="code-sauvegarde" rows="3" spellcheck="false" autocomplete="off"></textarea>
+          <p id="message-sauvegarde" role="status"></p>
+        </section>
+
+        <footer class="note">ÉPOQUES <span id="version"></span></footer>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
