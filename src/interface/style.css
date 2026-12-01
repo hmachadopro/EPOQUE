@@ -589,7 +589,8 @@ h3 {
   cursor: not-allowed;
 }
 
-#zone-arbre {
+#zone-arbre,
+#zone-theoremes {
   margin-top: var(--e5);
 }
 

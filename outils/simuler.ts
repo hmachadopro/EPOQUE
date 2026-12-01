@@ -8,7 +8,9 @@
  */
 import { AMELIORATIONS } from "../src/contenu/ameliorations";
 import { ARCHITECTURES } from "../src/contenu/architectures";
-import { GENERATEURS } from "../src/contenu/generateurs";
+import { THEOREMES } from "../src/contenu/theoremes";
+import { generateursEnJeu } from "../src/noyau/catalogue";
+import { acheterTheoreme, totalNiveauxTheoremes } from "../src/noyau/theoremes";
 import { ARBRE } from "../src/contenu/intuitions";
 import { JOURNAL } from "../src/contenu/journal";
 import { creerEtat, quantite } from "../src/noyau/etat";
@@ -18,8 +20,10 @@ import { changerDeParadigme, paradigmesAGagner, peutChangerDeParadigme } from ".
 import { acheterNoeud, intuitionsAGagner, peutAcheterNoeud, reentrainer } from "../src/noyau/prestige";
 import { jouerUneSeconde } from "../src/noyau/simulation";
 
-const DUREE_MAX = 24 * 3600;
+const DUREE_MAX = 12 * 3600;
 const CYCLE_SANS_ARBRE_S = 8 * 60;
+/** Nombre de Changements de paradigme à observer avant d'arrêter la simulation. */
+const CHANGEMENTS_OBSERVES = 12;
 
 function duree(secondes: number): string {
   const h = Math.floor(secondes / 3600);
@@ -40,6 +44,7 @@ const generateursVus = new Set<string>();
 let ameliorationsVues = 0;
 let debutCycle = 0;
 let debutEre = 0;
+let finJournal: number | null = null;
 let t = 0;
 
 /** Le prochain nœud que le joueur veut : le premier du catalogue qu'il n'a pas. */
@@ -48,7 +53,7 @@ const prochainNoeud = () => ARBRE.find((noeud) => !etat.arbre.has(noeud.id));
 for (t = 1; t <= DUREE_MAX; t++) {
   jouerUneSeconde(etat, t - debutCycle);
 
-  for (const gen of GENERATEURS) {
+  for (const gen of generateursEnJeu(etat)) {
     if (!generateursVus.has(gen.id) && quantite(etat, gen.id) > 0) {
       generateursVus.add(gen.id);
       noterAchat(t, `matériel   premier « ${gen.nom} »`);
@@ -84,9 +89,20 @@ for (t = 1; t <= DUREE_MAX; t++) {
         if (etat.changements === 0) noter(t, `arbre      ${noeud.nom}`);
       }
     }
+    // Arbre complet : il dépense toutes ses Intuitions en Théorèmes. Cela ne retarde pas
+    // le Changement de paradigme, qui compte les Intuitions gagnées, pas celles qui restent.
+    const avant = totalNiveauxTheoremes(etat);
+    for (let achats = 0; achats < 200; achats++) {
+      if (!THEOREMES.some((theoreme) => acheterTheoreme(etat, theoreme))) break;
+    }
+    const niveaux = totalNiveauxTheoremes(etat);
+    if (niveaux > avant) noter(t, `théorèmes  ${niveaux} niveaux au total`);
+    for (const entree of debloquerJournal(etat)) noter(t, `journal    ${entree.id}`);
 
-    // Changer de paradigme dès que possible, en essayant les architectures l'une après l'autre.
-    if (peutChangerDeParadigme(etat)) {
+    // Changer de paradigme quand le gain vaut au moins la moitié des Paradigmes déjà détenus
+    // (dès le premier possible au début), en essayant les architectures l'une après l'autre.
+    const assezDeParadigmes = paradigmesAGagner(etat).gte(etat.paradigmes.div(2).max(1));
+    if (peutChangerDeParadigme(etat) && assezDeParadigmes) {
       const paradigmes = paradigmesAGagner(etat).toNumber();
       const architecture = ARCHITECTURES[etat.changements % ARCHITECTURES.length];
       const ere = etat.intuitionsTotales.toNumber();
@@ -99,12 +115,15 @@ for (t = 1; t <= DUREE_MAX; t++) {
       debutEre = t;
     }
   }
-  if (etat.journal.length === JOURNAL.length) break;
+  // On continue après la dernière entrée du journal, pour voir si le rythme tient sur la durée.
+  if (etat.journal.length === JOURNAL.length && finJournal === null) finJournal = t;
+  if (finJournal !== null && etat.changements >= CHANGEMENTS_OBSERVES) break;
 }
 
 console.log(lignes.join("\n"));
 console.log("");
-console.log(`Fin à ${duree(Math.min(t, DUREE_MAX))}`);
+console.log(`Journal entièrement lu à ${finJournal === null ? "jamais" : duree(finJournal)}`);
+console.log(`Fin de la simulation à ${duree(Math.min(t, DUREE_MAX))}`);
 console.log(`Réentraînements : ${etat.reentrainements}`);
 console.log(`Changements de paradigme : ${etat.changements} (${etat.paradigmes.toString()} Paradigmes)`);
 console.log(`Arbre : ${etat.arbre.size} / ${ARBRE.length}`);

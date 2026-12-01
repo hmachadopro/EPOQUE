@@ -3,6 +3,7 @@ import { avancer, entrainer } from "./noyau/actions";
 import { acheterAmelioration } from "./noyau/ameliorations";
 import { acheterRecherche, deployer } from "./noyau/deploiement";
 import { creerEtat } from "./noyau/etat";
+import { acheterTheoreme } from "./noyau/theoremes";
 import { creerPanneauDeploiement } from "./interface/deploiement";
 import { changerDeParadigme } from "./noyau/paradigme";
 import { creerPanneauParadigme } from "./interface/paradigme";
@@ -84,6 +85,10 @@ const rafraichirPrestige = creerPanneauPrestige(etat, {
   },
   acheterNoeud: (noeud) => {
     acheterNoeud(etat, noeud);
+    actualiser();
+  },
+  acheterTheoreme: (theoreme) => {
+    acheterTheoreme(etat, theoreme);
     actualiser();
   },
 });

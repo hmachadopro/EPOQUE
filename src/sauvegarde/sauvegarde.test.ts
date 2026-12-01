@@ -31,6 +31,7 @@ function etatExemple() {
   etat.paradigmes = new Decimal(3);
   etat.architecture = "recurrence";
   etat.changements = 2;
+  etat.theoremes = { convergence: 4, generalisation: 1 };
   return etat;
 }
 
@@ -128,6 +129,34 @@ describe("sauvegarde", () => {
     expect(deserialiser({ ...base, architecture: null }).etat.architecture).toBeNull();
   });
 
+  it("conserve les Théorèmes et les substrats", () => {
+    const etat = etatExemple();
+    etat.materiel = { "cerveau-matriochka": 3, "substrat-1": 12, "substrat-40": 2 };
+    const relu = deserialiser(JSON.parse(JSON.stringify(serialiser(etat, 1_000)))).etat;
+    expect(relu.theoremes).toEqual({ convergence: 4, generalisation: 1 });
+    expect(relu.materiel).toEqual({ "cerveau-matriochka": 3, "substrat-1": 12, "substrat-40": 2 });
+  });
+
+  it("ignore un substrat au rang absurde et un Théorème inconnu", () => {
+    const base = serialiser(etatExemple(), 1_000);
+    const { etat } = deserialiser({
+      ...base,
+      materiel: { portable: 2, "substrat-0": 5, "substrat-abc": 5, "substrat-999999999": 5, "substrat-07": 5 },
+      theoremes: { convergence: 2, invente: 9 },
+    });
+    expect(etat.materiel).toEqual({ portable: 2 });
+    expect(etat.theoremes).toEqual({ convergence: 2 });
+  });
+
+  it("relit une sauvegarde de la v0.3.0 (version 6, avant les Théorèmes)", () => {
+    const v6 =
+      '{"version":6,"horodatage":1796158442000,"calcul":"0","calculTotal":"0","materiel":{},"ameliorations":[],"journal":["demarrage"],"intuitions":"0","intuitionsTotales":"0","arbre":[],"reentrainements":8,"deploye":true,"donnees":"0","confiance":20,"recherches":[],"dureeCycle":12,"paradigmes":"2","architecture":"recurrence","changements":1}';
+    const { etat } = lire(v6);
+    expect(etat.paradigmes.toNumber()).toBe(2);
+    expect(etat.architecture).toBe("recurrence");
+    expect(etat.theoremes).toEqual({});
+  });
+
   it("ignore un nœud de l'arbre inconnu ou sans ses prérequis", () => {
     const base = serialiser(etatExemple(), 1_000);
     const { etat } = deserialiser({ ...base, arbre: ["resonance", "memoire-des-gestes", "invente"] });
@@ -214,6 +243,11 @@ describe("sauvegarde", () => {
       { ...base, architecture: 7 },
       { ...base, architecture: undefined },
       { ...base, changements: 1.5 },
+      { ...base, theoremes: [] },
+      { ...base, theoremes: null },
+      { ...base, theoremes: { convergence: -1 } },
+      { ...base, theoremes: { convergence: 2.5 } },
+      { ...base, materiel: { "substrat-3": -4 } },
     ];
     for (const mauvais of cas) {
       expect(() => deserialiser(mauvais), JSON.stringify(mauvais)).toThrow(SauvegardeInvalide);

@@ -94,8 +94,8 @@ export function multiplicateurProductionPrestige(etat: EtatJeu): Decimal {
   let facteur = new Decimal(1);
   for (const effet of effetsActifs(etat)) {
     if (effet.type === "production") facteur = facteur.mul(effet.facteur);
-    if (effet.type === "production-par-intuition") {
-      facteur = facteur.mul(etat.intuitionsTotales.mul(effet.part).add(1));
+    if (effet.type === "production-racine-intuitions") {
+      facteur = facteur.mul(etat.intuitionsTotales.sqrt().mul(effet.part).add(1));
     }
   }
   return facteur;

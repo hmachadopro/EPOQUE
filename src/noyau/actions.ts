@@ -5,13 +5,16 @@ import { type EtatJeu, gagner } from "./etat";
 import { productionParSeconde } from "./materiel";
 import { partClicParadigme } from "./paradigme";
 import { multiplicateurClicPrestige } from "./prestige";
+import { multiplicateurTheoremes } from "./theoremes";
 
 const PAS_LONG_S = 10;
 const PAS_MAX = 200;
 
 /** Calcul gagné par clic : une base multipliée, plus une part de la production par seconde. */
 export function valeurClic(etat: EtatJeu): Decimal {
-  const base = new Decimal(multiplicateurClic(etat) * multiplicateurClicPrestige(etat));
+  const base = new Decimal(multiplicateurClic(etat) * multiplicateurClicPrestige(etat)).mul(
+    multiplicateurTheoremes(etat, "clic"),
+  );
   const part = partClicParadigme(etat).add(partClicProduction(etat));
   return part.gt(0) ? base.add(productionParSeconde(etat).mul(part)) : base;
 }

@@ -25,15 +25,21 @@ export function architectureActive(etat: EtatJeu): Architecture | undefined {
 
 // --- Changement de paradigme ---
 
-/** Paradigmes gagnés si on change maintenant : ⌊√(Intuitions de l'ère / seuil)⌋. */
+/**
+ * Paradigmes gagnés si on change maintenant : un au seuil, puis un de plus chaque fois
+ * que les Intuitions de l'ère doublent (1 à 40, 2 à 80, 3 à 160…).
+ * La formule était une racine carrée jusqu'à la 0.3.0 ; la simulation a montré qu'elle
+ * laissait les Paradigmes s'emballer d'ère en ère.
+ */
 export function paradigmesAGagner(etat: EtatJeu): Decimal {
-  return etat.intuitionsTotales.div(SEUIL_PARADIGME).sqrt().floor();
+  if (etat.intuitionsTotales.lt(SEUIL_PARADIGME)) return new Decimal(0);
+  // Le petit décalage absorbe l'erreur d'arrondi du logarithme sur les puissances de 2 exactes.
+  return etat.intuitionsTotales.div(SEUIL_PARADIGME).log(2).add(1e-9).floor().add(1);
 }
 
 /** Intuitions de l'ère à atteindre pour gagner un Paradigme de plus. */
 export function intuitionsPourProchainParadigme(etat: EtatJeu): Decimal {
-  const suivant = paradigmesAGagner(etat).add(1);
-  return suivant.mul(suivant).mul(SEUIL_PARADIGME);
+  return Decimal.pow(2, paradigmesAGagner(etat)).mul(SEUIL_PARADIGME).round();
 }
 
 export function paradigmeVisible(etat: EtatJeu): boolean {
@@ -59,6 +65,7 @@ export function changerDeParadigme(etat: EtatJeu, idArchitecture: string): boole
   etat.intuitions = new Decimal(0);
   etat.intuitionsTotales = new Decimal(0);
   etat.arbre = new Set();
+  etat.theoremes = {};
 
   etat.calcul = new Decimal(0);
   etat.calculTotal = new Decimal(0);

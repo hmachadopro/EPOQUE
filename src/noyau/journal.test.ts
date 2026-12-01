@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import Decimal from "break_eternity.js";
 import { AMELIORATIONS } from "../contenu/ameliorations";
 import { ARCHITECTURES } from "../contenu/architectures";
-import { GENERATEURS } from "../contenu/generateurs";
+import { GENERATEURS, generateurParId } from "../contenu/generateurs";
 import { ARBRE } from "../contenu/intuitions";
 import { JOURNAL } from "../contenu/journal";
 import { RECHERCHES } from "../contenu/recherches";
@@ -111,7 +111,7 @@ describe("catalogue du journal", () => {
   });
 
   it("ne dépend que de générateurs et d'améliorations qui existent", () => {
-    const generateurs = new Set(GENERATEURS.map((g) => g.id));
+    const generateurs = { has: (id: string) => generateurParId(id) !== undefined };
     const ameliorations = new Set(AMELIORATIONS.map((a) => a.id));
     for (const entree of JOURNAL) {
       const d = entree.declencheur;
@@ -127,6 +127,8 @@ describe("catalogue du journal", () => {
     const etat = creerEtat();
     etat.calculTotal = new Decimal("1e30");
     for (const gen of GENERATEURS) etat.materiel[gen.id] = 1000;
+    for (let rang = 1; rang <= 10; rang++) etat.materiel[`substrat-${rang}`] = 1;
+    etat.theoremes = { convergence: 50 };
     for (const amelioration of AMELIORATIONS) etat.ameliorations.add(amelioration.id);
     for (const noeud of ARBRE) etat.arbre.add(noeud.id);
     etat.reentrainements = 10;

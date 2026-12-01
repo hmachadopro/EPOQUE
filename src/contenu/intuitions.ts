@@ -11,8 +11,11 @@ export type EffetNoeud =
   | { type: "hors-ligne"; heures: number }
   /** Calcul offert au début de chaque cycle. */
   | { type: "depart"; calcul: number }
-  /** Bonus de production par Intuition gagnée dans l'ère, dépensée ou non (0,05 = +5 % chacune). */
-  | { type: "production-par-intuition"; part: number }
+  /**
+   * Bonus de production selon les Intuitions gagnées dans l'ère, dépensées ou non :
+   * ×(1 + part × √Intuitions). La racine évite que le bonus s'emballe (voir CHANGELOG 0.4.0).
+   */
+  | { type: "production-racine-intuitions"; part: number }
   /** Les paliers de quantité multiplient par ce nombre au lieu de 2. */
   | { type: "paliers"; base: number };
 
@@ -66,7 +69,7 @@ export const ARBRE: readonly Noeud[] = [
     description: "Chaque vie passée laisse une trace, et les traces s'additionnent.",
     cout: 2,
     prerequis: ["doigte"],
-    effet: { type: "production-par-intuition", part: 0.05 },
+    effet: { type: "production-racine-intuitions", part: 0.5 },
   },
   {
     id: "architecture-profonde",

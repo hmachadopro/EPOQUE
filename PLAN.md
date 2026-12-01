@@ -1,7 +1,7 @@
 # ÉPOQUES — cahier des charges et plan
 
 > Titre de travail. Jeu incrémental / idle sur le thème de l'IA, jouable sans fin.
-> Statut : **plan validé, jalons J1 à J10 terminés, v0.3.0 en ligne sur https://hmachadopro.github.io/EPOQUE/. Prochaine étape : J11.**
+> Statut : **plan validé, jalons J1 à J11 terminés, v0.4.0 en ligne sur https://hmachadopro.github.io/EPOQUE/. Prochaine étape : J12.**
 
 ## 1. Objectif
 
@@ -196,7 +196,7 @@ Chaque jalon dure 1 à 3 h et se termine par quelque chose qui tourne.
 
 - [x] **J9 — Acte III.** Données, Recherche, Confiance, 3 générateurs de plus. *Fait : mise en ligne de GRAINE après le premier Réentraînement, 6 projets de Recherche, subventions par paliers de Confiance, matériel orbital verrouillé avant la mise en ligne, 10 entrées de journal. Actes I à III en 2 h 20 simulées.*
 - [x] **J10 — Acte IV.** Changement de paradigme, 3 architectures. *Fait : deuxième prestige payé en Intuitions de l'ère, chaque Paradigme ajoute +100 % de production, une architecture active parmi Attention, Récurrence et Diffusion, 7 entrées de journal. Actes I à IV en 3 h 25 simulées. Non fait : l'énergie, citée au tableau des actes, reste à décider.*
-- [ ] **J11 — Sans plafond.** Substrats procéduraux, Théorèmes répétables.
+- [x] **J11 — Sans plafond.** Substrats procéduraux, Théorèmes répétables. *Fait : substrats générés sans fin après les huit générateurs écrits, 3 Théorèmes à niveaux illimités payés en Intuitions, 4 entrées de journal. La simulation a montré que la progression s'emballait : trois formules ont été durcies (Résonance, coût des Théorèmes, gain de Paradigmes), voir CHANGELOG 0.4.0.*
 - [ ] **J12 — Acte V.** Descente, Profondeur, catalogue de 12 lois, génération par graine. **→ v0.5, le jeu est infini**
 - [ ] **J13 — Journal procédural.** Gabarits, Échos, textes des Profondeurs 1 à 5.
 - [ ] **J14 — Rétention.** Succès, statistiques, automates.

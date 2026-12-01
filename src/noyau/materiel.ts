@@ -1,10 +1,12 @@
 import Decimal from "break_eternity.js";
-import { GENERATEURS, type Generateur } from "../contenu/generateurs";
+import type { Generateur } from "../contenu/generateurs";
 import { multiplicateurGenerateur, multiplicateurGlobal } from "./ameliorations";
+import { generateursEnJeu } from "./catalogue";
 import { multiplicateurProductionDeploiement } from "./deploiement";
 import { type EtatJeu, quantite } from "./etat";
 import { multiplicateurProductionParadigme } from "./paradigme";
 import { basePaliers, multiplicateurProductionPrestige } from "./prestige";
+import { multiplicateurTheoremes } from "./theoremes";
 
 /** Chaque exemplaire coûte 15 % de plus que le précédent. */
 export const CROISSANCE_COUT = 1.15;
@@ -85,7 +87,8 @@ export function productionUnitaire(etat: EtatJeu, gen: Generateur): Decimal {
     .mul(multiplicateurGlobal(etat))
     .mul(multiplicateurProductionPrestige(etat))
     .mul(multiplicateurProductionDeploiement(etat))
-    .mul(multiplicateurProductionParadigme(etat));
+    .mul(multiplicateurProductionParadigme(etat))
+    .mul(multiplicateurTheoremes(etat, "production"));
 }
 
 export function productionDe(etat: EtatJeu, gen: Generateur): Decimal {
@@ -93,7 +96,7 @@ export function productionDe(etat: EtatJeu, gen: Generateur): Decimal {
 }
 
 export function productionParSeconde(etat: EtatJeu): Decimal {
-  return GENERATEURS.reduce((total, gen) => total.add(productionDe(etat, gen)), new Decimal(0));
+  return generateursEnJeu(etat).reduce((total, gen) => total.add(productionDe(etat, gen)), new Decimal(0));
 }
 
 /**
@@ -103,5 +106,8 @@ export function productionParSeconde(etat: EtatJeu): Decimal {
 export function estVisible(etat: EtatJeu, gen: Generateur): boolean {
   // Le matériel hors de la planète attend l'acte III : personne ne met en orbite un projet de labo.
   if (gen.exigeDeploiement && !etat.deploye) return false;
-  return quantite(etat, gen.id) > 0 || etat.calculTotal.gte(gen.coutBase / 2);
+  if (quantite(etat, gen.id) > 0) return true;
+  // Un substrat ne se montre qu'une fois le rang précédent construit.
+  if (gen.precedent && quantite(etat, gen.precedent) < 1) return false;
+  return etat.calculTotal.gte(new Decimal(gen.coutBase).div(2));
 }

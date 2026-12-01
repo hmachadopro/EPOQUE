@@ -1,6 +1,9 @@
 import Decimal from "break_eternity.js";
 import { type EffetRecherche, type Recherche, RECHERCHES } from "../contenu/recherches";
+import { type Generateur, rangSubstrat } from "../contenu/generateurs";
+import { generateursEnJeu } from "./catalogue";
 import { type EtatJeu, quantite } from "./etat";
+import { multiplicateurTheoremes } from "./theoremes";
 
 /**
  * Acte III : GRAINE est mise en ligne.
@@ -18,6 +21,7 @@ const DONNEES_PAR_GENERATEUR: Record<string, number> = {
   "essaim-dyson": 0.9,
   "cerveau-matriochka": 2.7,
 };
+const DONNEES_DERNIER_FIXE = 2.7;
 
 /** Une unité de Confiance par minute en ligne, avant bonus de Recherche. */
 const CONFIANCE_PAR_SECONDE = 1 / 60;
@@ -78,13 +82,21 @@ export function multiplicateurIntuitions(etat: EtatJeu): number {
 
 // --- Données ---
 
+/** Données par seconde fournies par un exemplaire : rien pour le petit matériel, ×3 par rang pour les substrats. */
+function donneesParExemplaire(gen: Generateur): Decimal {
+  const rang = rangSubstrat(gen.id);
+  if (rang !== null) return new Decimal(DONNEES_DERNIER_FIXE).mul(Decimal.pow(3, rang));
+  return new Decimal(DONNEES_PAR_GENERATEUR[gen.id] ?? 0);
+}
+
 export function donneesParSeconde(etat: EtatJeu): Decimal {
   if (!etat.deploye) return new Decimal(0);
-  let base = 0;
-  for (const [id, parExemplaire] of Object.entries(DONNEES_PAR_GENERATEUR)) {
-    base += quantite(etat, id) * parExemplaire;
+  let base = new Decimal(0);
+  for (const gen of generateursEnJeu(etat)) {
+    const possedes = quantite(etat, gen.id);
+    if (possedes > 0) base = base.add(donneesParExemplaire(gen).mul(possedes));
   }
-  return new Decimal(base).mul(facteurRecherche(etat, "donnees"));
+  return base.mul(facteurRecherche(etat, "donnees")).mul(multiplicateurTheoremes(etat, "donnees"));
 }
 
 /**

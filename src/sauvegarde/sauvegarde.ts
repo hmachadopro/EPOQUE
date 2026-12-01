@@ -1,7 +1,8 @@
 import Decimal from "break_eternity.js";
 import { AMELIORATIONS } from "../contenu/ameliorations";
 import { ARCHITECTURES } from "../contenu/architectures";
-import { GENERATEURS } from "../contenu/generateurs";
+import { generateurParId } from "../contenu/generateurs";
+import { THEOREMES } from "../contenu/theoremes";
 import { ARBRE } from "../contenu/intuitions";
 import { RECHERCHES } from "../contenu/recherches";
 import { creerEtat, type EtatJeu } from "../noyau/etat";
@@ -11,7 +12,7 @@ import { entreeJournal } from "../noyau/journal";
  * Version du schéma de sauvegarde. À chaque changement de forme :
  * incrémenter, puis ajouter dans MIGRATIONS la fonction qui convertit l'ancienne version.
  */
-export const VERSION = 6;
+export const VERSION = 7;
 
 export interface Sauvegarde {
   version: number;
@@ -34,6 +35,7 @@ export interface Sauvegarde {
   paradigmes: string;
   architecture: string | null;
   changements: number;
+  theoremes: Record<string, number>;
 }
 
 export class SauvegardeInvalide extends Error {}
@@ -52,6 +54,8 @@ const MIGRATIONS: Migrations = {
   4: (ancienne) => ({ ...ancienne, deploye: false, donnees: "0", confiance: 0, recherches: [] }),
   // v5 → v6 (jalon J10) : acte IV, Changement de paradigme et architectures.
   5: (ancienne) => ({ ...ancienne, dureeCycle: 0, paradigmes: "0", architecture: null, changements: 0 }),
+  // v6 → v7 (jalon J11) : Théorèmes répétables. Les substrats n'ajoutent aucun champ.
+  6: (ancienne) => ({ ...ancienne, theoremes: {} }),
 };
 
 function lireEntier(valeur: unknown, champ: string): number {
@@ -96,6 +100,7 @@ export function serialiser(etat: EtatJeu, maintenant: number): Sauvegarde {
     paradigmes: etat.paradigmes.toString(),
     architecture: etat.architecture,
     changements: etat.changements,
+    theoremes: { ...etat.theoremes },
   };
 }
 
@@ -143,10 +148,10 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
   if (typeof materiel !== "object" || materiel === null || Array.isArray(materiel)) {
     throw new SauvegardeInvalide("Champ « materiel » manquant.");
   }
-  // On ne lit que les générateurs connus : un identifiant inconnu est ignoré.
-  for (const gen of GENERATEURS) {
-    const quantite = (materiel as Brut)[gen.id];
-    if (quantite === undefined) continue;
+  // On ne lit que les générateurs connus (catalogue ou substrat de rang valide) : le reste est ignoré.
+  for (const [id, quantite] of Object.entries(materiel as Brut)) {
+    const gen = generateurParId(id);
+    if (!gen) continue;
     if (typeof quantite !== "number" || !Number.isSafeInteger(quantite) || quantite < 0) {
       throw new SauvegardeInvalide(`Quantité incorrecte pour « ${gen.nom} ».`);
     }
@@ -204,6 +209,17 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
   }
   // Une architecture retirée du jeu redevient « aucune » : les Paradigmes gardent leur bonus de base.
   etat.architecture = ARCHITECTURES.some((a) => a.id === architecture) ? architecture : null;
+
+  const theoremes = brut.theoremes;
+  if (typeof theoremes !== "object" || theoremes === null || Array.isArray(theoremes)) {
+    throw new SauvegardeInvalide("Champ « theoremes » incorrect.");
+  }
+  for (const theoreme of THEOREMES) {
+    const niveau = (theoremes as Brut)[theoreme.id];
+    if (niveau === undefined) continue;
+    const lu = lireEntier(niveau, `theoremes.${theoreme.id}`);
+    if (lu > 0) etat.theoremes[theoreme.id] = lu;
+  }
   return { etat, horodatage };
 }
 

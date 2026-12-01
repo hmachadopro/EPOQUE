@@ -1,6 +1,7 @@
 import Decimal from "break_eternity.js";
 import { AMELIORATIONS, type Amelioration, type Effet } from "../contenu/ameliorations";
-import { GENERATEURS, type Generateur } from "../contenu/generateurs";
+import { type Generateur, generateurParId } from "../contenu/generateurs";
+import { generateursEnJeu } from "../noyau/catalogue";
 import { perte, valeurClic } from "../noyau/actions";
 import { estDisponible, peutAcheterAmelioration } from "../noyau/ameliorations";
 import { type EtatJeu, quantite } from "../noyau/etat";
@@ -29,7 +30,7 @@ type ModeAchat = "1" | "10" | "max";
 function decrireEffet(effet: Effet): string {
   switch (effet.type) {
     case "generateur": {
-      const cible = GENERATEURS.find((gen) => gen.id === effet.cible);
+      const cible = generateurParId(effet.cible);
       return `${cible?.nom ?? effet.cible} : production ×${facteur.format(effet.facteur)}`;
     }
     case "clic":
@@ -157,8 +158,18 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
     return Math.max(1, maxAchetable(gen, quantite(etat, gen.id), etat.calcul));
   };
 
-  const lignesMateriel = GENERATEURS.map((gen) => creerLigneMateriel(gen, () => actions.acheter(gen, lot(gen))));
-  element("liste-materiel").append(...lignesMateriel.map((ligne) => ligne.item));
+  // Les lignes de matériel se créent à la demande : la liste des substrats n'a pas de fin.
+  const listeMateriel = element("liste-materiel");
+  const lignesMateriel = new Map<string, LigneMateriel>();
+  const ligneMateriel = (gen: Generateur): LigneMateriel => {
+    let ligne = lignesMateriel.get(gen.id);
+    if (!ligne) {
+      ligne = creerLigneMateriel(gen, () => actions.acheter(gen, lot(gen)));
+      lignesMateriel.set(gen.id, ligne);
+      listeMateriel.append(ligne.item);
+    }
+    return ligne;
+  };
 
   const lignesAmeliorations = AMELIORATIONS.map((amelioration) =>
     creerLigneAmelioration(amelioration, () => actions.acheterAmelioration(amelioration)),
@@ -178,8 +189,17 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
     const base = basePaliers(etat);
 
     let materielVisible = false;
-    for (const ligne of lignesMateriel) {
-      const visible = estVisible(etat, ligne.gen);
+    const enJeu = generateursEnJeu(etat);
+    const idsEnJeu = new Set(enJeu.map((gen) => gen.id));
+    // Après un Réentraînement ou un import, des lignes de substrats peuvent ne plus avoir lieu d'être.
+    for (const [id, ligne] of lignesMateriel) {
+      if (!idsEnJeu.has(id)) montrer(ligne.item, false);
+    }
+    for (const gen of enJeu) {
+      const visible = estVisible(etat, gen);
+      // Une ligne n'est créée que lorsqu'elle doit s'afficher pour la première fois.
+      if (!visible && !lignesMateriel.has(gen.id)) continue;
+      const ligne = ligneMateriel(gen);
       montrer(ligne.item, visible);
       if (!visible) continue;
       materielVisible = true;

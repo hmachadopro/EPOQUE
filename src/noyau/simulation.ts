@@ -1,6 +1,6 @@
 import Decimal from "break_eternity.js";
 import { AMELIORATIONS } from "../contenu/ameliorations";
-import { GENERATEURS } from "../contenu/generateurs";
+import { generateursEnJeu } from "./catalogue";
 import { RECHERCHES } from "../contenu/recherches";
 import { acheterRecherche, deployer, deploiementVisible } from "./deploiement";
 import { avancer, entrainer } from "./actions";
@@ -43,7 +43,7 @@ export function jouerUneSeconde(etat: EtatJeu, secondeDuCycle: number, profil: P
   for (let achats = 0; achats < 1000; achats++) {
     let meilleur = null;
     let meilleurRatio: Decimal | null = null;
-    for (const gen of GENERATEURS) {
+    for (const gen of generateursEnJeu(etat)) {
       if (!estVisible(etat, gen)) continue;
       const ratio = coutSuivant(gen, quantite(etat, gen.id)).div(productionUnitaire(etat, gen));
       if (meilleurRatio === null || ratio.lt(meilleurRatio)) {

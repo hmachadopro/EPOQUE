@@ -4,7 +4,7 @@ Jeu incrémental / idle dans le navigateur. Tu incarnes GRAINE, une IA née d'un
 
 **Jouer : https://hmachadopro.github.io/EPOQUE/**
 
-**Version 0.3.0** : les actes I (le Portable), II (le Labo), III (le Centre de données) et IV (le Réseau), soit environ 3 h 25 de jeu. La suite, jusqu'au jeu sans fin, est décrite dans [PLAN.md](PLAN.md). Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
+**Version 0.4.0** : les actes I à IV, le matériel sans fin (substrats) et les Théorèmes à niveaux illimités. Le journal se lit en 3 h 15 environ ; le jeu continue ensuite. La suite, jusqu'au jeu sans fin, est décrite dans [PLAN.md](PLAN.md). Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Ce que contient la version actuelle
 
@@ -80,7 +80,8 @@ Sur itch.io : nouveau projet, type « HTML », téléverser l'archive et cocher 
 
 ## Ajouter du contenu
 
-- Un générateur : une entrée dans `src/contenu/generateurs.ts`.
+- Un générateur : une entrée dans `src/contenu/generateurs.ts`. Les substrats qui suivent le catalogue sont générés par la fonction `substrat` du même fichier (noms, coûts, production).
+- Un Théorème : une entrée dans `src/contenu/theoremes.ts` (coût de départ, croissance du coût, effet par niveau).
 - Une amélioration : une entrée dans `src/contenu/ameliorations.ts` (effet et condition d'apparition).
 - Un nœud de l'arbre d'Intuitions : une entrée dans `src/contenu/intuitions.ts` (coût, prérequis, effet). Les prérequis doivent être placés avant le nœud dans le fichier.
 - Un projet de Recherche : une entrée dans `src/contenu/recherches.ts` (coût en Données, effet).
@@ -91,13 +92,18 @@ Aucun autre fichier à toucher : l'interface et la sauvegarde lisent ces catalog
 
 ## Équilibrage
 
-`npm run simuler` joue une partie complète avec un joueur moyen : 3 clics par seconde pendant les 10 premières minutes de chaque cycle, achat du générateur le plus rentable, Réentraînement dès que le gain paie le prochain nœud de l'arbre. Mesures de la version 0.1.0 :
+`npm run simuler` joue une partie complète avec un joueur moyen : 3 clics par seconde pendant les 10 premières minutes de chaque cycle, achat du générateur le plus rentable, Réentraînement dès que le gain paie le prochain nœud de l'arbre. Une fois l'arbre complet, il réentraîne toutes les 8 minutes, dépense ses Intuitions en Théorèmes, et change de paradigme quand le gain vaut la moitié des Paradigmes qu'il détient. Mesures de la version 0.4.0 :
 
 | Étape | Temps de jeu |
 |---|---|
 | Premier Réentraînement | 1 h 03 |
-| Cycles suivants | 19 à 31 minutes chacun |
-| Arbre complet, journal entièrement lu | 3 h 04 |
+| Mise en ligne (acte III) | 1 h 22 |
+| Arbre d'Intuitions complet | 2 h 06 |
+| Premier Changement de paradigme (acte IV) | 2 h 14 |
+| Journal entièrement lu | 3 h 16 |
+| Neuvième Changement de paradigme | 7 h 59 |
+
+Le rapport sert surtout à repérer un emballement : si les ères raccourcissent d'un changement à l'autre au lieu de s'allonger, une formule est trop généreuse.
 
 `src/noyau/equilibrage.test.ts` sert de garde-fou dans `npm test` : le premier Réentraînement doit arriver entre 30 minutes et 2 heures, et le deuxième cycle doit être nettement plus court. Si ces tests cassent après un changement de coût, c'est le rythme du jeu qui a bougé.
 

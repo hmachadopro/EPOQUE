@@ -1,5 +1,6 @@
 import { type Declencheur, type EntreeJournal, JOURNAL } from "../contenu/journal";
 import { type EtatJeu, quantite } from "./etat";
+import { totalNiveauxTheoremes } from "./theoremes";
 
 export function declencheurRempli(etat: EtatJeu, declencheur: Declencheur): boolean {
   switch (declencheur.type) {
@@ -27,6 +28,8 @@ export function declencheurRempli(etat: EtatJeu, declencheur: Declencheur): bool
       return etat.changements >= declencheur.min;
     case "architecture":
       return etat.architecture === declencheur.cible;
+    case "theoremes":
+      return totalNiveauxTheoremes(etat) >= declencheur.min;
   }
 }
 

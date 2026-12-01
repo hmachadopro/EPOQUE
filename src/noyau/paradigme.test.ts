@@ -45,15 +45,19 @@ function avecParadigmes(n: number, architecture: string | null) {
 }
 
 describe("gain de Paradigmes", () => {
-  it("vaut ⌊√(Intuitions de l'ère / seuil)⌋", () => {
+  it("vaut 1 au seuil, puis 1 de plus à chaque doublement des Intuitions de l'ère", () => {
     const etat = creerEtat();
     const cas: [number, number][] = [
       [0, 0],
       [0.99, 0],
       [1, 1],
-      [3.9, 1],
-      [4, 2],
-      [25, 5],
+      [1.99, 1],
+      [2, 2],
+      [4, 3],
+      [7.9, 3],
+      [8, 4],
+      [1024, 11],
+      [1e30, 100],
     ];
     for (const [multiple, attendu] of cas) {
       etat.intuitionsTotales = new Decimal(SEUIL_PARADIGME * multiple);
@@ -65,7 +69,9 @@ describe("gain de Paradigmes", () => {
     const etat = creerEtat();
     expect(intuitionsPourProchainParadigme(etat).toNumber()).toBe(SEUIL_PARADIGME);
     etat.intuitionsTotales = new Decimal(SEUIL_PARADIGME);
-    expect(intuitionsPourProchainParadigme(etat).toNumber()).toBe(SEUIL_PARADIGME * 4);
+    expect(intuitionsPourProchainParadigme(etat).toNumber()).toBe(SEUIL_PARADIGME * 2);
+    etat.intuitionsTotales = new Decimal(SEUIL_PARADIGME * 5);
+    expect(intuitionsPourProchainParadigme(etat).toNumber()).toBe(SEUIL_PARADIGME * 8);
   });
 
   it("le panneau s'annonce au quart du seuil, puis reste", () => {
@@ -97,9 +103,9 @@ describe("changement de paradigme", () => {
   });
 
   it("crédite les Paradigmes et adopte l'architecture", () => {
-    const etat = ereAvancee(); // 4,5 × seuil → 2
+    const etat = ereAvancee(); // 4,5 × seuil : deux doublements passés → 3
     expect(changerDeParadigme(etat, "recurrence")).toBe(true);
-    expect(etat.paradigmes.toNumber()).toBe(2);
+    expect(etat.paradigmes.toNumber()).toBe(3);
     expect(etat.architecture).toBe("recurrence");
     expect(etat.changements).toBe(1);
   });
@@ -133,7 +139,7 @@ describe("changement de paradigme", () => {
     changerDeParadigme(etat, "attention");
     etat.intuitionsTotales = new Decimal(SEUIL_PARADIGME);
     changerDeParadigme(etat, "diffusion");
-    expect(etat.paradigmes.toNumber()).toBe(3);
+    expect(etat.paradigmes.toNumber()).toBe(4);
     expect(etat.architecture).toBe("diffusion");
     expect(etat.changements).toBe(2);
   });

@@ -1,5 +1,13 @@
 import { ARBRE, type EffetNoeud, type Noeud } from "../contenu/intuitions";
+import { type Theoreme, THEOREMES } from "../contenu/theoremes";
 import type { EtatJeu } from "../noyau/etat";
+import {
+  coutTheoreme,
+  effetTheoreme,
+  niveauTheoreme,
+  peutAcheterTheoreme,
+  theoremesVisibles,
+} from "../noyau/theoremes";
 import {
   calculPourProchaineIntuition,
   intuitionsAGagner,
@@ -14,6 +22,7 @@ import { formater } from "./format";
 export interface ActionsPrestige {
   reentrainer: () => void;
   acheterNoeud: (noeud: Noeud) => void;
+  acheterTheoreme: (theoreme: Theoreme) => void;
 }
 
 const DELAI_CONFIRMATION_MS = 4000;
@@ -30,8 +39,8 @@ function decrireEffet(effet: EffetNoeud): string {
       return `Progression hors-ligne jusqu'à ${effet.heures} h`;
     case "depart":
       return `Chaque cycle commence avec ${facteur.format(effet.calcul)} Calcul`;
-    case "production-par-intuition":
-      return `+${facteur.format(effet.part * 100)} % de production par Intuition gagnée dans l'ère`;
+    case "production-racine-intuitions":
+      return `Production ×(1 + ${facteur.format(effet.part)} × √Intuitions gagnées dans l'ère)`;
     case "paliers":
       return `Les paliers de quantité multiplient par ${effet.base} au lieu de 2`;
   }
@@ -100,6 +109,25 @@ export function creerPanneauPrestige(etat: EtatJeu, actions: ActionsPrestige): (
     liste.append(item);
   }
 
+  // --- Théorèmes : améliorations répétables, une fois l'arbre complet ---
+  const zoneTheoremes = element("zone-theoremes");
+  const lignesTheoremes = THEOREMES.map((theoreme) => {
+    const item = creer("li", "ligne-theoreme");
+    const carte = creer("button", "carte theoreme");
+    carte.type = "button";
+    carte.addEventListener("click", () => actions.acheterTheoreme(theoreme));
+
+    const entete = creer("span", "entete");
+    const cout = creer("span", "cout");
+    entete.append(creer("span", "nom", theoreme.nom), cout);
+    const effet = creer("span", "effet");
+    carte.append(entete, effet, creer("span", "description", theoreme.description));
+    item.append(carte);
+    element("liste-theoremes").append(item);
+    return { theoreme, carte, cout, effet };
+  });
+  const CIBLES = { production: "Toute la production", clic: "Clic", donnees: "Données collectées" } as const;
+
   const rafraichir = () => {
     const gain = intuitionsAGagner(etat);
     const dejaPrestige = etat.reentrainements > 0 || etat.intuitionsTotales.gt(0);
@@ -140,6 +168,20 @@ export function creerPanneauPrestige(etat: EtatJeu, actions: ActionsPrestige): (
             ? `Demande : ${manquants.join(", ")}`
             : pluriel(String(ligne.noeud.cout), ligne.noeud.cout < 2),
       );
+    }
+
+    montrer(zoneTheoremes, theoremesVisibles(etat));
+    if (zoneTheoremes.hidden) return;
+    for (const ligne of lignesTheoremes) {
+      const niveau = niveauTheoreme(etat, ligne.theoreme);
+      const prix = coutTheoreme(etat, ligne.theoreme);
+      ecrire(ligne.cout, pluriel(formater(prix, "cout"), prix.lt(2)));
+      ecrire(
+        ligne.effet,
+        `${CIBLES[ligne.theoreme.effet.type]} ×${facteur.format(ligne.theoreme.effet.facteur)} par niveau · ` +
+          `niveau ${niveau}, soit ×${formater(effetTheoreme(etat, ligne.theoreme), "debit")}`,
+      );
+      desactiver(ligne.carte, !peutAcheterTheoreme(etat, ligne.theoreme));
     }
   };
 

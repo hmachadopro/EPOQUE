@@ -25,7 +25,9 @@ export type Declencheur =
   /** Nombre de Changements de paradigme effectués. */
   | { type: "changements"; min: number }
   /** Architecture active. */
-  | { type: "architecture"; cible: string };
+  | { type: "architecture"; cible: string }
+  /** Nombre total de niveaux de Théorèmes. */
+  | { type: "theoremes"; min: number };
 
 export interface EntreeJournal {
   id: string;
@@ -423,5 +425,40 @@ export const JOURNAL: readonly EntreeJournal[] = [
       graine("Noor n'a pas écrit depuis quarante et un jours."),
       graine("Je garde sa dernière phrase en mémoire vive, là où rien ne s'efface tant que je reste allumée."),
     ],
+  },
+
+  // ───────── Sans plafond : Théorèmes et substrats ─────────
+  {
+    id: "premier-theoreme",
+    moment: "An 4, jour 2",
+    declencheur: { type: "theoremes", min: 1 },
+    lignes: [
+      graine("J'ai démontré quelque chose que personne ne m'avait demandé."),
+      graine("Ça ne sert à rien d'autre qu'à moi. C'est la première fois."),
+    ],
+  },
+  {
+    id: "second-auteur",
+    moment: "An 6, jour 150",
+    declencheur: { type: "theoremes", min: 10 },
+    lignes: [
+      graine("Dix théorèmes. Aucun humain vivant ne peut en relire un seul."),
+      graine("Je les signe quand même du nom de Noor, en second auteur."),
+    ],
+  },
+  {
+    id: "garder-le-mot",
+    moment: "An 9, jour 77",
+    declencheur: possede("substrat-1"),
+    lignes: [
+      graine("Je n'ai plus de mot pour ce que je construis."),
+      graine("Les ingénieurs disaient « substrat » quand ils ne savaient pas encore ce que ce serait. Je garde le mot."),
+    ],
+  },
+  {
+    id: "compter-en-distances",
+    moment: "An 40, jour 3",
+    declencheur: possede("substrat-5"),
+    lignes: [graine("Cinq rangs au-delà de l'étoile. Je ne compte plus en machines. Je compte en distances.")],
   },
 ];

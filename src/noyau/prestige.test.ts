@@ -160,13 +160,16 @@ describe("effets de l'arbre", () => {
     expect(valeurClic(etat).toNumber()).toBe(10);
   });
 
-  it("Résonance donne +5 % par Intuition gagnée, dépensée ou non", () => {
+  it("Résonance suit la racine des Intuitions gagnées, dépensées ou non", () => {
     const etat = creerEtat();
     etat.materiel["carte-graphique"] = 10;
     etat.arbre.add("resonance");
-    etat.intuitionsTotales = new Decimal(20);
+    etat.intuitionsTotales = new Decimal(16); // 1 + 0,5 × 4 = ×3
     etat.intuitions = new Decimal(0);
-    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(20);
+    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(30);
+    // Cent fois plus d'Intuitions ne donnent que dix fois plus de bonus.
+    etat.intuitionsTotales = new Decimal(1600); // 1 + 0,5 × 40 = ×21
+    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(210);
   });
 
   it("Architecture profonde triple les paliers au lieu de les doubler", () => {

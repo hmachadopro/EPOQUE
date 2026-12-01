@@ -1,5 +1,34 @@
 # Journal des versions
 
+## 0.4.0 — 2026-12-01
+
+Sans plafond : il reste toujours quelque chose à acheter.
+
+### Contenu
+
+- **Substrats** : après le Cerveau matriochka, le matériel continue sans fin. Chaque rang porte un nom généré (« Cerveau d'étoile à neutrons », « Réseau de naine blanche »…), coûte 25 fois plus que le précédent, produit 4 fois plus et fournit 3 fois plus de Données. Un rang apparaît quand le précédent est construit.
+- **Théorèmes** : trois améliorations à niveaux illimités, payées en Intuitions, ouvertes quand l'arbre est complet. Convergence (production ×1,5 par niveau), Approximation universelle (clic ×2), Généralisation (Données ×2). Perdus à chaque Changement de paradigme, comme l'arbre.
+- 4 nouvelles entrées de journal (45 au total).
+
+### Changements de règles
+
+La simulation montrait une progression qui s'emballait après le premier Paradigme : plus de 500 000 Paradigmes en 3 h 30, des ères de dix secondes. Trois formules ont été durcies.
+
+- **Résonance** (arbre d'Intuitions) : le bonus de production suit maintenant la racine des Intuitions gagnées dans l'ère, `×(1 + 0,5 × √Intuitions)`, au lieu de +5 % par Intuition. Plus fort au début (×2,6 au lieu de ×1,5 à 10 Intuitions), bien plus faible ensuite.
+- **Paradigmes gagnés** : un au seuil de 40 Intuitions, puis un de plus à chaque doublement (2 à 80, 3 à 160…), au lieu de `⌊√(Intuitions / 40)⌋`. Les Paradigmes déjà acquis sont conservés.
+- Les Théorèmes de production et de Données coûtent 3 fois plus à chaque niveau.
+
+### Technique
+
+- Sauvegarde en version 7 : les parties précédentes sont converties au chargement.
+- Les lignes de matériel sont créées à la demande dans l'interface.
+- Le simulateur continue après la dernière entrée du journal, jusqu'à 12 Changements de paradigme ou 12 heures.
+
+### Équilibrage
+
+- Journal entièrement lu en 3 h 16 environ.
+- Les ères s'allongent au lieu de raccourcir : 10, 10, 18, 24, 33 minutes, puis plus de 3 heures pour la neuvième. Ce mur est celui que la Descente (jalon 12) doit franchir.
+
 ## 0.3.0 — 2026-12-01
 
 Acte IV : le Réseau.

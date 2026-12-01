@@ -31,6 +31,8 @@ export interface EtatJeu {
   intuitionsTotales: Decimal;
   /** Identifiants des nœuds achetés dans l'arbre d'Intuitions. */
   arbre: Set<string>;
+  /** Niveau atteint par Théorème (améliorations répétables payées en Intuitions). */
+  theoremes: Record<string, number>;
   /** Nombre de Réentraînements effectués depuis le début de la partie. */
   reentrainements: number;
   /** Temps de jeu écoulé dans le cycle en cours, en secondes (absences comprises). */
@@ -60,6 +62,7 @@ export function creerEtat(): EtatJeu {
     intuitions: new Decimal(0),
     intuitionsTotales: new Decimal(0),
     arbre: new Set(),
+    theoremes: {},
     reentrainements: 0,
     dureeCycle: 0,
     paradigmes: new Decimal(0),

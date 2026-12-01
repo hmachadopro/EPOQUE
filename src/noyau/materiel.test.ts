@@ -224,8 +224,8 @@ describe("apparition", () => {
 
   it("les générateurs sont classés par prix et par production croissants", () => {
     for (let i = 1; i < GENERATEURS.length; i++) {
-      expect(GENERATEURS[i].coutBase).toBeGreaterThan(GENERATEURS[i - 1].coutBase);
-      expect(GENERATEURS[i].productionBase).toBeGreaterThan(GENERATEURS[i - 1].productionBase);
+      expect(new Decimal(GENERATEURS[i].coutBase).gt(GENERATEURS[i - 1].coutBase)).toBe(true);
+      expect(new Decimal(GENERATEURS[i].productionBase).gt(GENERATEURS[i - 1].productionBase)).toBe(true);
     }
   });
 });
