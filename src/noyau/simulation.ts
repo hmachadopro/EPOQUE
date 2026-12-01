@@ -1,6 +1,8 @@
 import Decimal from "break_eternity.js";
 import { AMELIORATIONS } from "../contenu/ameliorations";
 import { GENERATEURS } from "../contenu/generateurs";
+import { RECHERCHES } from "../contenu/recherches";
+import { acheterRecherche, deployer, deploiementVisible } from "./deploiement";
 import { avancer, entrainer } from "./actions";
 import { acheterAmelioration, peutAcheterAmelioration } from "./ameliorations";
 import { type EtatJeu, quantite } from "./etat";
@@ -30,6 +32,12 @@ export function jouerUneSeconde(etat: EtatJeu, secondeDuCycle: number, profil: P
   for (const amelioration of AMELIORATIONS) {
     if (peutAcheterAmelioration(etat, amelioration)) acheterAmelioration(etat, amelioration);
   }
+
+  // Acte III : il met GRAINE en ligne dès que possible et mène toute recherche abordable.
+  deployer(etat);
+  for (const recherche of RECHERCHES) acheterRecherche(etat, recherche);
+  // Tant que la mise en ligne est proposée mais pas faite, il économise pour elle.
+  if (deploiementVisible(etat) && !etat.deploye) return;
 
   // Tant que le meilleur achat est abordable, on l'achète ; sinon on attend la seconde suivante.
   for (let achats = 0; achats < 1000; achats++) {

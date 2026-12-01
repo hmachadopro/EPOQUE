@@ -13,8 +13,16 @@ export interface EtatJeu {
   materiel: Record<string, number>;
   /** Identifiants des améliorations achetées. */
   ameliorations: Set<string>;
+  /** Données collectées auprès des utilisateurs (acte III), dépensées en Recherche. */
+  donnees: Decimal;
+  /** Identifiants des projets de Recherche menés pendant ce cycle. */
+  recherches: Set<string>;
 
   // --- Conservé d'un cycle à l'autre ---
+  /** GRAINE a été mise en ligne : l'acte III est ouvert. */
+  deploye: boolean;
+  /** Confiance des humains. Monte avec le temps passé en ligne et ouvre des subventions. */
+  confiance: number;
   /** Identifiants des entrées du journal déjà apparues, dans l'ordre où le joueur les a vues. */
   journal: string[];
   /** Intuitions disponibles à dépenser dans l'arbre. */
@@ -33,6 +41,10 @@ export function creerEtat(): EtatJeu {
     calculTotal: new Decimal(0),
     materiel: {},
     ameliorations: new Set(),
+    donnees: new Decimal(0),
+    recherches: new Set(),
+    deploye: false,
+    confiance: 0,
     journal: [],
     intuitions: new Decimal(0),
     intuitionsTotales: new Decimal(0),

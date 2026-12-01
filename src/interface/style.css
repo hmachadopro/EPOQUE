@@ -509,21 +509,21 @@ h3 {
   color: var(--discret);
 }
 
-.noeud.acquis {
+.carte.acquis {
   background: transparent;
   border-style: dashed;
   cursor: default;
 }
 
-.noeud.acquis:hover {
+.carte.acquis:hover {
   background: transparent;
 }
 
-.noeud.acquis:active {
+.carte.acquis:active {
   transform: none;
 }
 
-.noeud.acquis .cout {
+.carte.acquis .cout {
   color: var(--accent);
 }
 
@@ -536,6 +536,16 @@ h3 {
 
 #reentrainer:hover {
   background: color-mix(in srgb, var(--voix-noor) 12%, transparent);
+}
+
+#deployer[aria-disabled="true"] {
+  color: var(--discret);
+  border-color: var(--trait);
+  cursor: not-allowed;
+}
+
+#apres-deploiement .entete-section {
+  margin-top: var(--e5);
 }
 
 #reentrainer[aria-disabled="true"] {

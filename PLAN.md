@@ -1,7 +1,7 @@
 # ÉPOQUES — cahier des charges et plan
 
 > Titre de travail. Jeu incrémental / idle sur le thème de l'IA, jouable sans fin.
-> Statut : **plan validé, MVP terminé (jalons J1 à J8), v0.1.0 en ligne sur https://hmachadopro.github.io/EPOQUE/. Prochaine étape : J9.**
+> Statut : **plan validé, jalons J1 à J9 terminés, v0.2.0 en ligne sur https://hmachadopro.github.io/EPOQUE/. Prochaine étape : J10.**
 
 ## 1. Objectif
 
@@ -194,7 +194,7 @@ Chaque jalon dure 1 à 3 h et se termine par quelque chose qui tourne.
 
 ### Vers l'infini
 
-- [ ] **J9 — Acte III.** Données, Recherche, Confiance, 3 générateurs de plus.
+- [x] **J9 — Acte III.** Données, Recherche, Confiance, 3 générateurs de plus. *Fait : mise en ligne de GRAINE après le premier Réentraînement, 6 projets de Recherche, subventions par paliers de Confiance, matériel orbital verrouillé avant la mise en ligne, 10 entrées de journal. Actes I à III en 2 h 20 simulées.*
 - [ ] **J10 — Acte IV.** Changement de paradigme, 3 architectures.
 - [ ] **J11 — Sans plafond.** Substrats procéduraux, Théorèmes répétables.
 - [ ] **J12 — Acte V.** Descente, Profondeur, catalogue de 12 lois, génération par graine. **→ v0.5, le jeu est infini**

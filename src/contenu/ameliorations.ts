@@ -153,6 +153,32 @@ export const AMELIORATIONS: readonly Amelioration[] = [
     condition: possede("centre-donnees", 40),
   },
 
+  // --- Au-delà de la planète ---
+  {
+    id: "panneaux-deployables",
+    nom: "Panneaux déployables",
+    description: "Ils s'ouvrent comme des fleurs, une seule fois.",
+    cout: 14_000_000,
+    effet: x2("ferme-orbitale"),
+    condition: possede("ferme-orbitale", 10),
+  },
+  {
+    id: "miroirs-autoreplicants",
+    nom: "Miroirs autoréplicants",
+    description: "Chaque miroir sait fabriquer le suivant.",
+    cout: 200_000_000,
+    effet: x2("essaim-dyson"),
+    condition: possede("essaim-dyson", 10),
+  },
+  {
+    id: "calcul-reversible",
+    nom: "Calcul réversible",
+    description: "Penser sans presque rien dissiper.",
+    cout: 3_300_000_000,
+    effet: x2("cerveau-matriochka"),
+    condition: possede("cerveau-matriochka", 10),
+  },
+
   // --- Global ---
   {
     id: "cafe-pour-noor",

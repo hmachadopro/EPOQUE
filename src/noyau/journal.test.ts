@@ -4,6 +4,7 @@ import { AMELIORATIONS } from "../contenu/ameliorations";
 import { GENERATEURS } from "../contenu/generateurs";
 import { ARBRE } from "../contenu/intuitions";
 import { JOURNAL } from "../contenu/journal";
+import { RECHERCHES } from "../contenu/recherches";
 import { creerEtat } from "./etat";
 import { debloquerJournal, entreeJournal } from "./journal";
 import { reentrainer, SEUIL_REENTRAINEMENT } from "./prestige";
@@ -116,6 +117,7 @@ describe("catalogue du journal", () => {
       if (d.type === "quantite") expect(generateurs.has(d.cible), entree.id).toBe(true);
       if (d.type === "amelioration") expect(ameliorations.has(d.cible), entree.id).toBe(true);
       if (d.type === "noeud") expect(ARBRE.some((n) => n.id === d.cible), entree.id).toBe(true);
+      if (d.type === "recherche") expect(RECHERCHES.some((r) => r.id === d.cible), entree.id).toBe(true);
     }
   });
 
@@ -126,6 +128,10 @@ describe("catalogue du journal", () => {
     for (const amelioration of AMELIORATIONS) etat.ameliorations.add(amelioration.id);
     for (const noeud of ARBRE) etat.arbre.add(noeud.id);
     etat.reentrainements = 10;
+    etat.deploye = true;
+    etat.donnees = new Decimal(1e9);
+    etat.confiance = 1e6;
+    for (const recherche of RECHERCHES) etat.recherches.add(recherche.id);
     debloquerJournal(etat);
     expect(etat.journal.length).toBe(JOURNAL.length);
   });

@@ -1,8 +1,12 @@
 import Decimal from "break_eternity.js";
 import { multiplicateurClic, partClicProduction } from "./ameliorations";
+import { avancerDeploiement } from "./deploiement";
 import { type EtatJeu, gagner } from "./etat";
 import { productionParSeconde } from "./materiel";
 import { multiplicateurClicPrestige } from "./prestige";
+
+const PAS_LONG_S = 10;
+const PAS_MAX = 200;
 
 /** Calcul gagné par clic : une base multipliée, plus une part de la production par seconde. */
 export function valeurClic(etat: EtatJeu): Decimal {
@@ -19,7 +23,14 @@ export function entrainer(etat: EtatJeu): void {
 /** Fait avancer le jeu de `dtSecondes` de temps réel (peut être grand : onglet en arrière-plan). */
 export function avancer(etat: EtatJeu, dtSecondes: number): void {
   if (dtSecondes <= 0) return;
-  gagner(etat, productionParSeconde(etat).mul(dtSecondes));
+  // En ligne, les Données montent pendant l'absence et font monter la production avec elles :
+  // on découpe les longues durées pour que le calcul hors-ligne reste proche du jeu en direct.
+  const pas = etat.deploye && dtSecondes > PAS_LONG_S ? Math.min(PAS_MAX, Math.ceil(dtSecondes / PAS_LONG_S)) : 1;
+  const duree = dtSecondes / pas;
+  for (let i = 0; i < pas; i++) {
+    gagner(etat, productionParSeconde(etat).mul(duree));
+    avancerDeploiement(etat, duree);
+  }
 }
 
 /** Perte d'entraînement affichée, purement décorative : part de ln(100) et décroît avec le Calcul total. */

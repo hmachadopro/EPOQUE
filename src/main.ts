@@ -1,7 +1,9 @@
 import { demarrerBoucle } from "./noyau/boucle";
 import { avancer, entrainer } from "./noyau/actions";
 import { acheterAmelioration } from "./noyau/ameliorations";
+import { acheterRecherche, deployer } from "./noyau/deploiement";
 import { creerEtat } from "./noyau/etat";
+import { creerPanneauDeploiement } from "./interface/deploiement";
 import { appliquerHorsLigne, type BilanHorsLigne } from "./noyau/horsligne";
 import { acheterNoeud, plafondHorsLigne, reentrainer } from "./noyau/prestige";
 import { creerPanneauPrestige } from "./interface/prestige";
@@ -45,8 +47,22 @@ const actualiser = () => {
   debloquerJournal(etat);
   afficherJournal();
   rafraichir();
+  rafraichirDeploiement();
   rafraichirPrestige();
 };
+
+const rafraichirDeploiement = creerPanneauDeploiement(etat, {
+  deployer: () => {
+    // Définitif, comme un Réentraînement : on sauvegarde aussitôt.
+    const fait = deployer(etat);
+    actualiser();
+    if (fait) sauvegarder();
+  },
+  acheterRecherche: (recherche) => {
+    acheterRecherche(etat, recherche);
+    actualiser();
+  },
+});
 
 const rafraichirPrestige = creerPanneauPrestige(etat, {
   reentrainer: () => {

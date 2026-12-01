@@ -1,0 +1,134 @@
+import Decimal from "break_eternity.js";
+import { type EffetRecherche, type Recherche, RECHERCHES } from "../contenu/recherches";
+import { type EtatJeu, quantite } from "./etat";
+
+/**
+ * Acte III : GRAINE est mise en ligne.
+ * - Les Données s'accumulent selon le matériel lourd possédé, et multiplient la production.
+ * - Elles se dépensent en Recherche (ce qui fait baisser ce multiplicateur : c'est un arbitrage).
+ * - La Confiance monte avec le temps passé en ligne et ouvre des subventions permanentes.
+ */
+
+export const COUT_DEPLOIEMENT = 1_000_000;
+
+/** Données par seconde et par exemplaire : seul le matériel lourd sert des utilisateurs. */
+const DONNEES_PAR_GENERATEUR: Record<string, number> = {
+  "centre-donnees": 0.1,
+  "ferme-orbitale": 0.3,
+  "essaim-dyson": 0.9,
+  "cerveau-matriochka": 2.7,
+};
+
+/** Une unité de Confiance par minute en ligne, avant bonus de Recherche. */
+const CONFIANCE_PAR_SECONDE = 1 / 60;
+
+/** Chaque subvention multiplie la production par ce facteur. */
+export const FACTEUR_SUBVENTION = 1.25;
+const SEUILS_SUBVENTION = [5, 15, 30, 60, 120];
+
+// --- Mise en ligne ---
+
+/** Le panneau apparaît après le premier Réentraînement, dès qu'un centre de données tourne. */
+export function deploiementVisible(etat: EtatJeu): boolean {
+  return etat.deploye || (etat.reentrainements >= 1 && quantite(etat, "centre-donnees") >= 1);
+}
+
+export function peutDeployer(etat: EtatJeu): boolean {
+  return !etat.deploye && deploiementVisible(etat) && etat.calcul.gte(COUT_DEPLOIEMENT);
+}
+
+/** Met GRAINE en ligne, une fois pour toutes : le déploiement survit aux Réentraînements. */
+export function deployer(etat: EtatJeu): boolean {
+  if (!peutDeployer(etat)) return false;
+  etat.calcul = etat.calcul.sub(COUT_DEPLOIEMENT);
+  etat.deploye = true;
+  return true;
+}
+
+// --- Recherche ---
+
+export function possedeRecherche(etat: EtatJeu, recherche: Recherche): boolean {
+  return etat.recherches.has(recherche.id);
+}
+
+export function peutAcheterRecherche(etat: EtatJeu, recherche: Recherche): boolean {
+  return etat.deploye && !possedeRecherche(etat, recherche) && etat.donnees.gte(recherche.cout);
+}
+
+export function acheterRecherche(etat: EtatJeu, recherche: Recherche): boolean {
+  if (!peutAcheterRecherche(etat, recherche)) return false;
+  etat.donnees = etat.donnees.sub(recherche.cout);
+  etat.recherches.add(recherche.id);
+  return true;
+}
+
+/** Produit des facteurs des recherches possédées pour un type d'effet. */
+function facteurRecherche(etat: EtatJeu, type: EffetRecherche["type"]): number {
+  let facteur = 1;
+  for (const recherche of RECHERCHES) {
+    if (recherche.effet.type === type && possedeRecherche(etat, recherche)) facteur *= recherche.effet.facteur;
+  }
+  return facteur;
+}
+
+/** Bonus sur les Intuitions gagnées au Réentraînement (Distillation). */
+export function multiplicateurIntuitions(etat: EtatJeu): number {
+  return facteurRecherche(etat, "intuitions");
+}
+
+// --- Données ---
+
+export function donneesParSeconde(etat: EtatJeu): Decimal {
+  if (!etat.deploye) return new Decimal(0);
+  let base = 0;
+  for (const [id, parExemplaire] of Object.entries(DONNEES_PAR_GENERATEUR)) {
+    base += quantite(etat, id) * parExemplaire;
+  }
+  return new Decimal(base).mul(facteurRecherche(etat, "donnees"));
+}
+
+/**
+ * Ce que les Données détenues apportent à la production :
+ * +50 % chaque fois qu'elles sont multipliées par 10 (×1 sans Données, ×2,5 à 1 000, ×4 à un million).
+ */
+export function multiplicateurDonnees(etat: EtatJeu): number {
+  return 1 + 0.5 * etat.donnees.add(1).log10().toNumber();
+}
+
+// --- Confiance et subventions ---
+
+export function confianceParSeconde(etat: EtatJeu): number {
+  return etat.deploye ? CONFIANCE_PAR_SECONDE * facteurRecherche(etat, "confiance") : 0;
+}
+
+/** Seuil de Confiance de la n-ième subvention (n à partir de 0) : 5, 15, 30, 60, 120, puis le double à chaque fois. */
+export function seuilSubvention(n: number): number {
+  if (n < SEUILS_SUBVENTION.length) return SEUILS_SUBVENTION[n];
+  return SEUILS_SUBVENTION[SEUILS_SUBVENTION.length - 1] * 2 ** (n - SEUILS_SUBVENTION.length + 1);
+}
+
+export function subventionsObtenues(etat: EtatJeu): number {
+  let n = 0;
+  while (etat.confiance >= seuilSubvention(n)) n++;
+  return n;
+}
+
+export function prochaineSubvention(etat: EtatJeu): number {
+  return seuilSubvention(subventionsObtenues(etat));
+}
+
+// --- Effet d'ensemble sur la production ---
+
+export function multiplicateurProductionDeploiement(etat: EtatJeu): Decimal {
+  if (!etat.deploye) return new Decimal(1);
+  return new Decimal(multiplicateurDonnees(etat))
+    .mul(FACTEUR_SUBVENTION ** subventionsObtenues(etat))
+    .mul(facteurRecherche(etat, "production"));
+}
+
+/** Fait avancer Données et Confiance de `dtSecondes`. Sans effet tant que GRAINE n'est pas en ligne. */
+export function avancerDeploiement(etat: EtatJeu, dtSecondes: number): void {
+  if (!etat.deploye || dtSecondes <= 0) return;
+  etat.donnees = etat.donnees.add(donneesParSeconde(etat).mul(dtSecondes));
+  etat.confiance += confianceParSeconde(etat) * dtSecondes;
+}

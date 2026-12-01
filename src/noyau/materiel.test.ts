@@ -213,6 +213,15 @@ describe("apparition", () => {
     expect(estVisible(etat, carte)).toBe(true);
   });
 
+  it("le matériel hors de la planète attend la mise en ligne", () => {
+    const ferme = GENERATEURS.find((g) => g.id === "ferme-orbitale")!;
+    const etat = creerEtat();
+    etat.calculTotal = new Decimal(1e12);
+    expect(estVisible(etat, ferme)).toBe(false);
+    etat.deploye = true;
+    expect(estVisible(etat, ferme)).toBe(true);
+  });
+
   it("les générateurs sont classés par prix et par production croissants", () => {
     for (let i = 1; i < GENERATEURS.length; i++) {
       expect(GENERATEURS[i].coutBase).toBeGreaterThan(GENERATEURS[i - 1].coutBase);

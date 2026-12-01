@@ -23,6 +23,10 @@ function etatExemple() {
   etat.intuitionsTotales = new Decimal(7);
   etat.arbre = new Set(["memoire-des-gestes", "doigte"]);
   etat.reentrainements = 3;
+  etat.deploye = true;
+  etat.donnees = new Decimal("321.5");
+  etat.confiance = 42.25;
+  etat.recherches = new Set(["nettoyage-des-donnees", "distillation"]);
   return etat;
 }
 
@@ -72,6 +76,26 @@ describe("sauvegarde", () => {
     expect(etat.intuitions.eq(0)).toBe(true);
     expect(etat.arbre.size).toBe(0);
     expect(etat.reentrainements).toBe(0);
+  });
+
+  it("conserve l'acte III : déploiement, Données, Confiance et Recherche", () => {
+    const { etat } = deserialiser(JSON.parse(JSON.stringify(serialiser(etatExemple(), 1_000))));
+    expect(etat.deploye).toBe(true);
+    expect(etat.donnees.toNumber()).toBe(321.5);
+    expect(etat.confiance).toBe(42.25);
+    expect([...etat.recherches]).toEqual(["nettoyage-des-donnees", "distillation"]);
+  });
+
+  it("relit une sauvegarde de la v0.1.0 (version 4, avant l'acte III)", () => {
+    const v4 =
+      '{"version":4,"horodatage":1796156667985,"calcul":"705.6","calculTotal":"1325.1","materiel":{"portable":10,"carte-graphique":2},"ameliorations":["taux-apprentissage"],"journal":["demarrage","premiers-sons"],"intuitions":"2","intuitionsTotales":"3","arbre":["memoire-des-gestes"],"reentrainements":2}';
+    const { etat } = lire(v4);
+    expect(etat.reentrainements).toBe(2);
+    expect([...etat.arbre]).toEqual(["memoire-des-gestes"]);
+    expect(etat.deploye).toBe(false);
+    expect(etat.donnees.eq(0)).toBe(true);
+    expect(etat.confiance).toBe(0);
+    expect(etat.recherches.size).toBe(0);
   });
 
   it("ignore un nœud de l'arbre inconnu ou sans ses prérequis", () => {
@@ -147,6 +171,12 @@ describe("sauvegarde", () => {
       { ...base, reentrainements: -2 },
       { ...base, reentrainements: 1.5 },
       { ...base, reentrainements: "3" },
+      { ...base, deploye: "oui" },
+      { ...base, donnees: "-3" },
+      { ...base, confiance: -1 },
+      { ...base, confiance: "beaucoup" },
+      { ...base, confiance: null },
+      { ...base, recherches: [3] },
     ];
     for (const mauvais of cas) {
       expect(() => deserialiser(mauvais), JSON.stringify(mauvais)).toThrow(SauvegardeInvalide);

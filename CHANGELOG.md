@@ -1,5 +1,28 @@
 # Journal des versions
 
+## 0.2.0 — 2026-12-01
+
+Acte III : le Centre de données.
+
+### Contenu
+
+- **Mise en ligne** : après le premier Réentraînement, dès qu'un centre de données tourne, GRAINE peut être ouverte au public pour 1 million de Calcul. C'est définitif.
+- **Données** : fournies par le matériel lourd. Celles que l'on détient multiplient la production (+50 % chaque fois qu'elles sont multipliées par 10).
+- **Recherche** : 6 projets payés en Données. Les dépenser fait baisser le bonus de production, c'est un arbitrage.
+- **Confiance** : un point par minute en ligne. Elle ouvre des subventions à 5, 15, 30, 60, 120, puis à chaque doublement, chacune multipliant la production par 1,25. Elle survit aux Réentraînements.
+- 3 générateurs : Ferme orbitale, Essaim de Dyson, Cerveau matriochka, visibles une fois GRAINE en ligne. 3 améliorations associées.
+- 10 nouvelles entrées de journal (34 au total).
+
+### Technique
+
+- Sauvegarde en version 5 : les parties de la 0.1.0 sont converties au chargement.
+- Le calcul hors-ligne découpe les longues absences pour suivre la montée des Données.
+
+### Équilibrage
+
+- Premier Réentraînement toujours vers 1 h 03 ; mise en ligne vers 1 h 22 ; cycles suivants d'environ 10 minutes.
+- Arbre complet et journal entièrement lu en 2 h 20 environ.
+
 ## 0.1.0 — 2026-12-01
 
 Première version jouable : les actes I (le Portable) et II (le Labo).

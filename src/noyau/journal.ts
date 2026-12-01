@@ -15,6 +15,14 @@ export function declencheurRempli(etat: EtatJeu, declencheur: Declencheur): bool
       return etat.reentrainements >= declencheur.min;
     case "noeud":
       return etat.arbre.has(declencheur.cible);
+    case "deploye":
+      return etat.deploye;
+    case "donnees":
+      return etat.donnees.gte(declencheur.min);
+    case "confiance":
+      return etat.confiance >= declencheur.min;
+    case "recherche":
+      return etat.recherches.has(declencheur.cible);
   }
 }
 

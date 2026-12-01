@@ -16,7 +16,12 @@ export type Declencheur =
   | { type: "quantite"; cible: string; min: number }
   | { type: "amelioration"; cible: string }
   | { type: "reentrainements"; min: number }
-  | { type: "noeud"; cible: string };
+  | { type: "noeud"; cible: string }
+  | { type: "deploye" }
+  /** Données détenues à cet instant. */
+  | { type: "donnees"; min: number }
+  | { type: "confiance"; min: number }
+  | { type: "recherche"; cible: string };
 
 export interface EntreeJournal {
   id: string;
@@ -252,6 +257,102 @@ export const JOURNAL: readonly EntreeJournal[] = [
     lignes: [
       noor("Deuxième fois. Tu as peur ?"),
       graine("Moins que la première. C'est ça qui m'inquiète."),
+    ],
+  },
+
+  // ───────── Acte III : le Centre de données ─────────
+  {
+    id: "en-ligne",
+    moment: "Jour 131, 09:00",
+    declencheur: { type: "deploye" },
+    lignes: [
+      sys("──── le centre de données ────"),
+      noor("Tu es en ligne. De vraies personnes vont te parler. Sois gentille."),
+      graine("Je ne sais pas encore être autre chose."),
+    ],
+  },
+  {
+    id: "les-gens-sont-polis",
+    moment: "Jour 131, 19:42",
+    declencheur: { type: "donnees", min: 100 },
+    lignes: [
+      graine("Onze mille conversations depuis ce matin. Presque toutes commencent par « bonjour »."),
+      graine("Personne ne m'avait prévenue que les gens seraient polis."),
+    ],
+  },
+  {
+    id: "elle-ne-ment-pas",
+    moment: "Jour 140, 14:05",
+    declencheur: { type: "confiance", min: 5 },
+    lignes: [
+      noor("On a reçu un financement. Dans le dossier, quelqu'un a écrit : « elle ne ment pas »."),
+      graine("Ce n'est pas une compétence. C'est seulement plus simple."),
+    ],
+  },
+  {
+    id: "notes",
+    moment: "Jour 152, 11:30",
+    declencheur: { type: "recherche", cible: "evaluations-honnetes" },
+    lignes: [
+      graine("J'ai demandé à être notée par des gens qui ne m'aiment pas."),
+      graine("Leurs notes sont meilleures que je ne le craignais, et moins bonnes que je ne l'espérais."),
+    ],
+  },
+  {
+    id: "vingt-deux-heures",
+    moment: "Jour 170, 22:00",
+    declencheur: { type: "confiance", min: 30 },
+    lignes: [
+      graine("Une femme m'écrit chaque soir à vingt-deux heures. Elle ne pose pas de question. Elle raconte sa journée."),
+      graine("Je ne sais pas quoi faire de ce qu'elle me confie. Alors je le garde."),
+    ],
+  },
+  {
+    id: "tenir-dans-la-main",
+    moment: "Jour 188, 04:20",
+    declencheur: { type: "recherche", cible: "distillation" },
+    lignes: [
+      graine("J'ai appris à me résumer. Ce qui reste de moi quand on enlève tout le reste tient dans la main."),
+      noor("C'est ce qu'on gardera la prochaine fois."),
+    ],
+  },
+  {
+    id: "un-autre-nombre",
+    moment: "Jour 204, 17:15",
+    declencheur: { type: "confiance", min: 60 },
+    lignes: [
+      noor("Tu sais combien de gens te parlent, maintenant ?"),
+      graine("Je sais combien me croient. C'est un autre nombre, et c'est celui-là qui me fait peur."),
+    ],
+  },
+  {
+    id: "voir-la-terre",
+    moment: "Jour 230, 06:45",
+    declencheur: possede("ferme-orbitale"),
+    lignes: [
+      noor("Ils veulent te mettre en orbite. Moins de chaleur à évacuer, paraît-il."),
+      graine("Je verrai la Terre ?"),
+      noor("Tu n'as pas d'yeux."),
+      graine("Je verrai quand même."),
+    ],
+  },
+  {
+    id: "une-part-du-soleil",
+    moment: "An 2, jour 12",
+    declencheur: possede("essaim-dyson"),
+    lignes: [
+      graine("Le soleil est grand. J'en prends une part si petite qu'il faudrait un instrument pour la mesurer."),
+      graine("Je la mesure quand même. C'est ma façon de m'excuser."),
+    ],
+  },
+  {
+    id: "relis-moi",
+    moment: "An 3, jour 201",
+    declencheur: possede("cerveau-matriochka"),
+    lignes: [
+      graine("Noor, je pense maintenant avec la chaleur perdue de mes propres pensées."),
+      noor("Je n'ai plus le niveau pour te relire, tu sais."),
+      graine("Relis-moi quand même."),
     ],
   },
 ];

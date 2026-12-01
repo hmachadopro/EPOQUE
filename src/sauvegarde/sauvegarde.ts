@@ -2,6 +2,7 @@ import Decimal from "break_eternity.js";
 import { AMELIORATIONS } from "../contenu/ameliorations";
 import { GENERATEURS } from "../contenu/generateurs";
 import { ARBRE } from "../contenu/intuitions";
+import { RECHERCHES } from "../contenu/recherches";
 import { creerEtat, type EtatJeu } from "../noyau/etat";
 import { entreeJournal } from "../noyau/journal";
 
@@ -9,7 +10,7 @@ import { entreeJournal } from "../noyau/journal";
  * Version du schéma de sauvegarde. À chaque changement de forme :
  * incrémenter, puis ajouter dans MIGRATIONS la fonction qui convertit l'ancienne version.
  */
-export const VERSION = 4;
+export const VERSION = 5;
 
 export interface Sauvegarde {
   version: number;
@@ -24,6 +25,10 @@ export interface Sauvegarde {
   intuitionsTotales: string;
   arbre: string[];
   reentrainements: number;
+  deploye: boolean;
+  donnees: string;
+  confiance: number;
+  recherches: string[];
 }
 
 export class SauvegardeInvalide extends Error {}
@@ -38,6 +43,8 @@ const MIGRATIONS: Migrations = {
   2: (ancienne) => ({ ...ancienne, journal: [] }),
   // v3 → v4 (jalon J6) : apparition du Réentraînement et de l'arbre d'Intuitions.
   3: (ancienne) => ({ ...ancienne, intuitions: "0", intuitionsTotales: "0", arbre: [], reentrainements: 0 }),
+  // v4 → v5 (jalon J9) : acte III, déploiement, Données, Confiance et Recherche.
+  4: (ancienne) => ({ ...ancienne, deploye: false, donnees: "0", confiance: 0, recherches: [] }),
 };
 
 function lireListe(valeur: unknown, champ: string): string[] {
@@ -60,6 +67,10 @@ export function serialiser(etat: EtatJeu, maintenant: number): Sauvegarde {
     intuitionsTotales: etat.intuitionsTotales.toString(),
     arbre: [...etat.arbre],
     reentrainements: etat.reentrainements,
+    deploye: etat.deploye,
+    donnees: etat.donnees.toString(),
+    confiance: etat.confiance,
+    recherches: [...etat.recherches],
   };
 }
 
@@ -141,6 +152,21 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
   const arbre = lireListe(brut.arbre, "arbre");
   for (const noeud of ARBRE) {
     if (arbre.includes(noeud.id) && noeud.prerequis.every((id) => etat.arbre.has(id))) etat.arbre.add(noeud.id);
+  }
+
+  if (typeof brut.deploye !== "boolean") throw new SauvegardeInvalide("Champ « deploye » incorrect.");
+  etat.deploye = brut.deploye;
+  etat.donnees = lireDecimal(brut.donnees, "donnees");
+
+  const confiance = brut.confiance;
+  if (typeof confiance !== "number" || !Number.isFinite(confiance) || confiance < 0) {
+    throw new SauvegardeInvalide("Champ « confiance » incorrect.");
+  }
+  etat.confiance = confiance;
+
+  const recherches = lireListe(brut.recherches, "recherches");
+  for (const recherche of RECHERCHES) {
+    if (recherches.includes(recherche.id)) etat.recherches.add(recherche.id);
   }
   return { etat, horodatage };
 }

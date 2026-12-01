@@ -1,6 +1,7 @@
 import Decimal from "break_eternity.js";
 import { GENERATEURS, type Generateur } from "../contenu/generateurs";
 import { multiplicateurGenerateur, multiplicateurGlobal } from "./ameliorations";
+import { multiplicateurProductionDeploiement } from "./deploiement";
 import { type EtatJeu, quantite } from "./etat";
 import { basePaliers, multiplicateurProductionPrestige } from "./prestige";
 
@@ -81,7 +82,8 @@ export function productionUnitaire(etat: EtatJeu, gen: Generateur): Decimal {
     .mul(basePaliers(etat) ** paliersAtteints(quantite(etat, gen.id)))
     .mul(multiplicateurGenerateur(etat, gen.id))
     .mul(multiplicateurGlobal(etat))
-    .mul(multiplicateurProductionPrestige(etat));
+    .mul(multiplicateurProductionPrestige(etat))
+    .mul(multiplicateurProductionDeploiement(etat));
 }
 
 export function productionDe(etat: EtatJeu, gen: Generateur): Decimal {
@@ -97,5 +99,7 @@ export function productionParSeconde(etat: EtatJeu): Decimal {
  * atteint la moitié de son prix : on voit la prochaine étape sans voir toute la liste.
  */
 export function estVisible(etat: EtatJeu, gen: Generateur): boolean {
+  // Le matériel hors de la planète attend l'acte III : personne ne met en orbite un projet de labo.
+  if (gen.exigeDeploiement && !etat.deploye) return false;
   return quantite(etat, gen.id) > 0 || etat.calculTotal.gte(gen.coutBase / 2);
 }
