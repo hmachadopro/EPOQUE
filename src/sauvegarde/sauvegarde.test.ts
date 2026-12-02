@@ -35,6 +35,16 @@ function etatExemple() {
   etat.graine = 123_456;
   etat.profondeur = 3;
   etat.echos = 3;
+  etat.stats = {
+    tempsDeJeu: 86_400.5,
+    clics: 4_321,
+    calculProduit: new Decimal("7.5e400"),
+    reentrainements: 250,
+    changements: 31,
+    architectures: ["attention", "diffusion"],
+  };
+  etat.succes = new Set(["cent-pas", "d-accord"]);
+  etat.automates = { materiel: true, arbre: false };
   return etat;
 }
 
@@ -187,6 +197,46 @@ describe("sauvegarde", () => {
     expect(etat.journal).toEqual(["demarrage", "p1:eveil", "p2:pret", "p4:arrivee"]);
   });
 
+  it("conserve statistiques, succès et réglage des automates", () => {
+    const { etat } = deserialiser(JSON.parse(JSON.stringify(serialiser(etatExemple(), 1_000))));
+    expect(etat.stats.tempsDeJeu).toBe(86_400.5);
+    expect(etat.stats.clics).toBe(4_321);
+    expect(etat.stats.calculProduit.eq("7.5e400")).toBe(true);
+    expect(etat.stats.reentrainements).toBe(250);
+    expect(etat.stats.changements).toBe(31);
+    expect(etat.stats.architectures).toEqual(["attention", "diffusion"]);
+    expect([...etat.succes]).toEqual(["cent-pas", "d-accord"]);
+    expect(etat.automates).toEqual({ materiel: true, arbre: false });
+  });
+
+  it("relit une sauvegarde de la v0.6.0 (version 8) et amorce ses statistiques", () => {
+    const v8 =
+      '{"version":8,"horodatage":1796196954000,"calcul":"12","calculTotal":"5000000","materiel":{"portable":3},"ameliorations":[],"journal":["demarrage","p1:eveil"],"intuitions":"0","intuitionsTotales":"0","arbre":[],"reentrainements":7,"deploye":true,"donnees":"0","confiance":20,"recherches":[],"dureeCycle":12,"paradigmes":"2","architecture":"recurrence","changements":3,"theoremes":{},"graine":20261202,"profondeur":1,"echos":1}';
+    const { etat } = lire(v8);
+    expect(etat.profondeur).toBe(1);
+    expect(etat.journal).toEqual(["demarrage", "p1:eveil"]);
+    expect(etat.stats.reentrainements).toBe(7);
+    expect(etat.stats.changements).toBe(3);
+    expect(etat.stats.architectures).toEqual(["recurrence"]);
+    expect(etat.stats.calculProduit.toNumber()).toBe(5_000_000);
+    expect(etat.stats.clics).toBe(0);
+    expect(etat.succes.size).toBe(0);
+    expect(etat.automates).toEqual({});
+  });
+
+  it("ignore un succès, une architecture adoptée ou un automate inconnus", () => {
+    const base = serialiser(etatExemple(), 1_000);
+    const { etat } = deserialiser({
+      ...base,
+      succes: ["cent-pas", "invente", "cent-pas"],
+      automates: { materiel: true, invente: true },
+      stats: { ...base.stats, architectures: ["diffusion", "inventee", "diffusion"] },
+    });
+    expect([...etat.succes]).toEqual(["cent-pas"]);
+    expect(etat.automates).toEqual({ materiel: true });
+    expect(etat.stats.architectures).toEqual(["diffusion"]);
+  });
+
   it("refuse plus d'Échos que de Descentes", () => {
     const base = serialiser(etatExemple(), 1_000);
     expect(() => deserialiser({ ...base, profondeur: 2, echos: 5 })).toThrow(SauvegardeInvalide);
@@ -289,6 +339,14 @@ describe("sauvegarde", () => {
       { ...base, profondeur: 1.5 },
       { ...base, echos: -1 },
       { ...base, echos: undefined },
+      { ...base, stats: null },
+      { ...base, stats: { ...base.stats, clics: -3 } },
+      { ...base, stats: { ...base.stats, tempsDeJeu: "longtemps" } },
+      { ...base, stats: { ...base.stats, calculProduit: "-1" } },
+      { ...base, stats: { ...base.stats, architectures: "attention" } },
+      { ...base, succes: "cent-pas" },
+      { ...base, automates: [] },
+      { ...base, automates: { materiel: "oui" } },
     ];
     for (const mauvais of cas) {
       expect(() => deserialiser(mauvais), JSON.stringify(mauvais)).toThrow(SauvegardeInvalide);

@@ -542,6 +542,97 @@ h3 {
   background: color-mix(in srgb, var(--voix-noor) 12%, transparent);
 }
 
+/* ───────── Automates, succès, statistiques ───────── */
+
+/* Un automate est un interrupteur : plein quand il est allumé, éteint sinon. */
+.automate {
+  background: transparent;
+  border-color: var(--trait);
+}
+
+.automate[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.automate[aria-pressed="true"] .cout {
+  color: var(--accent);
+}
+
+.grille-succes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--e2);
+}
+
+/* Un succès à obtenir est annoncé mais éteint ; obtenu, il prend la couleur d'accent. */
+.succes {
+  display: grid;
+  gap: var(--e1);
+  padding: var(--e2) var(--e3);
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  color: var(--discret);
+}
+
+.succes .nom {
+  font-weight: 700;
+}
+
+.succes .nom::before {
+  content: "[ ] ";
+}
+
+.succes .description {
+  font-size: var(--t-petit);
+}
+
+.succes.obtenu {
+  border-color: var(--accent);
+  background: var(--surface);
+  color: var(--texte);
+}
+
+.succes.obtenu .nom::before {
+  content: "[x] ";
+  color: var(--accent);
+}
+
+.statistiques {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--e1) var(--e4);
+  margin: 0;
+  font-size: var(--t-petit);
+}
+
+.statistiques dt {
+  color: var(--discret);
+}
+
+.statistiques dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Annonce d'un succès : en bas de l'écran, par-dessus la page. */
+.annonce {
+  position: fixed;
+  left: 50%;
+  bottom: var(--e4);
+  z-index: 5;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2 * var(--e4));
+  padding: var(--e2) var(--e4);
+  background: var(--accent);
+  color: var(--sur-accent);
+  font-weight: 700;
+  border-radius: var(--rayon);
+  text-align: center;
+}
+
 /* ───────── Descente ───────── */
 
 .lois {

@@ -4,7 +4,7 @@ Jeu incrémental / idle dans le navigateur. Tu incarnes GRAINE, une IA née d'un
 
 **Jouer : https://hmachadopro.github.io/EPOQUE/**
 
-**Version 0.6.0** : les cinq actes, jusqu'à la Descente dans des univers aux lois tirées au sort, sans fin, avec un journal qui continue dans chaque univers. Première Descente après 4 heures de jeu environ. La suite, jusqu'au jeu sans fin, est décrite dans [PLAN.md](PLAN.md). Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
+**Version 0.7.0** : les cinq actes, jusqu'à la Descente dans des univers aux lois tirées au sort, sans fin, avec un journal qui continue dans chaque univers, des succès, des statistiques et des automates. Première Descente après 4 heures de jeu environ. La suite, jusqu'au jeu sans fin, est décrite dans [PLAN.md](PLAN.md). Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Ce que contient la version actuelle
 
@@ -83,6 +83,8 @@ Sur itch.io : nouveau projet, type « HTML », téléverser l'archive et cocher 
 
 - Un générateur : une entrée dans `src/contenu/generateurs.ts`. Les substrats qui suivent le catalogue sont générés par la fonction `substrat` du même fichier (noms, coûts, production).
 - Un Théorème : une entrée dans `src/contenu/theoremes.ts` (coût de départ, croissance du coût, effet par niveau).
+- Un succès : une entrée dans `src/contenu/succes.ts` (nom, description, condition).
+- Un automate : une entrée dans `AUTOMATES`, dans `src/noyau/automates.ts` (condition de déblocage et action, qui sont du code et non des données).
 - Une loi d'univers : une entrée dans `src/contenu/lois.ts`, avec les modificateurs qu'elle change. Un nouveau modificateur demande aussi d'être lu là où il s'applique dans `src/noyau/`.
 - Une amélioration : une entrée dans `src/contenu/ameliorations.ts` (effet et condition d'apparition).
 - Un nœud de l'arbre d'Intuitions : une entrée dans `src/contenu/intuitions.ts` (coût, prérequis, effet). Les prérequis doivent être placés avant le nœud dans le fichier.

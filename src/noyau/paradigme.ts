@@ -68,6 +68,8 @@ export function changerDeParadigme(etat: EtatJeu, idArchitecture: string): boole
   etat.paradigmes = etat.paradigmes.add(gain);
   etat.architecture = idArchitecture;
   etat.changements += 1;
+  etat.stats.changements += 1;
+  if (!etat.stats.architectures.includes(idArchitecture)) etat.stats.architectures.push(idArchitecture);
 
   etat.intuitions = new Decimal(0);
   etat.intuitionsTotales = new Decimal(0);

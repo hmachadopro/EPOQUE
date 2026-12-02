@@ -23,12 +23,14 @@ export function valeurClic(etat: EtatJeu): Decimal {
 
 /** Un clic = un pas de gradient. */
 export function entrainer(etat: EtatJeu): void {
+  etat.stats.clics += 1;
   gagner(etat, valeurClic(etat));
 }
 
 /** Fait avancer le jeu de `dtSecondes` de temps réel (peut être grand : onglet en arrière-plan). */
 export function avancer(etat: EtatJeu, dtSecondes: number): void {
   if (dtSecondes <= 0) return;
+  etat.stats.tempsDeJeu += dtSecondes;
   // En ligne, les Données montent pendant l'absence et font monter la production avec elles :
   // on découpe les longues durées pour que le calcul hors-ligne reste proche du jeu en direct.
   // Même raison pour l'architecture Récurrence, dont le bonus monte avec la durée du cycle.

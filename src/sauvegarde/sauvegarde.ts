@@ -2,7 +2,9 @@ import Decimal from "break_eternity.js";
 import { AMELIORATIONS } from "../contenu/ameliorations";
 import { ARCHITECTURES } from "../contenu/architectures";
 import { generateurParId } from "../contenu/generateurs";
+import { SUCCES } from "../contenu/succes";
 import { THEOREMES } from "../contenu/theoremes";
+import { AUTOMATES } from "../noyau/automates";
 import { ARBRE } from "../contenu/intuitions";
 import { RECHERCHES } from "../contenu/recherches";
 import { creerEtat, type EtatJeu } from "../noyau/etat";
@@ -12,7 +14,7 @@ import { idJournalValide } from "../noyau/journal";
  * Version du schéma de sauvegarde. À chaque changement de forme :
  * incrémenter, puis ajouter dans MIGRATIONS la fonction qui convertit l'ancienne version.
  */
-export const VERSION = 8;
+export const VERSION = 9;
 
 export interface Sauvegarde {
   version: number;
@@ -39,6 +41,16 @@ export interface Sauvegarde {
   graine: number;
   profondeur: number;
   echos: number;
+  stats: {
+    tempsDeJeu: number;
+    clics: number;
+    calculProduit: string;
+    reentrainements: number;
+    changements: number;
+    architectures: string[];
+  };
+  succes: string[];
+  automates: Record<string, boolean>;
 }
 
 export class SauvegardeInvalide extends Error {}
@@ -66,6 +78,22 @@ const MIGRATIONS: Migrations = {
     graine: typeof ancienne.horodatage === "number" ? Math.abs(Math.floor(ancienne.horodatage)) % GRAINE_MAX : 0,
     profondeur: 0,
     echos: 0,
+  }),
+  // v8 → v9 (jalon J14) : statistiques, succès et automates. Les compteurs repartent de ce que
+  // l'ancienne sauvegarde connaissait : Réentraînements et Changements de l'univers en cours,
+  // Calcul du cycle en cours. Le temps de jeu et les clics passés ne sont pas retrouvables.
+  8: (ancienne) => ({
+    ...ancienne,
+    stats: {
+      tempsDeJeu: 0,
+      clics: 0,
+      calculProduit: typeof ancienne.calculTotal === "string" ? ancienne.calculTotal : "0",
+      reentrainements: typeof ancienne.reentrainements === "number" ? ancienne.reentrainements : 0,
+      changements: typeof ancienne.changements === "number" ? ancienne.changements : 0,
+      architectures: typeof ancienne.architecture === "string" ? [ancienne.architecture] : [],
+    },
+    succes: [],
+    automates: {},
   }),
 };
 
@@ -120,6 +148,16 @@ export function serialiser(etat: EtatJeu, maintenant: number): Sauvegarde {
     graine: etat.graine,
     profondeur: etat.profondeur,
     echos: etat.echos,
+    stats: {
+      tempsDeJeu: etat.stats.tempsDeJeu,
+      clics: etat.stats.clics,
+      calculProduit: etat.stats.calculProduit.toString(),
+      reentrainements: etat.stats.reentrainements,
+      changements: etat.stats.changements,
+      architectures: [...etat.stats.architectures],
+    },
+    succes: [...etat.succes],
+    automates: { ...etat.automates },
   };
 }
 
@@ -251,6 +289,36 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
   // On ne reçoit qu'un Écho par Descente : une sauvegarde qui en annonce davantage a été trafiquée.
   if (etat.profondeur > PROFONDEUR_MAX || etat.echos > etat.profondeur) {
     throw new SauvegardeInvalide("Profondeur ou Échos incorrects.");
+  }
+
+  const stats = brut.stats;
+  if (typeof stats !== "object" || stats === null || Array.isArray(stats)) {
+    throw new SauvegardeInvalide("Champ « stats » incorrect.");
+  }
+  const s = stats as Brut;
+  etat.stats.tempsDeJeu = lireDuree(s.tempsDeJeu, "stats.tempsDeJeu");
+  etat.stats.clics = lireEntier(s.clics, "stats.clics");
+  etat.stats.calculProduit = lireDecimal(s.calculProduit, "stats.calculProduit");
+  etat.stats.reentrainements = lireEntier(s.reentrainements, "stats.reentrainements");
+  etat.stats.changements = lireEntier(s.changements, "stats.changements");
+  const adoptees = lireListe(s.architectures, "stats.architectures");
+  etat.stats.architectures = ARCHITECTURES.map((a) => a.id).filter((id) => adoptees.includes(id));
+
+  const obtenus = lireListe(brut.succes, "succes");
+  for (const succes of SUCCES) {
+    if (obtenus.includes(succes.id)) etat.succes.add(succes.id);
+  }
+
+  const automates = brut.automates;
+  if (typeof automates !== "object" || automates === null || Array.isArray(automates)) {
+    throw new SauvegardeInvalide("Champ « automates » incorrect.");
+  }
+  // Seul le réglage allumé ou éteint est lu : le déblocage se recalcule à partir de la partie.
+  for (const automate of AUTOMATES) {
+    const allume = (automates as Brut)[automate.id];
+    if (allume === undefined) continue;
+    if (typeof allume !== "boolean") throw new SauvegardeInvalide(`Automate « ${automate.id} » incorrect.`);
+    etat.automates[automate.id] = allume;
   }
   return { etat, horodatage };
 }

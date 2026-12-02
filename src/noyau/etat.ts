@@ -54,6 +54,37 @@ export interface EtatJeu {
   profondeur: number;
   /** Échos reçus, un par Descente. Chacun multiplie la production. */
   echos: number;
+
+  // --- Jamais effacé, quoi qu'il arrive : ce qui appartient au joueur plutôt qu'à l'univers ---
+  /** Compteurs sur toute la partie. */
+  stats: Statistiques;
+  /** Identifiants des succès obtenus. */
+  succes: Set<string>;
+  /** Automates que le joueur a allumés, par identifiant. */
+  automates: Record<string, boolean>;
+}
+
+export interface Statistiques {
+  /** Temps de jeu en secondes, absences comprises. */
+  tempsDeJeu: number;
+  clics: number;
+  /** Tout le Calcul produit depuis le début de la partie. */
+  calculProduit: Decimal;
+  reentrainements: number;
+  changements: number;
+  /** Identifiants des architectures adoptées au moins une fois. */
+  architectures: string[];
+}
+
+export function creerStatistiques(): Statistiques {
+  return {
+    tempsDeJeu: 0,
+    clics: 0,
+    calculProduit: new Decimal(0),
+    reentrainements: 0,
+    changements: 0,
+    architectures: [],
+  };
 }
 
 /** `graine` décide des lois des univers à venir. Une nouvelle partie en reçoit une au hasard (voir main.ts). */
@@ -80,6 +111,9 @@ export function creerEtat(graine = 0): EtatJeu {
     paradigmes: new Decimal(0),
     architecture: null,
     changements: 0,
+    stats: creerStatistiques(),
+    succes: new Set(),
+    automates: {},
   };
 }
 
@@ -91,4 +125,5 @@ export function quantite(etat: EtatJeu, id: string): number {
 export function gagner(etat: EtatJeu, montant: Decimal): void {
   etat.calcul = etat.calcul.add(montant);
   etat.calculTotal = etat.calculTotal.add(montant);
+  etat.stats.calculProduit = etat.stats.calculProduit.add(montant);
 }

@@ -2,7 +2,10 @@ import { demarrerBoucle } from "./noyau/boucle";
 import { avancer, entrainer } from "./noyau/actions";
 import { acheterAmelioration } from "./noyau/ameliorations";
 import { acheterRecherche, deployer } from "./noyau/deploiement";
+import { agirAutomates, basculerAutomate } from "./noyau/automates";
 import { creerEtat } from "./noyau/etat";
+import { debloquerSucces } from "./noyau/succes";
+import { creerPanneauRetention } from "./interface/retention";
 import { acheterTheoreme } from "./noyau/theoremes";
 import { creerPanneauDeploiement } from "./interface/deploiement";
 import { changerDeParadigme } from "./noyau/paradigme";
@@ -59,7 +62,16 @@ const actualiser = () => {
   rafraichirPrestige();
   rafraichirParadigme();
   rafraichirDescente();
+  retention.annoncerSucces(debloquerSucces(etat));
+  retention.rafraichir();
 };
+
+const retention = creerPanneauRetention(etat, {
+  basculerAutomate: (automate) => {
+    basculerAutomate(etat, automate);
+    actualiser();
+  },
+});
 
 const rafraichirDescente = creerPanneauDescente(etat, {
   descendre: () => {
@@ -144,9 +156,19 @@ if (sauvegardeIllisible) {
 if (bilan && bilan.absence >= SEUIL_BILAN_S && bilan.gain.gt(0)) panneau.afficherBilan(bilan);
 
 // --- Boucle et sauvegarde automatique ---
+/** Les automates travaillent une fois par seconde de temps réel, pas à chaque rafraîchissement. */
+const PERIODE_AUTOMATES_S = 1;
+let depuisAutomates = 0;
+
 demarrerBoucle((dt) => {
   // Même plafond que hors-ligne : un ordinateur mis en veille onglet ouvert ne doit pas rapporter plus.
   avancer(etat, Math.min(dt, plafondHorsLigne(etat)));
+  depuisAutomates += dt;
+  if (depuisAutomates >= PERIODE_AUTOMATES_S) {
+    // Un seul passage, même après une longue veille : ils ne rattrapent pas le temps perdu.
+    depuisAutomates = 0;
+    agirAutomates(etat);
+  }
   actualiser();
 });
 

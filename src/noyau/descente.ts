@@ -43,6 +43,10 @@ export function descendre(etat: EtatJeu): boolean {
   neuf.journal = etat.journal;
   neuf.profondeur = etat.profondeur + 1;
   neuf.echos = etat.echos + 1;
+  // Ce qui appartient au joueur le suit d'univers en univers.
+  neuf.stats = etat.stats;
+  neuf.succes = etat.succes;
+  neuf.automates = etat.automates;
   Object.assign(etat, neuf);
   return true;
 }

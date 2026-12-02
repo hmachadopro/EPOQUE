@@ -72,6 +72,14 @@
           <p id="aucune-amelioration" class="note" hidden>Rien de nouveau pour l'instant. Continue d'entraîner.</p>
         </section>
 
+        <section id="automates" aria-labelledby="titre-automates" hidden>
+          <div class="entete-section">
+            <h2 id="titre-automates">Automates</h2>
+            <span class="compte">actifs quand le jeu est ouvert</span>
+          </div>
+          <ul id="liste-automates" class="liste"></ul>
+        </section>
+
         <section id="deploiement" aria-labelledby="titre-deploiement" hidden>
           <div class="entete-section">
             <h2 id="titre-deploiement">Déploiement</h2>
@@ -145,6 +153,21 @@
           <button id="descendre" class="secondaire" type="button">Descendre</button>
         </section>
 
+        <section id="succes" aria-labelledby="titre-succes">
+          <div class="entete-section">
+            <h2 id="titre-succes">Succès</h2>
+            <span id="compte-succes" class="compte"></span>
+          </div>
+          <ul id="liste-succes" class="grille-succes"></ul>
+        </section>
+
+        <section id="statistiques" aria-labelledby="titre-statistiques">
+          <div class="entete-section">
+            <h2 id="titre-statistiques">Statistiques</h2>
+          </div>
+          <dl id="liste-statistiques" class="statistiques"></dl>
+        </section>
+
         <section id="sauvegarde" aria-labelledby="titre-sauvegarde">
           <div class="entete-section">
             <h2 id="titre-sauvegarde">Sauvegarde</h2>
@@ -164,6 +187,7 @@
         <footer class="note">ÉPOQUES <span id="version"></span></footer>
       </div>
     </main>
+    <p id="annonce-succes" class="annonce" role="status" hidden></p>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

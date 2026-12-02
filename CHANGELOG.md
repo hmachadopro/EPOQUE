@@ -1,5 +1,33 @@
 # Journal des versions
 
+## 0.7.0 — 2026-12-02
+
+Des raisons de revenir : succès, statistiques, automates.
+
+### Contenu
+
+- **28 succès**, tous visibles d'avance avec leur condition : clics, Calcul produit (jusqu'au-delà de 10^308), matériel, Réentraînements, mise en ligne, Paradigmes, Descentes, temps de jeu, histoire lue. Chacun ajoute 2 % de production, pour toujours. Une annonce s'affiche en bas de l'écran quand on en obtient un.
+- **Statistiques** sur toute la partie : temps de jeu, clics, Calcul produit, Réentraînements, Changements de paradigme, Descentes.
+- **Trois automates**, à débloquer en jouant puis à allumer ou éteindre :
+  - l'Acheteuse de matériel (premier Changement de paradigme) achète le matériel le plus rentable et économise pour lui sinon ;
+  - l'Intendante (5 Réentraînements) achète les améliorations et mène les recherches ;
+  - la Mémoire réflexe (première Descente) rachète l'arbre d'Intuitions, sans toucher aux Théorèmes.
+- Succès, statistiques et réglage des automates survivent à tout, Descente comprise.
+
+### Technique
+
+- Sauvegarde en version 9. Les parties précédentes sont converties : leurs compteurs repartent de ce que l'ancienne sauvegarde connaissait (Réentraînements et Changements de l'univers en cours). Le temps de jeu et les clics passés ne sont pas retrouvables et repartent de zéro.
+- La logique d'achat du simulateur et celle de l'Acheteuse sont maintenant la même fonction.
+
+### Équilibrage
+
+- Les succès accélèrent légèrement le jeu : première Descente vers 3 h 52 (4 h 05 avant).
+
+### Limites connues
+
+- Les automates ne travaillent que lorsque le jeu est ouvert. Pendant une absence, seule la production continue.
+- Aucun automate ne réentraîne, ne change de paradigme ni ne descend à la place du joueur.
+
 ## 0.6.0 — 2026-12-02
 
 Le journal des univers : l'histoire continue après la Descente.

@@ -54,6 +54,7 @@ export function reentrainer(etat: EtatJeu): boolean {
   etat.intuitions = etat.intuitions.add(gain);
   etat.intuitionsTotales = etat.intuitionsTotales.add(gain);
   etat.reentrainements += 1;
+  etat.stats.reentrainements += 1;
 
   etat.calcul = new Decimal(calculDeDepart(etat));
   etat.calculTotal = new Decimal(0);

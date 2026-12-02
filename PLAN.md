@@ -1,7 +1,7 @@
 # ÉPOQUES — cahier des charges et plan
 
 > Titre de travail. Jeu incrémental / idle sur le thème de l'IA, jouable sans fin.
-> Statut : **plan validé, jalons J1 à J12 terminés : le jeu est infini. v0.6.0 en ligne sur https://hmachadopro.github.io/EPOQUE/. Jalons J1 à J13 terminés. Prochaine étape : J14.**
+> Statut : **plan validé, jalons J1 à J12 terminés : le jeu est infini. v0.7.0 en ligne sur https://hmachadopro.github.io/EPOQUE/. Jalons J1 à J14 terminés. Prochaine étape : J15, le dernier.**
 
 ## 1. Objectif
 
@@ -199,7 +199,7 @@ Chaque jalon dure 1 à 3 h et se termine par quelque chose qui tourne.
 - [x] **J11 — Sans plafond.** Substrats procéduraux, Théorèmes répétables. *Fait : substrats générés sans fin après les huit générateurs écrits, 3 Théorèmes à niveaux illimités payés en Intuitions, 4 entrées de journal. La simulation a montré que la progression s'emballait : trois formules ont été durcies (Résonance, coût des Théorèmes, gain de Paradigmes), voir CHANGELOG 0.4.0.*
 - [x] **J12 — Acte V.** Descente, Profondeur, catalogue de 12 lois, génération par graine. **→ v0.5, le jeu est infini** *Fait : Descente à 100 Paradigmes (+20 % par Profondeur), un Écho par Descente (production ×3), 1 à 3 lois par univers tirées d'une graine propre à la partie et annoncées avant de descendre, 5 entrées de journal. Première Descente vers 4 h 05 simulées, univers suivants d'environ 2 h. Reste pour J13 : le journal se tait presque entièrement à partir de la Profondeur 1.*
 - [x] **J13 — Journal procédural.** Gabarits, Échos, textes des Profondeurs 1 à 5. *Fait : sept moments racontés dans chaque univers, GRAINE devenue opératrice d'une graine d'en dessous qui change de nom à chaque Profondeur. 17 scènes écrites à la main pour les Profondeurs 1 à 5, une arrivée écrite aux Profondeurs 10, 15, 20, 25 et 30, le reste assemblé à partir de fragments sans répétition d'un univers au suivant. Après la Profondeur 30, plus aucun texte écrit à la main.*
-- [ ] **J14 — Rétention.** Succès, statistiques, automates.
+- [x] **J14 — Rétention.** Succès, statistiques, automates. *Fait : 28 succès visibles d'avance (+2 % de production chacun), 6 statistiques sur toute la partie, 3 automates à débloquer puis à allumer. Tout cela survit à une Descente. Les automates ne travaillent que jeu ouvert.*
 - [ ] **J15 — Finitions.** Son, animations, page de présentation. **→ v1.0**
 
 ## 7. Risques

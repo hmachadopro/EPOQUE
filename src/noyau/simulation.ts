@@ -1,12 +1,12 @@
-import Decimal from "break_eternity.js";
+import type Decimal from "break_eternity.js";
 import { AMELIORATIONS } from "../contenu/ameliorations";
-import { generateursEnJeu } from "./catalogue";
 import { RECHERCHES } from "../contenu/recherches";
-import { acheterRecherche, deployer, deploiementVisible } from "./deploiement";
 import { avancer, entrainer } from "./actions";
 import { acheterAmelioration, peutAcheterAmelioration } from "./ameliorations";
-import { type EtatJeu, quantite } from "./etat";
-import { acheter, coutSuivant, estVisible, productionUnitaire } from "./materiel";
+import { acheterMeilleurMateriel } from "./automates";
+import { acheterRecherche, deployer, deploiementVisible } from "./deploiement";
+import type { EtatJeu } from "./etat";
+import { debloquerSucces } from "./succes";
 
 export interface ProfilJoueur {
   /** Clics par seconde pendant la phase active. */
@@ -28,6 +28,8 @@ export function jouerUneSeconde(etat: EtatJeu, secondeDuCycle: number, profil: P
   if (secondeDuCycle <= profil.dureeClics) {
     for (let c = 0; c < profil.clicsParSeconde; c++) entrainer(etat);
   }
+  // Les succès comptent dans la production : la simulation les accorde comme le jeu.
+  debloquerSucces(etat);
 
   for (const amelioration of AMELIORATIONS) {
     if (peutAcheterAmelioration(etat, amelioration)) acheterAmelioration(etat, amelioration);
@@ -40,19 +42,7 @@ export function jouerUneSeconde(etat: EtatJeu, secondeDuCycle: number, profil: P
   if (deploiementVisible(etat) && !etat.deploye) return;
 
   // Tant que le meilleur achat est abordable, on l'achète ; sinon on attend la seconde suivante.
-  for (let achats = 0; achats < 1000; achats++) {
-    let meilleur = null;
-    let meilleurRatio: Decimal | null = null;
-    for (const gen of generateursEnJeu(etat)) {
-      if (!estVisible(etat, gen)) continue;
-      const ratio = coutSuivant(gen, quantite(etat, gen.id), etat).div(productionUnitaire(etat, gen));
-      if (meilleurRatio === null || ratio.lt(meilleurRatio)) {
-        meilleur = gen;
-        meilleurRatio = ratio;
-      }
-    }
-    if (!meilleur || !acheter(etat, meilleur)) break;
-  }
+  acheterMeilleurMateriel(etat, 1000);
 }
 
 export interface OptionsSimulation extends Partial<ProfilJoueur> {

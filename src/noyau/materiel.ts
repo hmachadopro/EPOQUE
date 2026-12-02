@@ -6,6 +6,7 @@ import { multiplicateurProductionDeploiement } from "./deploiement";
 import { type EtatJeu, quantite } from "./etat";
 import { multiplicateurProductionParadigme } from "./paradigme";
 import { basePaliers, multiplicateurProductionPrestige } from "./prestige";
+import { multiplicateurSucces } from "./succes";
 import { multiplicateurTheoremes } from "./theoremes";
 import { modificateurs, multiplicateurEchos } from "./univers";
 
@@ -104,7 +105,8 @@ export function productionUnitaire(etat: EtatJeu, gen: Generateur): Decimal {
     .mul(multiplicateurTheoremes(etat, "production"))
     // Acte V : Échos et lois de l'univers.
     .mul(multiplicateurEchos(etat))
-    .mul(lois.production * (gen.exigeDeploiement ? lois.horsPlanete : 1));
+    .mul(lois.production * (gen.exigeDeploiement ? lois.horsPlanete : 1))
+    .mul(multiplicateurSucces(etat));
 }
 
 export function productionDe(etat: EtatJeu, gen: Generateur): Decimal {
