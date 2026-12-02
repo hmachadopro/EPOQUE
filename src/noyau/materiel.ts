@@ -3,7 +3,6 @@ import type { Generateur } from "../contenu/generateurs";
 import { multiplicateurGenerateur, multiplicateurGlobal } from "./ameliorations";
 import { generateursEnJeu } from "./catalogue";
 import { multiplicateurProductionDeploiement } from "./deploiement";
-import { multiplicateurEnergie } from "./energie";
 import { type EtatJeu, quantite } from "./etat";
 import { multiplicateurProductionParadigme } from "./paradigme";
 import { basePaliers, multiplicateurProductionPrestige } from "./prestige";
@@ -125,8 +124,6 @@ export function productionUnitaire(etat: EtatJeu, gen: Generateur): Decimal {
     // Acte V : Échos et lois de l'univers.
     .mul(multiplicateurEchos(etat))
     .mul(lois.production * (gen.exigeDeploiement ? lois.horsPlanete : 1) * facteurCycle(etat))
-    // Acte IV : la charge de la batterie.
-    .mul(multiplicateurEnergie(etat))
     .mul(multiplicateurSucces(etat));
 }
 

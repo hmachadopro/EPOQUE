@@ -1,5 +1,24 @@
 # Journal des versions
 
+## 1.7.0 — 2026-12-02
+
+Moins, mais mieux : premier lot du dégraissage.
+
+### Retiré
+
+- **L'Énergie de l'acte IV** : la batterie sous le bouton Entraîner, son bonus de production et la Surtension. Elle s'automatisait presque aussitôt, et le choix qu'elle proposait (garder la charge ou la lâcher) disparaissait avec elle.
+- **L'automate Disjoncteur**, qui ne servait qu'à la Surtension. Il reste quatre automates.
+- L'entrée de journal de la première pleine charge.
+
+### Rythme
+
+- Mesuré par simulation : la première Descente passe de 2 h 38 à 2 h 40, les univers suivants ne bougent pas (environ 1 h 31). Aucune formule n'a été compensée.
+
+### Pour les parties en cours
+
+- Sauvegarde en version 12, convertie au chargement. La charge de la batterie est oubliée, le reste de la partie est intact.
+- L'automate Disjoncteur disparaît de la liste, allumé ou non. « La dernière page » ne dépendait pas de l'entrée retirée.
+
 ## 1.6.2 — 2026-12-02
 
 ### Corrigé

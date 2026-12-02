@@ -1082,57 +1082,6 @@ textarea {
   }
 }
 
-/* ───────── Énergie (acte IV) ───────── */
-
-.energie {
-  display: grid;
-  gap: var(--e2);
-  margin-top: var(--e3);
-  font-size: var(--t-petit);
-}
-
-.entete-energie {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--e1) var(--e3);
-  color: var(--discret);
-  font-variant-numeric: tabular-nums;
-}
-
-.jauge {
-  height: 0.5rem;
-  border: 1px solid var(--trait);
-  border-radius: var(--rayon);
-  overflow: hidden;
-}
-
-.jauge span {
-  display: block;
-  height: 100%;
-  width: 0;
-  background: var(--discret);
-}
-
-.energie.pleine .jauge {
-  border-color: var(--accent);
-}
-
-.energie.pleine .jauge span {
-  background: var(--accent);
-}
-
-.energie.pleine #surtension {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
-#surtension[aria-disabled="true"] {
-  color: var(--discret);
-  border-color: var(--trait);
-  cursor: not-allowed;
-}
-
 /* ───────── Réminiscences et déviation (acte V) ───────── */
 
 #devier {

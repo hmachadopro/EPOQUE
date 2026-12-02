@@ -1,7 +1,6 @@
 import { demarrerBoucle } from "./noyau/boucle";
-import { avancer, entrainer, surtension } from "./noyau/actions";
+import { avancer, entrainer } from "./noyau/actions";
 import { acheterReminiscence, devier } from "./noyau/echos";
-import { creerPanneauEnergie } from "./interface/energie";
 import { choisir } from "./noyau/dilemmes";
 import { rester } from "./noyau/fin";
 import { creerEpilogue } from "./interface/fin";
@@ -77,7 +76,6 @@ const actualiser = () => {
   rafraichirPrestige();
   rafraichirParadigme();
   rafraichirDescente();
-  rafraichirEnergie();
   rafraichirEpilogue();
   const nouveauxSucces = debloquerSucces(etat);
   retention.annoncerSucces(nouveauxSucces);
@@ -144,13 +142,6 @@ const rafraichirDescente = creerPanneauDescente(etat, {
       son.jouer("achat");
       sauvegarder();
     }
-    actualiser();
-  },
-});
-
-const rafraichirEnergie = creerPanneauEnergie(etat, {
-  surtension: () => {
-    if (surtension(etat)) son.jouer("achat");
     actualiser();
   },
 });

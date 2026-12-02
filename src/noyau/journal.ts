@@ -1,5 +1,4 @@
 import { type Declencheur, type EntreeJournal, JOURNAL, JOURNAL_ANNEXE } from "../contenu/journal";
-import { energiePleine } from "./energie";
 import { type EtatJeu, quantite } from "./etat";
 import { entreeUnivers, lireIdUnivers, momentsArrives } from "./journalUnivers";
 import { totalNiveauxTheoremes } from "./theoremes";
@@ -36,8 +35,6 @@ export function declencheurRempli(etat: EtatJeu, declencheur: Declencheur): bool
       return etat.paradigmes.gte(declencheur.min);
     case "profondeur":
       return etat.profondeur >= declencheur.min;
-    case "energie-pleine":
-      return energiePleine(etat);
     case "reminiscences":
       return Object.values(etat.reminiscences).reduce((total, niveau) => total + niveau, 0) >= declencheur.min;
     case "deviations":

@@ -216,30 +216,26 @@ describe("Veille : les automates pendant l'absence", () => {
 });
 
 describe("sauvegarde des Échos dépensés", () => {
-  it("un aller-retour garde Réminiscences, déviations et Énergie", () => {
+  it("un aller-retour garde Réminiscences et déviations", () => {
     const etat = avecEchos(4, 9);
     acheterReminiscence(etat, reminiscence("echo-long"));
     acheterReminiscence(etat, reminiscence("heritage"));
     devier(etat);
     etat.changements = 1;
-    etat.energie = 42.5;
     const { etat: relu } = deserialiser(JSON.parse(JSON.stringify(serialiser(etat, 1_000))));
     expect(relu.reminiscences).toEqual({ "echo-long": 1, heritage: 1 });
     expect(relu.deviations).toEqual({ 5: 1 });
-    expect(relu.energie).toBe(42.5);
     expect(echosDisponibles(relu)).toBe(1);
   });
 
-  it("une sauvegarde de la version 9 arrive sans dépense ni Énergie", () => {
+  it("une sauvegarde de la version 9 arrive sans dépense", () => {
     const ancienne = { ...serialiser(avecEchos(2), 1_000), version: 9 } as Record<string, unknown>;
     delete ancienne.reminiscences;
     delete ancienne.deviations;
-    delete ancienne.energie;
     expect(migrer(ancienne).version).toBe(VERSION);
     const { etat } = deserialiser(ancienne);
     expect(etat.reminiscences).toEqual({});
     expect(etat.deviations).toEqual({});
-    expect(etat.energie).toBe(0);
     expect(etat.echos).toBe(2);
   });
 
@@ -249,8 +245,6 @@ describe("sauvegarde des Échos dépensés", () => {
     expect(() => deserialiser({ ...base, reminiscences: { heritage: 2 } })).toThrow(SauvegardeInvalide);
     expect(() => deserialiser({ ...base, deviations: { 2: 2 } })).toThrow(SauvegardeInvalide);
     expect(() => deserialiser({ ...base, deviations: { 9: 1 } })).toThrow(SauvegardeInvalide);
-    expect(() => deserialiser({ ...base, energie: -1 })).toThrow(SauvegardeInvalide);
-    expect(deserialiser({ ...base, energie: 5_000 }).etat.energie).toBe(100);
     expect(deserialiser({ ...base, deviations: { 2: 1 } }).etat.deviations).toEqual({ 2: 1 });
   });
 });

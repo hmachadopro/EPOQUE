@@ -226,6 +226,26 @@ describe("sauvegarde", () => {
     expect(etat.automates).toEqual({});
   });
 
+  it("relit une sauvegarde de la v1.6 (version 11) et oublie l'Énergie", () => {
+    const etatV11 = etatExemple();
+    etatV11.journal = ["demarrage", "batterie-pleine", "premiers-sons"];
+    const v11 = {
+      ...serialiser(etatV11, 1_000),
+      version: 11,
+      energie: 73.5,
+      automates: { materiel: true, energie: true, reentrainement: false },
+    } as Record<string, unknown>;
+    // Une batterie déjà retirée par la migration doit être relue pareil.
+    expect(migrer({ ...v11 })).not.toHaveProperty("energie");
+    const { etat } = lire(JSON.stringify(v11));
+    expect(etat).not.toHaveProperty("energie");
+    expect(etat.journal).toEqual(["demarrage", "premiers-sons"]);
+    expect(etat.automates).toEqual({ materiel: true, reentrainement: false });
+    expect(etat.profondeur).toBe(3);
+    // Réenregistrée, elle ne garde aucune trace de la batterie.
+    expect(serialiser(etat, 2_000)).not.toHaveProperty("energie");
+  });
+
   it("ignore un succès, une architecture adoptée ou un automate inconnus", () => {
     const base = serialiser(etatExemple(), 1_000);
     const { etat } = deserialiser({

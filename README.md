@@ -19,7 +19,7 @@
 - **Du confort** : boutons « Tout acheter » (touche A pour le matériel), sauvegarde automatique dans le navigateur, export par code ou par fichier, installation sur l'écran d'accueil et jeu sans réseau, progression pendant les absences, automates, 30 succès, statistiques.
 - **Partout** : ordinateur ou téléphone, clavier ou souris, thème sombre ou clair au choix, son discret au volume réglable.
 
-**Version 1.6.2.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
+**Version 1.7.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
 
 ## Lancer le projet
 
@@ -106,7 +106,7 @@ Aucun autre fichier à toucher : l'interface et la sauvegarde lisent ces catalog
 
 ## Équilibrage
 
-`npm run simuler` joue une partie complète avec un joueur moyen : 3 clics par seconde pendant les 10 premières minutes de chaque cycle, achat du générateur le plus rentable, Réentraînement dès que le gain paie le prochain nœud de l'arbre. Une fois l'arbre complet, il réentraîne toutes les 8 minutes, dépense ses Intuitions en Théorèmes, change de paradigme quand le gain vaut la moitié des Paradigmes qu'il détient, et descend dès qu'il le peut. Dès l'acte IV, il déclenche la surtension à chaque pleine charge ; il n'achète pas de Réminiscence, et donne toujours la première réponse aux dilemmes. Mesures de la version 1.4.0, avec la graine fixe du simulateur :
+`npm run simuler` joue une partie complète avec un joueur moyen : 3 clics par seconde pendant les 10 premières minutes de chaque cycle, achat du générateur le plus rentable, Réentraînement dès que le gain paie le prochain nœud de l'arbre. Une fois l'arbre complet, il réentraîne toutes les 8 minutes, dépense ses Intuitions en Théorèmes, change de paradigme quand le gain vaut la moitié des Paradigmes qu'il détient, et descend dès qu'il le peut. Il n'achète pas de Réminiscence, et donne toujours la première réponse aux dilemmes. Mesures de la version 1.7.0, avec la graine fixe du simulateur :
 
 | Étape | Temps de jeu |
 |---|---|
@@ -114,10 +114,10 @@ Aucun autre fichier à toucher : l'interface et la sauvegarde lisent ces catalog
 | Mise en ligne (acte III) | 50 min |
 | Arbre d'Intuitions complet | 1 h 19 |
 | Premier Changement de paradigme (acte IV) | 1 h 26 |
-| Première Descente (acte V) | 2 h 38 |
+| Première Descente (acte V) | 2 h 40 |
 | Univers 2 à 4 | environ 1 h 30 chacun |
-| Univers 5 et 6 | environ 1 h 38 chacun |
-| Univers 7 (trois lois dures) | 2 h 41 |
+| Univers 5 et 6 | environ 1 h 38 chacun (mesure de la 1.5.0, avec l'Énergie) |
+| Univers 7 (trois lois dures) | 2 h 41 (mesure de la 1.5.0, avec l'Énergie) |
 
 La simulation s'arrête par défaut à la Profondeur 4. Pour aller plus loin, quatre variables d'environnement : `PROFONDEUR` (Profondeur à atteindre), `HEURES` (durée de jeu maximale, 40 par défaut), `REMINISCENCES=1` (le joueur dépense ses Échos après chaque Descente) et `RESUME=1` (n'imprime que les Descentes, au fil de l'eau). Compter une minute de calcul pour les 7 premières heures de jeu, et nettement plus ensuite. La mesure avec Réminiscences n'a pas encore été faite.
 

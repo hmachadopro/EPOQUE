@@ -3,7 +3,6 @@ import { AMELIORATIONS } from "../contenu/ameliorations";
 import type { Generateur } from "../contenu/generateurs";
 import { ARBRE } from "../contenu/intuitions";
 import { RECHERCHES } from "../contenu/recherches";
-import { surtension } from "./actions";
 import { acheterAmelioration, peutAcheterAmelioration } from "./ameliorations";
 import { generateursEnJeu } from "./catalogue";
 import { acheterRecherche } from "./deploiement";
@@ -130,16 +129,6 @@ export const AUTOMATES: readonly Automate[] = [
     debloque: (etat) => etat.profondeur >= 1,
     agir: (etat) => {
       for (const noeud of ARBRE) acheterNoeud(etat, noeud);
-    },
-  },
-  {
-    id: "energie",
-    nom: "Disjoncteur",
-    description: "Déclenche la surtension dès que la batterie est pleine.",
-    condition: "Changer de paradigme 2 fois.",
-    debloque: (etat) => etat.stats.changements >= 2,
-    agir: (etat) => {
-      surtension(etat);
     },
   },
   {

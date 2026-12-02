@@ -143,21 +143,19 @@ describe("dilemmes", () => {
   });
 });
 
-describe("journal de l'Énergie et des Échos", () => {
-  it("la première pleine charge, la première Réminiscence et la première déviation sont racontées", () => {
+describe("journal des Échos", () => {
+  it("la première Réminiscence et la première déviation sont racontées", () => {
     const etat = creerEtat(3);
     etat.profondeur = 2;
     etat.echos = 2;
     debloquerJournal(etat);
-    for (const id of ["batterie-pleine", "premiere-reminiscence", "premiere-deviation"]) {
+    for (const id of ["premiere-reminiscence", "premiere-deviation"]) {
       expect(etat.journal, id).not.toContain(id);
     }
-    etat.changements = 1;
-    etat.energie = 100;
     acheterReminiscence(etat, REMINISCENCES[0]);
     devier(etat);
     const nouvelles = debloquerJournal(etat).map((entree) => entree.id);
-    expect(nouvelles).toEqual(expect.arrayContaining(["batterie-pleine", "premiere-reminiscence", "premiere-deviation"]));
+    expect(nouvelles).toEqual(expect.arrayContaining(["premiere-reminiscence", "premiere-deviation"]));
     // Une seule fois.
     expect(debloquerJournal(etat)).toEqual([]);
   });

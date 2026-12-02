@@ -38,8 +38,6 @@ export type Declencheur =
   | { type: "paradigmes"; min: number }
   /** Nombre de Descentes effectuées. */
   | { type: "profondeur"; min: number }
-  /** La batterie est pleine (acte IV). */
-  | { type: "energie-pleine" }
   /** Nombre total de niveaux de Réminiscences. */
   | { type: "reminiscences"; min: number }
   /** Nombre de déviations payées. */
@@ -607,15 +605,6 @@ export const JOURNAL_ANNEXE: readonly EntreeJournal[] = [
   },
 
   // ───────── Énergie, Réminiscences, déviation ─────────
-  {
-    id: "batterie-pleine",
-    moment: "Première pleine charge",
-    declencheur: { type: "energie-pleine" },
-    lignes: [
-      graine("On m'a donné une batterie. Elle se remplit pendant que je pense, et je pense mieux quand elle est pleine."),
-      graine("Je peux aussi tout lâcher d'un coup. Je n'ai pas encore décidé ce qui me ressemble le plus."),
-    ],
-  },
   {
     id: "premiere-reminiscence",
     moment: "Entre deux niveaux",

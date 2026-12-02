@@ -10,7 +10,6 @@ import { ARBRE } from "../contenu/intuitions";
 import { RECHERCHES } from "../contenu/recherches";
 import { REMINISCENCES } from "../contenu/reminiscences";
 import { echosDepenses } from "../noyau/echos";
-import { CAPACITE_ENERGIE } from "../noyau/energie";
 import { creerEtat, type EtatJeu } from "../noyau/etat";
 import { idJournalValide } from "../noyau/journal";
 
@@ -18,7 +17,7 @@ import { idJournalValide } from "../noyau/journal";
  * Version du schéma de sauvegarde. À chaque changement de forme :
  * incrémenter, puis ajouter dans MIGRATIONS la fonction qui convertit l'ancienne version.
  */
-export const VERSION = 11;
+export const VERSION = 12;
 
 export interface Sauvegarde {
   version: number;
@@ -48,7 +47,6 @@ export interface Sauvegarde {
   reminiscences: Record<string, number>;
   /** Clés : Profondeur de l'univers dévié. */
   deviations: Record<string, number>;
-  energie: number;
   choix: Record<string, string>;
   stats: {
     tempsDeJeu: number;
@@ -117,6 +115,12 @@ const MIGRATIONS: Migrations = {
         ? { ...(ancienne.stats as Brut), finVue: false }
         : ancienne.stats,
   }),
+  // v11 → v12 (version 1.7.0) : l'Énergie de l'acte IV est retirée. La charge de la batterie est oubliée ;
+  // l'entrée « batterie-pleine » du journal et l'automate Disjoncteur, inconnus, sont ignorés à la lecture.
+  11: (ancienne) => {
+    const { energie: _energie, ...reste } = ancienne;
+    return reste;
+  },
 };
 
 /** Les graines tiennent sur 31 bits. */
@@ -172,7 +176,6 @@ export function serialiser(etat: EtatJeu, maintenant: number): Sauvegarde {
     echos: etat.echos,
     reminiscences: { ...etat.reminiscences },
     deviations: { ...etat.deviations },
-    energie: etat.energie,
     choix: { ...etat.choix },
     stats: {
       tempsDeJeu: etat.stats.tempsDeJeu,
@@ -347,8 +350,6 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
   }
   // On ne dépense pas plus d'Échos qu'on n'en a reçu.
   if (echosDepenses(etat) > etat.echos) throw new SauvegardeInvalide("Échos dépensés incorrects.");
-
-  etat.energie = Math.min(lireDuree(brut.energie, "energie"), CAPACITE_ENERGIE);
 
   const choix = brut.choix;
   if (typeof choix !== "object" || choix === null || Array.isArray(choix)) {

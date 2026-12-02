@@ -216,6 +216,26 @@ Chaque jalon dure 1 à 3 h et se termine par quelque chose qui tourne.
 
 - [x] **Récit (v1.4.0).** Trois dilemmes liés à la Confiance, à deux réponses chacun. Une fin facultative, « Rester », à partir de la Profondeur 5. 40 fragments de plus, arrivées écrites aux Profondeurs 40, 50, 75 et 100, entrées de journal pour l'Énergie, les Réminiscences et la déviation.
 
+### Dégraissage (proposé le 2026-12-02, lot 1 fait)
+
+Le jeu a gagné un système à chaque version. Le but : que chaque mécanique restante change la façon de jouer ou fasse avancer le récit. Règle pendant le dégraissage : **aucun nouveau système**. Chaque lot est une version publiée seule, avec `npm run simuler` avant et après.
+
+| Lot | Version | Ce qui part | Ce qui le remplace | Sauvegarde |
+|---|---|---|---|---|
+| 1 ✓ | 1.7.0 | Énergie, surtension, automate Disjoncteur, entrée annexe « batterie-pleine » | Rien : la première Descente passe de 2 h 38 à 2 h 40 simulées, sans compensation. | v12 : champs d'énergie ignorés au chargement |
+| 2 | 1.8.0 | 9 lois sur 15, celles qui ne changent qu'un chiffre | 6 lois gardées. Une seule loi par univers jusqu'à la Profondeur 4, deux ensuite (au lieu de 1 à 3). | Pas de nouveau champ. Les lois des univers en cours sont retirées : à annoncer. |
+| 3 | 1.9.0 | Le panneau Théorèmes à part | Les 3 Théorèmes deviennent les derniers nœuds de l'arbre, répétables, au même coût | Niveaux repris tels quels |
+| 4 | 1.9.0 | L'onglet Stats | Les statistiques sous les succès, dans un onglet « Bilan » : 6 onglets au lieu de 7 | Aucune |
+
+**Lois gardées (lot 2)** : Les mains sont liées, Les débuts sont vifs, La place manque, Les gestes pèsent (le clic redevient utile), Le nombre fait la force (on empile au lieu de monter en gamme), Les données s'érodent (on dépense les Données au lieu de les garder).
+**Lois retirées** : Le matériel chauffe, Le silicium est rare, Les humains se méfient, Les humains parlent beaucoup, La mémoire est courte, La mémoire est longue, Les étoiles sont froides, Les paradigmes tiennent mal, Le monde est pressé.
+
+**On ne touche pas** : les trois prestiges, l'arbre d'Intuitions, la Recherche (elle a sa place dans l'onglet En ligne, avec les Données et la Confiance), les Réminiscences, les quatre automates restants, les succès, le clic et son maintien, la fin « Rester ».
+
+**Après les lots, et seulement après** : faire jouer 3 à 5 personnes réelles et noter où elles décrochent ; puis retravailler les dilemmes (des conséquences dans le récit plutôt qu'un multiplicateur à calculer).
+
+**Bilan visé** : 6 ressources au lieu de 7, 6 lois au lieu de 15, 4 automates au lieu de 5, 6 onglets au lieu de 7, une boutique d'Intuitions au lieu de deux. Première Descente toujours entre 2 h 30 et 3 h simulées.
+
 ### Ce qui reste ouvert
 
 Tous les jalons sont cochés. Ce qui suit n'était pas dans les jalons, ou a été écarté en route :

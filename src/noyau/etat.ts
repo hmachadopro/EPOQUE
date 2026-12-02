@@ -48,8 +48,6 @@ export interface EtatJeu {
   architecture: string | null;
   /** Nombre de Changements de paradigme effectués. */
   changements: number;
-  /** Charge de la batterie, de 0 à 100. Elle se remplit à partir du premier Changement de paradigme. */
-  energie: number;
 
   // --- Conservé d'un univers à l'autre (acte V) : une Descente efface tout le reste, sauf le journal ---
   /** Graine de la partie : avec la Profondeur, elle décide des lois de chaque univers. */
@@ -125,7 +123,6 @@ export function creerEtat(graine = 0): EtatJeu {
     paradigmes: new Decimal(0),
     architecture: null,
     changements: 0,
-    energie: 0,
     stats: creerStatistiques(),
     succes: new Set(),
     automates: {},
