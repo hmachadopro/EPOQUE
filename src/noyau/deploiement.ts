@@ -4,6 +4,7 @@ import { type Generateur, rangSubstrat } from "../contenu/generateurs";
 import { generateursEnJeu } from "./catalogue";
 import { type EtatJeu, quantite } from "./etat";
 import { multiplicateurTheoremes } from "./theoremes";
+import { modificateurs } from "./univers";
 
 /**
  * Acte III : GRAINE est mise en ligne.
@@ -96,7 +97,10 @@ export function donneesParSeconde(etat: EtatJeu): Decimal {
     const possedes = quantite(etat, gen.id);
     if (possedes > 0) base = base.add(donneesParExemplaire(gen).mul(possedes));
   }
-  return base.mul(facteurRecherche(etat, "donnees")).mul(multiplicateurTheoremes(etat, "donnees"));
+  return base
+    .mul(facteurRecherche(etat, "donnees"))
+    .mul(multiplicateurTheoremes(etat, "donnees"))
+    .mul(modificateurs(etat).donnees);
 }
 
 /**
@@ -110,7 +114,8 @@ export function multiplicateurDonnees(etat: EtatJeu): number {
 // --- Confiance et subventions ---
 
 export function confianceParSeconde(etat: EtatJeu): number {
-  return etat.deploye ? CONFIANCE_PAR_SECONDE * facteurRecherche(etat, "confiance") : 0;
+  if (!etat.deploye) return 0;
+  return CONFIANCE_PAR_SECONDE * facteurRecherche(etat, "confiance") * modificateurs(etat).confiance;
 }
 
 /** Seuil de Confiance de la n-ième subvention (n à partir de 0) : 5, 15, 30, 60, 120, puis le double à chaque fois. */
@@ -141,6 +146,9 @@ export function multiplicateurProductionDeploiement(etat: EtatJeu): Decimal {
 /** Fait avancer Données et Confiance de `dtSecondes`. Sans effet tant que GRAINE n'est pas en ligne. */
 export function avancerDeploiement(etat: EtatJeu, dtSecondes: number): void {
   if (!etat.deploye || dtSecondes <= 0) return;
+  // Loi « les données s'érodent » : une part des Données détenues se perd, avant la collecte du pas.
+  const erosion = modificateurs(etat).erosionDonnees;
+  if (erosion > 0) etat.donnees = etat.donnees.mul(Math.exp(-erosion * dtSecondes));
   etat.donnees = etat.donnees.add(donneesParSeconde(etat).mul(dtSecondes));
   etat.confiance += confianceParSeconde(etat) * dtSecondes;
 }

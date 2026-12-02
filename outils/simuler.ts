@@ -10,6 +10,8 @@ import { AMELIORATIONS } from "../src/contenu/ameliorations";
 import { ARCHITECTURES } from "../src/contenu/architectures";
 import { THEOREMES } from "../src/contenu/theoremes";
 import { generateursEnJeu } from "../src/noyau/catalogue";
+import { descendre, peutDescendre } from "../src/noyau/descente";
+import { loisActives } from "../src/noyau/univers";
 import { acheterTheoreme, totalNiveauxTheoremes } from "../src/noyau/theoremes";
 import { ARBRE } from "../src/contenu/intuitions";
 import { JOURNAL } from "../src/contenu/journal";
@@ -20,10 +22,10 @@ import { changerDeParadigme, paradigmesAGagner, peutChangerDeParadigme } from ".
 import { acheterNoeud, intuitionsAGagner, peutAcheterNoeud, reentrainer } from "../src/noyau/prestige";
 import { jouerUneSeconde } from "../src/noyau/simulation";
 
-const DUREE_MAX = 12 * 3600;
+const DUREE_MAX = 40 * 3600;
 const CYCLE_SANS_ARBRE_S = 8 * 60;
-/** Nombre de Changements de paradigme à observer avant d'arrêter la simulation. */
-const CHANGEMENTS_OBSERVES = 12;
+/** La simulation s'arrête quand le journal est lu et que cette Profondeur est atteinte. */
+const PROFONDEUR_OBSERVEE = 4;
 
 function duree(secondes: number): string {
   const h = Math.floor(secondes / 3600);
@@ -32,18 +34,20 @@ function duree(secondes: number): string {
   return `${h} h ${String(m).padStart(2, "0")} min ${String(s).padStart(2, "0")} s`;
 }
 
-const etat = creerEtat();
+// Graine fixe : le rapport est le même d'une exécution à l'autre.
+const etat = creerEtat(20261202);
 const lignes: string[] = [];
 const noter = (t: number, texte: string) => lignes.push(`${duree(t)}  ${texte}`);
 /** Le détail des achats n'est utile que pour le premier cycle : les suivants le répètent. */
 const noterAchat = (t: number, texte: string) => {
-  if (etat.reentrainements === 0) noter(t, texte);
+  if (etat.reentrainements === 0 && etat.profondeur === 0) noter(t, texte);
 };
 
 const generateursVus = new Set<string>();
 let ameliorationsVues = 0;
 let debutCycle = 0;
 let debutEre = 0;
+let debutUnivers = 0;
 let finJournal: number | null = null;
 let t = 0;
 
@@ -86,7 +90,7 @@ for (t = 1; t <= DUREE_MAX; t++) {
     for (const noeud of ARBRE) {
       if (peutAcheterNoeud(etat, noeud)) {
         acheterNoeud(etat, noeud);
-        if (etat.changements === 0) noter(t, `arbre      ${noeud.nom}`);
+        if (etat.changements === 0 && etat.profondeur === 0) noter(t, `arbre      ${noeud.nom}`);
       }
     }
     // Arbre complet : il dépense toutes ses Intuitions en Théorèmes. Cela ne retarde pas
@@ -114,10 +118,26 @@ for (t = 1; t <= DUREE_MAX; t++) {
       );
       debutEre = t;
     }
+
+    // Descendre dès que les Paradigmes le permettent. Un vrai joueur lit d'abord le journal :
+    // on le fait avancer avant de quitter l'univers.
+    if (peutDescendre(etat)) {
+      for (const entree of debloquerJournal(etat)) noter(t, `journal    ${entree.id}`);
+      const paradigmes = etat.paradigmes.toNumber();
+      descendre(etat);
+      const lois = loisActives(etat).map((loi) => loi.nom).join(" ; ") || "aucune loi";
+      noter(
+        t,
+        `DESCENTE   vers la Profondeur ${etat.profondeur} après ${duree(t - debutUnivers)} d'univers, ` +
+          `${paradigmes} Paradigmes. Lois : ${lois}`,
+      );
+      debutUnivers = t;
+      debutEre = t;
+    }
   }
   // On continue après la dernière entrée du journal, pour voir si le rythme tient sur la durée.
   if (etat.journal.length === JOURNAL.length && finJournal === null) finJournal = t;
-  if (finJournal !== null && etat.changements >= CHANGEMENTS_OBSERVES) break;
+  if (finJournal !== null && etat.profondeur >= PROFONDEUR_OBSERVEE) break;
 }
 
 console.log(lignes.join("\n"));
@@ -125,7 +145,8 @@ console.log("");
 console.log(`Journal entièrement lu à ${finJournal === null ? "jamais" : duree(finJournal)}`);
 console.log(`Fin de la simulation à ${duree(Math.min(t, DUREE_MAX))}`);
 console.log(`Réentraînements : ${etat.reentrainements}`);
-console.log(`Changements de paradigme : ${etat.changements} (${etat.paradigmes.toString()} Paradigmes)`);
+console.log(`Profondeur : ${etat.profondeur}`);
+console.log(`Changements de paradigme dans cet univers : ${etat.changements} (${etat.paradigmes.toString()} Paradigmes)`);
 console.log(`Arbre : ${etat.arbre.size} / ${ARBRE.length}`);
 console.log(`Journal : ${etat.journal.length} / ${JOURNAL.length}`);
 const manquantes = JOURNAL.filter((entree) => !etat.journal.includes(entree.id)).map((entree) => entree.id);

@@ -1,5 +1,33 @@
 # Journal des versions
 
+## 0.5.0 — 2026-12-02
+
+Acte V : l'Horizon. Le jeu n'a plus de fin.
+
+### Contenu
+
+- **Descente**, le troisième prestige : à 100 Paradigmes, GRAINE descend dans l'univers qu'elle vient de simuler. Tout est effacé sauf le journal, et la partie recommence au Portable, une Profondeur plus bas. Chaque Profondeur demande 20 % de Paradigmes de plus que la précédente.
+- **Échos** : un par Descente. Chacun multiplie toute la production par 3, pour toujours.
+- **Lois d'univers** : à partir de la Profondeur 1, chaque univers reçoit une ou deux lois, jusqu'à trois à partir de la Profondeur 3, tirées d'un catalogue de 12 (« le silicium est rare », « les données s'érodent », « le monde est pressé »…). Elles changent les prix, la production, les Données, la Confiance, les Intuitions ou les seuils.
+- Le tirage dépend d'une **graine** propre à chaque partie : deux joueurs ne traversent pas les mêmes univers, et les lois du suivant sont annoncées avant de descendre.
+- 5 nouvelles entrées de journal (50 au total), et une nouvelle voix, `écho>`, venue du niveau au-dessus.
+- La barre de titre affiche la Profondeur.
+
+### Technique
+
+- Sauvegarde en version 8 : les parties précédentes sont converties au chargement et reçoivent une graine tirée de la date de leur sauvegarde.
+- Les fonctions de coût du matériel acceptent la partie en dernier argument, pour appliquer les lois de son univers.
+- Le simulateur va jusqu'à la Profondeur 4 avec une graine fixe.
+
+### Équilibrage
+
+- Première Descente vers 4 h 05.
+- Univers suivants : 2 h 31, 2 h 14, puis 1 h 56. Le rythme tient, sans emballement ni mur.
+
+### Limites connues
+
+- À partir de la Profondeur 1, le journal ne rejoue pas les entrées déjà lues : il reste presque silencieux d'un univers à l'autre. Le journal procédural et les Échos narratifs sont prévus au jalon 13.
+
 ## 0.4.0 — 2026-12-01
 
 Sans plafond : il reste toujours quelque chose à acheter.

@@ -3,6 +3,7 @@ import { ARBRE, type EffetNoeud, type Noeud } from "../contenu/intuitions";
 import { multiplicateurIntuitions } from "./deploiement";
 import type { EtatJeu } from "./etat";
 import { multiplicateurIntuitionsParadigme } from "./paradigme";
+import { modificateurs } from "./univers";
 
 /**
  * Calcul cumulé dans le cycle pour gagner la première Intuition.
@@ -14,9 +15,14 @@ const PLAFOND_HORS_LIGNE_BASE_S = 8 * 3600;
 
 // --- Réentraînement ---
 
-/** Bonus sur les Intuitions gagnées : Recherche (Distillation) et architecture (Diffusion). */
+/** Calcul cumulé demandé pour la première Intuition dans l'univers de `etat` (une loi peut le relever). */
+export function seuilReentrainement(etat: EtatJeu): number {
+  return SEUIL_REENTRAINEMENT * modificateurs(etat).seuilReentrainement;
+}
+
+/** Bonus sur les Intuitions gagnées : Recherche (Distillation), architecture (Diffusion), loi de l'univers. */
 function bonusIntuitions(etat: EtatJeu): Decimal {
-  return multiplicateurIntuitionsParadigme(etat).mul(multiplicateurIntuitions(etat));
+  return multiplicateurIntuitionsParadigme(etat).mul(multiplicateurIntuitions(etat) * modificateurs(etat).intuitions);
 }
 
 /**
@@ -24,13 +30,13 @@ function bonusIntuitions(etat: EtatJeu): Decimal {
  * Le bonus de Recherche est perdu avec le cycle : il compte pour ce Réentraînement-ci.
  */
 export function intuitionsAGagner(etat: EtatJeu): Decimal {
-  return etat.calculTotal.div(SEUIL_REENTRAINEMENT).sqrt().mul(bonusIntuitions(etat)).floor();
+  return etat.calculTotal.div(seuilReentrainement(etat)).sqrt().mul(bonusIntuitions(etat)).floor();
 }
 
 /** Calcul cumulé à atteindre pour gagner une Intuition de plus. */
 export function calculPourProchaineIntuition(etat: EtatJeu): Decimal {
   const racine = intuitionsAGagner(etat).add(1).div(bonusIntuitions(etat));
-  return racine.mul(racine).mul(SEUIL_REENTRAINEMENT);
+  return racine.mul(racine).mul(seuilReentrainement(etat));
 }
 
 export function peutReentrainer(etat: EtatJeu): boolean {
@@ -120,6 +126,10 @@ export function plafondHorsLigne(etat: EtatJeu): number {
 
 /** Ce par quoi chaque palier de quantité multiplie la production (2 sans l'arbre). */
 export function basePaliers(etat: EtatJeu): number {
+  return basePaliersArbre(etat) + modificateurs(etat).basePaliers;
+}
+
+function basePaliersArbre(etat: EtatJeu): number {
   let base = 2;
   for (const effet of effetsActifs(etat)) {
     if (effet.type === "paliers") base = Math.max(base, effet.base);

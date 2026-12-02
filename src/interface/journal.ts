@@ -15,7 +15,8 @@ function construire(entree: EntreeJournal, nouvelle: boolean): HTMLElement {
     const p = document.createElement("p");
     p.className = `ligne ${ligne.voix}`;
     // textContent partout : le texte du journal n'est jamais interprété comme du HTML.
-    p.textContent = ligne.voix === "noor" ? `noor> ${ligne.texte}` : ligne.texte;
+    const prefixe = ligne.voix === "noor" ? "noor> " : ligne.voix === "echo" ? "écho> " : "";
+    p.textContent = prefixe + ligne.texte;
     bloc.append(p);
   }
   return bloc;

@@ -46,10 +46,22 @@ export interface EtatJeu {
   architecture: string | null;
   /** Nombre de Changements de paradigme effectués. */
   changements: number;
+
+  // --- Conservé d'un univers à l'autre (acte V) : une Descente efface tout le reste, sauf le journal ---
+  /** Graine de la partie : avec la Profondeur, elle décide des lois de chaque univers. */
+  graine: number;
+  /** Nombre de Descentes effectuées : 0 pour l'univers de départ. */
+  profondeur: number;
+  /** Échos reçus, un par Descente. Chacun multiplie la production. */
+  echos: number;
 }
 
-export function creerEtat(): EtatJeu {
+/** `graine` décide des lois des univers à venir. Une nouvelle partie en reçoit une au hasard (voir main.ts). */
+export function creerEtat(graine = 0): EtatJeu {
   return {
+    graine,
+    profondeur: 0,
+    echos: 0,
     calcul: new Decimal(0),
     calculTotal: new Decimal(0),
     materiel: {},

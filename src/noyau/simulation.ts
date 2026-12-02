@@ -45,7 +45,7 @@ export function jouerUneSeconde(etat: EtatJeu, secondeDuCycle: number, profil: P
     let meilleurRatio: Decimal | null = null;
     for (const gen of generateursEnJeu(etat)) {
       if (!estVisible(etat, gen)) continue;
-      const ratio = coutSuivant(gen, quantite(etat, gen.id)).div(productionUnitaire(etat, gen));
+      const ratio = coutSuivant(gen, quantite(etat, gen.id), etat).div(productionUnitaire(etat, gen));
       if (meilleurRatio === null || ratio.lt(meilleurRatio)) {
         meilleur = gen;
         meilleurRatio = ratio;

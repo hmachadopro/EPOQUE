@@ -6,6 +6,7 @@ import { productionParSeconde } from "./materiel";
 import { partClicParadigme } from "./paradigme";
 import { multiplicateurClicPrestige } from "./prestige";
 import { multiplicateurTheoremes } from "./theoremes";
+import { modificateurs } from "./univers";
 
 const PAS_LONG_S = 10;
 const PAS_MAX = 200;
@@ -15,7 +16,8 @@ export function valeurClic(etat: EtatJeu): Decimal {
   const base = new Decimal(multiplicateurClic(etat) * multiplicateurClicPrestige(etat)).mul(
     multiplicateurTheoremes(etat, "clic"),
   );
-  const part = partClicParadigme(etat).add(partClicProduction(etat));
+  // Une part de la production par seconde : améliorations, architecture Diffusion, loi de l'univers.
+  const part = partClicParadigme(etat).add(partClicProduction(etat)).add(modificateurs(etat).clicSecondes);
   return part.gt(0) ? base.add(productionParSeconde(etat).mul(part)) : base;
 }
 

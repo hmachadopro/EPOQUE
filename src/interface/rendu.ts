@@ -155,7 +155,7 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
   const lot = (gen: Generateur): number => {
     if (mode === "1") return 1;
     if (mode === "10") return 10;
-    return Math.max(1, maxAchetable(gen, quantite(etat, gen.id), etat.calcul));
+    return Math.max(1, maxAchetable(gen, quantite(etat, gen.id), etat.calcul, etat));
   };
 
   // Les lignes de matériel se créent à la demande : la liste des substrats n'a pas de fin.
@@ -184,7 +184,8 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
     ecrire(affichagePerte, perte(etat).toFixed(4));
     ecrire(gainClic, `+${formater(valeurClic(etat), "debit")} par clic`);
     const cycle = `cycle ${etat.reentrainements + 1}`;
-    ecrire(affichageCycle, etat.changements > 0 ? `ère ${etat.changements + 1} · ${cycle}` : cycle);
+    const ere = etat.changements > 0 ? `ère ${etat.changements + 1} · ${cycle}` : cycle;
+    ecrire(affichageCycle, etat.profondeur > 0 ? `profondeur ${etat.profondeur} · ${ere}` : ere);
     actualiserTitre();
     const base = basePaliers(etat);
 
@@ -206,7 +207,7 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
 
       const possedes = quantite(etat, ligne.gen.id);
       const n = lot(ligne.gen);
-      const prix = `${formater(coutLot(ligne.gen, possedes, n), "cout")} Calcul`;
+      const prix = `${formater(coutLot(ligne.gen, possedes, n, etat), "cout")} Calcul`;
       ecrire(ligne.quantite, String(possedes));
       ecrire(ligne.cout, mode === "1" ? prix : `×${n} : ${prix}`);
       ecrire(

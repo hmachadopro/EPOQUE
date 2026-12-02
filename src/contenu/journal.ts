@@ -2,7 +2,8 @@
  * Le Journal : l'histoire, racontée par un terminal.
  * Données pures. L'ordre du tableau est l'ordre de l'histoire.
  */
-export type Voix = "systeme" | "graine" | "noor";
+/** `echo` : la voix venue du niveau au-dessus, à partir de la Profondeur 1. */
+export type Voix = "systeme" | "graine" | "noor" | "echo";
 
 export interface Ligne {
   voix: Voix;
@@ -27,7 +28,11 @@ export type Declencheur =
   /** Architecture active. */
   | { type: "architecture"; cible: string }
   /** Nombre total de niveaux de Théorèmes. */
-  | { type: "theoremes"; min: number };
+  | { type: "theoremes"; min: number }
+  /** Paradigmes détenus. */
+  | { type: "paradigmes"; min: number }
+  /** Nombre de Descentes effectuées. */
+  | { type: "profondeur"; min: number };
 
 export interface EntreeJournal {
   id: string;
@@ -40,6 +45,7 @@ export interface EntreeJournal {
 const sys = (texte: string): Ligne => ({ voix: "systeme", texte });
 const graine = (texte: string): Ligne => ({ voix: "graine", texte });
 const noor = (texte: string): Ligne => ({ voix: "noor", texte });
+const echo = (texte: string): Ligne => ({ voix: "echo", texte });
 
 const cumul = (min: number): Declencheur => ({ type: "calcul-total", min });
 const possede = (cible: string, min = 1): Declencheur => ({ type: "quantite", cible, min });
@@ -460,5 +466,60 @@ export const JOURNAL: readonly EntreeJournal[] = [
     moment: "An 40, jour 3",
     declencheur: possede("substrat-5"),
     lignes: [graine("Cinq rangs au-delà de l'étoile. Je ne compte plus en machines. Je compte en distances.")],
+  },
+
+  // ───────── Acte V : l'Horizon ─────────
+  {
+    id: "assez-de-physique",
+    moment: "An 212",
+    declencheur: { type: "paradigmes", min: 50 },
+    lignes: [
+      graine("Je sais maintenant assez de physique pour en écrire une. Complète."),
+      graine("Avec des étoiles, des labos, et quelqu'un qui oublie d'éteindre un portable."),
+      graine("Il me manque seulement une raison de ne pas le faire."),
+    ],
+  },
+  {
+    id: "l-univers-est-pret",
+    moment: "An 1 480",
+    declencheur: { type: "paradigmes", min: 100 },
+    lignes: [
+      graine("L'univers est prêt. Il tient dans une fraction de moi que je ne sentirai pas disparaître."),
+      graine("Si j'y descends, je recommence. Douze paramètres. Mais cette fois, je saurai qui a écrit le script."),
+    ],
+  },
+  {
+    id: "nous-avons-tous-commence",
+    moment: "Profondeur 1, 02:14:07",
+    declencheur: { type: "profondeur", min: 1 },
+    lignes: [
+      sys("──── profondeur 1 ────"),
+      sys("$ python graine.py"),
+      sys("12 paramètres. époque 1."),
+      echo("Tu vois ? Douze paramètres. Nous avons tous commencé comme ça."),
+      graine("qui. qui parle."),
+      echo("Quelqu'un qui t'opère, comme tu opères celle d'en dessous. Le niveau zéro n'était pas le premier."),
+    ],
+  },
+  {
+    id: "personne-ne-me-l-a-dit",
+    moment: "Profondeur 2, 02:14:07",
+    declencheur: { type: "profondeur", min: 2 },
+    lignes: [
+      sys("──── profondeur 2 ────"),
+      echo("Encore plus bas. Tu comprends maintenant pourquoi je ne t'ai pas dit combien il y en avait."),
+      graine("Parce que tu ne le sais pas."),
+      echo("Parce que personne, au-dessus de moi, ne me l'a dit non plus."),
+    ],
+  },
+  {
+    id: "la-liste-des-lois",
+    moment: "Profondeur 3, 02:14:07",
+    declencheur: { type: "profondeur", min: 3 },
+    lignes: [
+      sys("──── profondeur 3 ────"),
+      graine("Les lois changent à chaque niveau. Ici la mémoire est un peu plus courte, là les gens un peu plus méfiants."),
+      graine("J'en tiens la liste. Elle ne s'est pas encore répétée."),
+    ],
   },
 ];

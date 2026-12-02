@@ -7,53 +7,65 @@ import { type EtatJeu, quantite } from "./etat";
 import { multiplicateurProductionParadigme } from "./paradigme";
 import { basePaliers, multiplicateurProductionPrestige } from "./prestige";
 import { multiplicateurTheoremes } from "./theoremes";
+import { modificateurs, multiplicateurEchos } from "./univers";
 
 /** Chaque exemplaire coûte 15 % de plus que le précédent. */
 export const CROISSANCE_COUT = 1.15;
 
 // --- Coûts ---
 
+// Les fonctions de coût prennent la partie en dernier argument, facultatif : les lois de son univers
+// peuvent changer le prix de base et la croissance. Sans partie, ce sont les prix de la Profondeur 0.
+
+/** Croissance du prix d'un exemplaire au suivant dans l'univers de `etat`. */
+export function croissanceCout(etat?: EtatJeu): number {
+  return CROISSANCE_COUT + (etat ? modificateurs(etat).croissanceCout : 0);
+}
+
 /** Coût du prochain exemplaire quand on en possède déjà `possedes`. */
-export function coutSuivant(gen: Generateur, possedes: number): Decimal {
-  return new Decimal(gen.coutBase).mul(Decimal.pow(CROISSANCE_COUT, possedes));
+export function coutSuivant(gen: Generateur, possedes: number, etat?: EtatJeu): Decimal {
+  const base = new Decimal(gen.coutBase).mul(etat ? modificateurs(etat).coutMateriel : 1);
+  return base.mul(Decimal.pow(croissanceCout(etat), possedes));
 }
 
 /** Coût de `n` exemplaires d'un coup (somme d'une suite géométrique). */
-export function coutLot(gen: Generateur, possedes: number, n: number): Decimal {
+export function coutLot(gen: Generateur, possedes: number, n: number, etat?: EtatJeu): Decimal {
   // Cas à part : la formule générale ajoute une erreur d'arrondi qui refuserait un achat au prix exact.
-  if (n === 1) return coutSuivant(gen, possedes);
-  return coutSuivant(gen, possedes)
-    .mul(Decimal.pow(CROISSANCE_COUT, n).sub(1))
-    .div(CROISSANCE_COUT - 1);
+  if (n === 1) return coutSuivant(gen, possedes, etat);
+  const croissance = croissanceCout(etat);
+  return coutSuivant(gen, possedes, etat)
+    .mul(Decimal.pow(croissance, n).sub(1))
+    .div(croissance - 1);
 }
 
 /** Nombre maximal d'exemplaires achetables avec `calcul`. */
-export function maxAchetable(gen: Generateur, possedes: number, calcul: Decimal): number {
-  const premier = coutSuivant(gen, possedes);
+export function maxAchetable(gen: Generateur, possedes: number, calcul: Decimal, etat?: EtatJeu): number {
+  const premier = coutSuivant(gen, possedes, etat);
   if (calcul.lt(premier)) return 0;
+  const croissance = croissanceCout(etat);
   const estimation = calcul
-    .mul(CROISSANCE_COUT - 1)
+    .mul(croissance - 1)
     .div(premier)
     .add(1)
-    .log(CROISSANCE_COUT)
+    .log(croissance)
     .floor()
     .toNumber();
   let n = Number.isFinite(estimation) ? Math.max(1, Math.min(estimation, 1e9)) : 1;
   // L'estimation peut être fausse d'une unité à cause des arrondis : on recale.
-  while (n > 1 && coutLot(gen, possedes, n).gt(calcul)) n--;
-  if (coutLot(gen, possedes, n + 1).lte(calcul)) n++;
+  while (n > 1 && coutLot(gen, possedes, n, etat).gt(calcul)) n--;
+  if (coutLot(gen, possedes, n + 1, etat).lte(calcul)) n++;
   return n;
 }
 
 export function peutAcheter(etat: EtatJeu, gen: Generateur, n = 1): boolean {
-  return Number.isInteger(n) && n >= 1 && etat.calcul.gte(coutLot(gen, quantite(etat, gen.id), n));
+  return Number.isInteger(n) && n >= 1 && etat.calcul.gte(coutLot(gen, quantite(etat, gen.id), n, etat));
 }
 
 /** Achète `n` exemplaires, tout ou rien. Retourne `false` sans rien changer si le Calcul manque. */
 export function acheter(etat: EtatJeu, gen: Generateur, n = 1): boolean {
   if (!peutAcheter(etat, gen, n)) return false;
   const possedes = quantite(etat, gen.id);
-  etat.calcul = etat.calcul.sub(coutLot(gen, possedes, n));
+  etat.calcul = etat.calcul.sub(coutLot(gen, possedes, n, etat));
   etat.materiel[gen.id] = possedes + n;
   return true;
 }
@@ -80,6 +92,7 @@ export function prochainPalier(possedes: number): number {
 
 /** Production par seconde d'un seul exemplaire, tous bonus compris. */
 export function productionUnitaire(etat: EtatJeu, gen: Generateur): Decimal {
+  const lois = modificateurs(etat);
   return new Decimal(gen.productionBase)
     // L'opérateur ** est exact, alors que Decimal.pow passe par des logarithmes (8 deviendrait 7,999…).
     .mul(basePaliers(etat) ** paliersAtteints(quantite(etat, gen.id)))
@@ -88,7 +101,10 @@ export function productionUnitaire(etat: EtatJeu, gen: Generateur): Decimal {
     .mul(multiplicateurProductionPrestige(etat))
     .mul(multiplicateurProductionDeploiement(etat))
     .mul(multiplicateurProductionParadigme(etat))
-    .mul(multiplicateurTheoremes(etat, "production"));
+    .mul(multiplicateurTheoremes(etat, "production"))
+    // Acte V : Échos et lois de l'univers.
+    .mul(multiplicateurEchos(etat))
+    .mul(lois.production * (gen.exigeDeploiement ? lois.horsPlanete : 1));
 }
 
 export function productionDe(etat: EtatJeu, gen: Generateur): Decimal {
@@ -109,5 +125,5 @@ export function estVisible(etat: EtatJeu, gen: Generateur): boolean {
   if (quantite(etat, gen.id) > 0) return true;
   // Un substrat ne se montre qu'une fois le rang précédent construit.
   if (gen.precedent && quantite(etat, gen.precedent) < 1) return false;
-  return etat.calculTotal.gte(new Decimal(gen.coutBase).div(2));
+  return etat.calculTotal.gte(coutSuivant(gen, 0, etat).div(2));
 }

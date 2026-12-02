@@ -137,6 +137,9 @@ describe("catalogue du journal", () => {
     etat.confiance = 1e6;
     for (const recherche of RECHERCHES) etat.recherches.add(recherche.id);
     etat.changements = 10;
+    etat.paradigmes = new Decimal(1000);
+    etat.profondeur = 5;
+    etat.echos = 5;
     // Une seule architecture est active à la fois : on les adopte l'une après l'autre.
     for (const architecture of ARCHITECTURES) {
       etat.architecture = architecture.id;

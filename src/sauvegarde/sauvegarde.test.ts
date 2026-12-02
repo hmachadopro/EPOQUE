@@ -32,6 +32,9 @@ function etatExemple() {
   etat.architecture = "recurrence";
   etat.changements = 2;
   etat.theoremes = { convergence: 4, generalisation: 1 };
+  etat.graine = 123_456;
+  etat.profondeur = 3;
+  etat.echos = 3;
   return etat;
 }
 
@@ -157,6 +160,30 @@ describe("sauvegarde", () => {
     expect(etat.theoremes).toEqual({});
   });
 
+  it("conserve l'acte V : graine, Profondeur et Échos", () => {
+    const { etat } = deserialiser(JSON.parse(JSON.stringify(serialiser(etatExemple(), 1_000))));
+    expect(etat.graine).toBe(123_456);
+    expect(etat.profondeur).toBe(3);
+    expect(etat.echos).toBe(3);
+  });
+
+  it("relit une sauvegarde de la v0.4.0 (version 7) et lui donne une graine stable", () => {
+    const v7 =
+      '{"version":7,"horodatage":1796159660529,"calcul":"0","calculTotal":"0","materiel":{"substrat-1":3},"ameliorations":[],"journal":["demarrage"],"intuitions":"0","intuitionsTotales":"0","arbre":[],"reentrainements":8,"deploye":true,"donnees":"0","confiance":20,"recherches":[],"dureeCycle":12,"paradigmes":"2","architecture":"recurrence","changements":1,"theoremes":{"convergence":2}}';
+    const premiere = lire(v7).etat;
+    expect(premiere.profondeur).toBe(0);
+    expect(premiere.echos).toBe(0);
+    expect(premiere.theoremes).toEqual({ convergence: 2 });
+    expect(Number.isSafeInteger(premiere.graine)).toBe(true);
+    expect(premiere.graine).toBe(lire(v7).etat.graine);
+  });
+
+  it("refuse plus d'Échos que de Descentes", () => {
+    const base = serialiser(etatExemple(), 1_000);
+    expect(() => deserialiser({ ...base, profondeur: 2, echos: 5 })).toThrow(SauvegardeInvalide);
+    expect(() => deserialiser({ ...base, profondeur: 1e9, echos: 0 })).toThrow(SauvegardeInvalide);
+  });
+
   it("ignore un nœud de l'arbre inconnu ou sans ses prérequis", () => {
     const base = serialiser(etatExemple(), 1_000);
     const { etat } = deserialiser({ ...base, arbre: ["resonance", "memoire-des-gestes", "invente"] });
@@ -248,6 +275,11 @@ describe("sauvegarde", () => {
       { ...base, theoremes: { convergence: -1 } },
       { ...base, theoremes: { convergence: 2.5 } },
       { ...base, materiel: { "substrat-3": -4 } },
+      { ...base, graine: -1 },
+      { ...base, graine: "abc" },
+      { ...base, profondeur: 1.5 },
+      { ...base, echos: -1 },
+      { ...base, echos: undefined },
     ];
     for (const mauvais of cas) {
       expect(() => deserialiser(mauvais), JSON.stringify(mauvais)).toThrow(SauvegardeInvalide);

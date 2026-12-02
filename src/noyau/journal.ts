@@ -30,6 +30,10 @@ export function declencheurRempli(etat: EtatJeu, declencheur: Declencheur): bool
       return etat.architecture === declencheur.cible;
     case "theoremes":
       return totalNiveauxTheoremes(etat) >= declencheur.min;
+    case "paradigmes":
+      return etat.paradigmes.gte(declencheur.min);
+    case "profondeur":
+      return etat.profondeur >= declencheur.min;
   }
 }
 

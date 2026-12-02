@@ -12,7 +12,7 @@ import { entreeJournal } from "../noyau/journal";
  * Version du schéma de sauvegarde. À chaque changement de forme :
  * incrémenter, puis ajouter dans MIGRATIONS la fonction qui convertit l'ancienne version.
  */
-export const VERSION = 7;
+export const VERSION = 8;
 
 export interface Sauvegarde {
   version: number;
@@ -36,6 +36,9 @@ export interface Sauvegarde {
   architecture: string | null;
   changements: number;
   theoremes: Record<string, number>;
+  graine: number;
+  profondeur: number;
+  echos: number;
 }
 
 export class SauvegardeInvalide extends Error {}
@@ -56,7 +59,20 @@ const MIGRATIONS: Migrations = {
   5: (ancienne) => ({ ...ancienne, dureeCycle: 0, paradigmes: "0", architecture: null, changements: 0 }),
   // v6 → v7 (jalon J11) : Théorèmes répétables. Les substrats n'ajoutent aucun champ.
   6: (ancienne) => ({ ...ancienne, theoremes: {} }),
+  // v7 → v8 (jalon J12) : acte V, Descente. Une partie plus ancienne n'avait pas de graine :
+  // on la tire de la date de sa sauvegarde, ce qui reste stable d'un chargement à l'autre.
+  7: (ancienne) => ({
+    ...ancienne,
+    graine: typeof ancienne.horodatage === "number" ? Math.abs(Math.floor(ancienne.horodatage)) % GRAINE_MAX : 0,
+    profondeur: 0,
+    echos: 0,
+  }),
 };
+
+/** Les graines tiennent sur 31 bits. */
+export const GRAINE_MAX = 2 ** 31;
+/** Garde-fou pour les sauvegardes importées : chaque Écho triple la production. */
+const PROFONDEUR_MAX = 1_000_000;
 
 function lireEntier(valeur: unknown, champ: string): number {
   if (typeof valeur !== "number" || !Number.isSafeInteger(valeur) || valeur < 0) {
@@ -101,6 +117,9 @@ export function serialiser(etat: EtatJeu, maintenant: number): Sauvegarde {
     architecture: etat.architecture,
     changements: etat.changements,
     theoremes: { ...etat.theoremes },
+    graine: etat.graine,
+    profondeur: etat.profondeur,
+    echos: etat.echos,
   };
 }
 
@@ -219,6 +238,14 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
     if (niveau === undefined) continue;
     const lu = lireEntier(niveau, `theoremes.${theoreme.id}`);
     if (lu > 0) etat.theoremes[theoreme.id] = lu;
+  }
+
+  etat.graine = lireEntier(brut.graine, "graine") % GRAINE_MAX;
+  etat.profondeur = lireEntier(brut.profondeur, "profondeur");
+  etat.echos = lireEntier(brut.echos, "echos");
+  // On ne reçoit qu'un Écho par Descente : une sauvegarde qui en annonce davantage a été trafiquée.
+  if (etat.profondeur > PROFONDEUR_MAX || etat.echos > etat.profondeur) {
+    throw new SauvegardeInvalide("Profondeur ou Échos incorrects.");
   }
   return { etat, horodatage };
 }

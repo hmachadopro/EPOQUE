@@ -14,7 +14,7 @@ import {
   peutAcheterNoeud,
   possedeNoeud,
   prerequisRemplis,
-  SEUIL_REENTRAINEMENT,
+  seuilReentrainement,
 } from "../noyau/prestige";
 import { creer, desactiver, ecrire, element, facteur, montrer } from "./dom";
 import { formater } from "./format";
@@ -131,7 +131,7 @@ export function creerPanneauPrestige(etat: EtatJeu, actions: ActionsPrestige): (
   const rafraichir = () => {
     const gain = intuitionsAGagner(etat);
     const dejaPrestige = etat.reentrainements > 0 || etat.intuitionsTotales.gt(0);
-    montrer(section, dejaPrestige || etat.calculTotal.gte(SEUIL_REENTRAINEMENT * PART_ANNONCE));
+    montrer(section, dejaPrestige || etat.calculTotal.gte(seuilReentrainement(etat) * PART_ANNONCE));
     if (section.hidden) return;
 
     const possible = gain.gte(1);

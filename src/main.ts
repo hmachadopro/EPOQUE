@@ -15,14 +15,19 @@ import { acheter } from "./noyau/materiel";
 import { creerJournal } from "./interface/journal";
 import { creerPanneauSauvegarde } from "./interface/panneauSauvegarde";
 import { creerRendu } from "./interface/rendu";
-import { exporter, importer, lire, serialiser } from "./sauvegarde/sauvegarde";
+import { descendre } from "./noyau/descente";
+import { creerPanneauDescente } from "./interface/descente";
+import { exporter, GRAINE_MAX, importer, lire, serialiser } from "./sauvegarde/sauvegarde";
 import * as stockage from "./sauvegarde/stockage";
 
 const INTERVALLE_SAUVEGARDE_MS = 30_000;
 /** En dessous, on ne dérange pas le joueur avec un bilan d'absence. */
 const SEUIL_BILAN_S = 60;
 
-const etat = creerEtat();
+/** Chaque nouvelle partie tire sa graine : c'est elle qui décidera des lois de ses univers. */
+const nouvellePartie = () => creerEtat(Math.floor(Math.random() * GRAINE_MAX));
+
+const etat = nouvellePartie();
 
 // --- Chargement ---
 let bilan: BilanHorsLigne | null = null;
@@ -53,7 +58,16 @@ const actualiser = () => {
   rafraichirDeploiement();
   rafraichirPrestige();
   rafraichirParadigme();
+  rafraichirDescente();
 };
+
+const rafraichirDescente = creerPanneauDescente(etat, {
+  descendre: () => {
+    const fait = descendre(etat);
+    actualiser();
+    if (fait) sauvegarder();
+  },
+});
 
 const rafraichirParadigme = creerPanneauParadigme(etat, {
   changer: (idArchitecture) => {
@@ -118,7 +132,7 @@ const panneau = creerPanneauSauvegarde({
     panneau.signalerSauvegarde(sauvegarder());
   },
   effacer: () => {
-    Object.assign(etat, creerEtat());
+    Object.assign(etat, nouvellePartie());
     stockage.effacer();
     actualiser();
   },

@@ -15,6 +15,7 @@
   --accent: #3ddc84;
   --sur-accent: #06140b;
   --voix-noor: #f2c66d;
+  --voix-echo: #9cc4ff;
   --danger: #ff8a7a;
 
   /* Espacements */
@@ -46,6 +47,7 @@
     --accent: #0c6b35;
     --sur-accent: #ffffff;
     --voix-noor: #7a4e00;
+    --voix-echo: #1d4f91;
     --danger: #a3231c;
   }
 }
@@ -536,6 +538,54 @@ h3 {
 
 #reentrainer:hover {
   background: color-mix(in srgb, var(--voix-noor) 12%, transparent);
+}
+
+/* ───────── Descente ───────── */
+
+.lois {
+  margin-bottom: var(--e4);
+}
+
+.loi {
+  display: grid;
+  gap: var(--e1);
+  padding: var(--e2) var(--e3);
+  border-left: 4px solid var(--voix-echo);
+  background: var(--surface);
+}
+
+.loi .nom {
+  font-weight: 700;
+}
+
+.loi .description {
+  font-size: var(--t-petit);
+  color: var(--discret);
+}
+
+#descente .entete-section + .lois,
+#descente .lois + .entete-section {
+  margin-top: var(--e4);
+}
+
+#descendre {
+  color: var(--voix-echo);
+  border-color: var(--voix-echo);
+}
+
+#descendre:hover {
+  background: color-mix(in srgb, var(--voix-echo) 12%, transparent);
+}
+
+#descendre[aria-disabled="true"] {
+  color: var(--discret);
+  border-color: var(--trait);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.entree .echo {
+  color: var(--voix-echo);
 }
 
 /* ───────── Changement de paradigme ───────── */
