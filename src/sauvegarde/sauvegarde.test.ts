@@ -4,6 +4,7 @@ import { creerEtat } from "../noyau/etat";
 import {
   deserialiser,
   exporter,
+  nomDeFichier,
   importer,
   lire,
   migrer,
@@ -381,5 +382,27 @@ describe("migrations", () => {
     expect(() => migrer({}, migrations, 3)).toThrow(SauvegardeInvalide);
     expect(() => migrer({ version: 1.5 }, migrations, 3)).toThrow(SauvegardeInvalide);
     expect(() => migrer({ version: 1 }, {}, 3)).toThrow(/Migration manquante/);
+  });
+});
+
+describe("fichier de sauvegarde", () => {
+  it("porte la Profondeur et la date locale dans son nom", () => {
+    const etat = creerEtat(1);
+    etat.profondeur = 7;
+    const moment = new Date(2026, 11, 2, 9, 5).getTime();
+    expect(nomDeFichier(etat, moment)).toBe("epoques-profondeur-7-2026-12-02-09h05.txt");
+  });
+
+  it("contient un code que l'import relit, même avec un retour à la ligne final", () => {
+    const etat = etatExemple();
+    const relu = importer(`${exporter(etat, 42)}\r\n`);
+    expect(relu.horodatage).toBe(42);
+    expect(relu.etat.profondeur).toBe(etat.profondeur);
+    expect(relu.etat.calcul.eq(etat.calcul)).toBe(true);
+  });
+
+  it("refuse un fichier qui n'est pas une sauvegarde", () => {
+    expect(() => importer("Liste de courses : pain, lait.")).toThrow(SauvegardeInvalide);
+    expect(() => importer("")).toThrow(SauvegardeInvalide);
   });
 });

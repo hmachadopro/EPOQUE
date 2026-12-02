@@ -413,6 +413,18 @@ export function exporter(etat: EtatJeu, maintenant: number): string {
   return btoa(String.fromCharCode(...octets));
 }
 
+/** Au-delà, ce n'est pas une sauvegarde : une vraie partie pèse quelques kilo-octets. */
+export const TAILLE_MAX_FICHIER = 1_000_000;
+
+/** Nom proposé pour le fichier de sauvegarde : il dit où en est la partie et de quand elle date. */
+export function nomDeFichier(etat: EtatJeu, maintenant: number): string {
+  const date = new Date(maintenant);
+  const deux = (n: number) => String(n).padStart(2, "0");
+  const jour = `${date.getFullYear()}-${deux(date.getMonth() + 1)}-${deux(date.getDate())}`;
+  const heure = `${deux(date.getHours())}h${deux(date.getMinutes())}`;
+  return `epoques-profondeur-${etat.profondeur}-${jour}-${heure}.txt`;
+}
+
 export function importer(code: string): { etat: EtatJeu; horodatage: number } {
   let texte: string;
   try {

@@ -15,6 +15,8 @@ import { loisActives } from "../src/noyau/univers";
 import { acheterTheoreme, totalNiveauxTheoremes } from "../src/noyau/theoremes";
 import { ARBRE } from "../src/contenu/intuitions";
 import { JOURNAL } from "../src/contenu/journal";
+import { REMINISCENCES } from "../src/contenu/reminiscences";
+import { acheterReminiscence } from "../src/noyau/echos";
 import { creerEtat, quantite } from "../src/noyau/etat";
 import { debloquerJournal, histoirePrincipaleLue } from "../src/noyau/journal";
 import { productionParSeconde } from "../src/noyau/materiel";
@@ -22,10 +24,18 @@ import { changerDeParadigme, paradigmesAGagner, peutChangerDeParadigme } from ".
 import { acheterNoeud, intuitionsAGagner, peutAcheterNoeud, reentrainer } from "../src/noyau/prestige";
 import { jouerUneSeconde } from "../src/noyau/simulation";
 
-const DUREE_MAX = 40 * 3600;
+// Réglages facultatifs, par variables d'environnement :
+//   PROFONDEUR=12       Profondeur à atteindre avant d'arrêter (4 par défaut)
+//   HEURES=200          durée de jeu maximale (40 par défaut)
+//   REMINISCENCES=1     le joueur dépense ses Échos en Réminiscences après chaque Descente
+//   RESUME=1            n'imprime que les Descentes
+declare const process: { env: Record<string, string | undefined> };
+const DUREE_MAX = Number(process.env.HEURES ?? 40) * 3600;
 const CYCLE_SANS_ARBRE_S = 8 * 60;
 /** La simulation s'arrête quand le journal est lu et que cette Profondeur est atteinte. */
-const PROFONDEUR_OBSERVEE = 4;
+const PROFONDEUR_OBSERVEE = Number(process.env.PROFONDEUR ?? 4);
+const AVEC_REMINISCENCES = process.env.REMINISCENCES === "1";
+const RESUME = process.env.RESUME === "1";
 
 function duree(secondes: number): string {
   const h = Math.floor(secondes / 3600);
@@ -37,7 +47,12 @@ function duree(secondes: number): string {
 // Graine fixe : le rapport est le même d'une exécution à l'autre.
 const etat = creerEtat(20261202);
 const lignes: string[] = [];
-const noter = (t: number, texte: string) => lignes.push(`${duree(t)}  ${texte}`);
+const noter = (t: number, texte: string) => {
+  const ligne = `${duree(t)}  ${texte}`;
+  // En résumé, on imprime au fil de l'eau : une longue simulation montre où elle en est.
+  if (!RESUME) lignes.push(ligne);
+  else if (texte.startsWith("DESCENTE") || texte.startsWith("RÉMINISC")) console.log(ligne);
+};
 /** Le détail des achats n'est utile que pour le premier cycle : les suivants le répètent. */
 const noterAchat = (t: number, texte: string) => {
   if (etat.reentrainements === 0 && etat.profondeur === 0) noter(t, texte);
@@ -133,6 +148,13 @@ for (t = 1; t <= DUREE_MAX; t++) {
       );
       debutUnivers = t;
       debutEre = t;
+      if (AVEC_REMINISCENCES) {
+        for (let achats = 0; achats < 50; achats++) {
+          const achetee = REMINISCENCES.find((reminiscence) => acheterReminiscence(etat, reminiscence));
+          if (!achetee) break;
+          noter(t, `RÉMINISC.  ${achetee.nom}`);
+        }
+      }
     }
   }
   // On continue après la dernière entrée du journal, pour voir si le rythme tient sur la durée.

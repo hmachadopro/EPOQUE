@@ -1,5 +1,31 @@
 # Journal des versions
 
+## 1.5.0 — 2026-12-02
+
+Mettre la partie à l'abri, et jouer sans réseau.
+
+### Sauvegarde par fichier
+
+- **Enregistrer dans un fichier** télécharge la partie dans un fichier `.txt`, nommé d'après la Profondeur et la date. **Charger un fichier** la relit, sur cet appareil ou sur un autre.
+- Un fichier qui n'est pas une sauvegarde est refusé sans toucher à la partie en cours.
+- Le code à copier-coller reste disponible : le fichier contient ce même code.
+
+### Un seul onglet à la fois
+
+- Deux onglets ouverts sur le jeu enregistraient chacun leur partie au même endroit, et le dernier effaçait l'autre. Maintenant, quand le jeu s'ouvre dans un deuxième onglet, le premier se met en pause, n'enregistre plus et le dit. « Reprendre ici » lui rend la main.
+- Ce que le premier onglet a joué depuis son dernier enregistrement (30 secondes au plus s'il était resté visible) n'est pas repris par le second.
+
+### Hors-ligne et installation
+
+- Après une première visite, le jeu s'ouvre sans réseau.
+- Il peut s'installer sur l'écran d'accueil d'un téléphone, ou comme application sur ordinateur, avec sa propre icône.
+- Les mises à jour arrivent comme avant : avec du réseau, la page est toujours demandée au serveur d'abord.
+
+### Équilibrage
+
+- Aucune formule n'a changé. Le rythme a été mesuré plus loin, jusqu'à la Profondeur 7 : il ne s'emballe pas et ne se bloque pas. Les univers 2 à 6 prennent entre 1 h 30 et 1 h 38 chacun ; le septième, tombé sur trois lois dures, 2 h 41.
+- `npm run simuler` accepte des réglages (`PROFONDEUR`, `HEURES`, `REMINISCENCES`, `RESUME`) pour refaire ces mesures.
+
 ## 1.4.0 — 2026-12-02
 
 Le récit : des choix, une fin possible, davantage de textes.

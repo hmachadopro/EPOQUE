@@ -28,7 +28,8 @@ import { creerPanneauSauvegarde } from "./interface/panneauSauvegarde";
 import { creerRendu } from "./interface/rendu";
 import { descendre } from "./noyau/descente";
 import { creerPanneauDescente } from "./interface/descente";
-import { exporter, GRAINE_MAX, importer, lire, serialiser } from "./sauvegarde/sauvegarde";
+import { surveillerAutresOnglets } from "./sauvegarde/autreOnglet";
+import { exporter, GRAINE_MAX, importer, lire, nomDeFichier, serialiser } from "./sauvegarde/sauvegarde";
 import * as stockage from "./sauvegarde/stockage";
 
 const INTERVALLE_SAUVEGARDE_MS = 30_000;
@@ -56,7 +57,9 @@ if (texteSauvegarde !== null) {
   }
 }
 
-const sauvegarder = (): boolean => stockage.enregistrer(JSON.stringify(serialiser(etat, Date.now())));
+/** Vrai quand un onglet plus récent a pris la main : celui-ci ne doit plus rien écrire. */
+let enPause = false;
+const sauvegarder = (): boolean => !enPause && stockage.enregistrer(JSON.stringify(serialiser(etat, Date.now())));
 
 // --- Interface ---
 const afficherJournal = creerJournal(etat);
@@ -226,6 +229,7 @@ const rafraichir = creerRendu(etat, {
 const panneau = creerPanneauSauvegarde({
   sauvegarder,
   exporter: () => exporter(etat, Date.now()),
+  nomDeFichier: () => nomDeFichier(etat, Date.now()),
   importer: (code) => {
     // Pas de gain hors-ligne à l'import : la partie reprend exactement où le code l'a laissée.
     Object.assign(etat, importer(code).etat);
@@ -249,7 +253,7 @@ if (bilan && bilan.absence >= SEUIL_BILAN_S && bilan.gain.gt(0)) panneau.affiche
 const PERIODE_AUTOMATES_S = 1;
 let depuisAutomates = 0;
 
-demarrerBoucle((dt) => {
+const arreterBoucle = demarrerBoucle((dt) => {
   // Même plafond que hors-ligne : un ordinateur mis en veille onglet ouvert ne doit pas rapporter plus.
   avancer(etat, Math.min(dt, plafondHorsLigne(etat)));
   depuisAutomates += dt;
@@ -261,12 +265,35 @@ demarrerBoucle((dt) => {
   actualiser();
 });
 
-setInterval(() => panneau.signalerSauvegarde(sauvegarder()), INTERVALLE_SAUVEGARDE_MS);
+setInterval(() => {
+  if (!enPause) panneau.signalerSauvegarde(sauvegarder());
+}, INTERVALLE_SAUVEGARDE_MS);
 // Les minuteries sont ralenties en arrière-plan : on sauvegarde aussi dès que l'onglet est quitté.
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") sauvegarder();
 });
 window.addEventListener("pagehide", () => sauvegarder());
+
+// --- Un seul onglet à la fois ---
+// L'autre onglet a déjà lu la sauvegarde : tout ce que celui-ci écrirait encore l'effacerait.
+surveillerAutresOnglets(() => {
+  enPause = true;
+  arreterBoucle();
+  const alerte = document.getElementById("autre-onglet") as HTMLDialogElement | null;
+  if (!alerte) return;
+  // Échap ne ferme pas l'alerte : la seule sortie est de recharger la partie.
+  alerte.addEventListener("cancel", (evenement) => evenement.preventDefault());
+  document.getElementById("reprendre-ici")?.addEventListener("click", () => location.reload());
+  if (!alerte.open) alerte.showModal();
+});
+
+// --- Hors-ligne : le service worker n'existe que dans le jeu construit ---
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    // Sans lui le jeu marche pareil, il faut seulement du réseau pour l'ouvrir.
+    navigator.serviceWorker.register("./sw.js").catch(() => undefined);
+  });
+}
 
 actualiser();
 demarre = true;

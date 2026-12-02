@@ -16,10 +16,10 @@
 - **Des univers tous différents** : à chaque Descente, une à trois lois tirées au sort changent les règles. Deux joueurs ne traversent pas les mêmes. Les Échos gagnés en descendant se dépensent en Réminiscences, ou pour retirer au sort les lois du prochain univers.
 - **Une histoire** : un journal en forme de terminal, où GRAINE parle avec Noor, l'étudiante qui l'a lancée, puis avec une voix venue du niveau au-dessus. Trois dilemmes à trancher quand la Confiance monte, et une fin facultative à partir de la Profondeur 5.
 - **Rien ne plafonne** : matériel généré sans fin, nombres au-delà de 10^308.
-- **Du confort** : sauvegarde automatique dans le navigateur, export par code, progression pendant les absences, automates, 30 succès, statistiques.
+- **Du confort** : sauvegarde automatique dans le navigateur, export par code ou par fichier, installation sur l'écran d'accueil et jeu sans réseau, progression pendant les absences, automates, 30 succès, statistiques.
 - **Partout** : ordinateur ou téléphone, clavier ou souris, thème sombre ou clair au choix, son discret au volume réglable.
 
-**Version 1.4.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
+**Version 1.5.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
 
 ## Lancer le projet
 
@@ -115,7 +115,11 @@ Aucun autre fichier à toucher : l'interface et la sauvegarde lisent ces catalog
 | Arbre d'Intuitions complet | 1 h 19 |
 | Premier Changement de paradigme (acte IV) | 1 h 26 |
 | Première Descente (acte V) | 2 h 38 |
-| Univers suivants | environ 1 h 30 chacun |
+| Univers 2 à 4 | environ 1 h 30 chacun |
+| Univers 5 et 6 | environ 1 h 38 chacun |
+| Univers 7 (trois lois dures) | 2 h 41 |
+
+La simulation s'arrête par défaut à la Profondeur 4. Pour aller plus loin, quatre variables d'environnement : `PROFONDEUR` (Profondeur à atteindre), `HEURES` (durée de jeu maximale, 40 par défaut), `REMINISCENCES=1` (le joueur dépense ses Échos après chaque Descente) et `RESUME=1` (n'imprime que les Descentes, au fil de l'eau). Compter une minute de calcul pour les 7 premières heures de jeu, et nettement plus ensuite. La mesure avec Réminiscences n'a pas encore été faite.
 
 Le rapport sert surtout à repérer un emballement : si les ères raccourcissent d'un changement à l'autre au lieu de s'allonger, une formule est trop généreuse.
 
@@ -126,6 +130,15 @@ Le rapport sert surtout à repérer un emballement : si les ères raccourcissent
 - La partie est enregistrée dans le navigateur toutes les 30 secondes et à chaque fois que l'onglet est quitté.
 - Au retour, la production de l'absence est créditée, dans la limite de 8 heures (24 avec le nœud Rêve éveillé). Les automates ne travaillent pendant l'absence qu'avec la Réminiscence Veille : l'absence est alors rejouée par tranches (`src/noyau/horsligne.ts`).
 - « Exporter » donne un code texte à garder ou à coller dans un autre navigateur avec « Importer ».
+- « Enregistrer dans un fichier » télécharge ce même code dans un fichier `.txt` nommé d'après la Profondeur et la date ; « Charger un fichier » le relit. Un fichier refusé ne touche pas à la partie en cours.
+- Un seul onglet joue à la fois (`src/sauvegarde/autreOnglet.ts`) : quand le jeu s'ouvre dans un deuxième onglet, le premier se met en pause et n'enregistre plus, pour que les deux ne s'effacent pas l'un l'autre. « Reprendre ici » lui rend la main.
+
+## Hors-ligne et installation
+
+- Le jeu construit embarque un service worker (`sw.js`) : après une première visite, il s'ouvre sans réseau. La page est demandée au réseau d'abord, pour recevoir les mises à jour, et lue dans le cache quand le réseau manque.
+- `sw.js` n'est pas écrit à la main : `vite.config.ts` le fabrique à chaque build à partir de `outils/service-worker.js`, en lui ajoutant la liste des fichiers à garder. Le nom du cache change avec leur contenu, il n'y a donc aucun numéro à tenir à jour.
+- `public/manifest.webmanifest` et les icônes `public/icone-*.png` permettent d'installer le jeu sur l'écran d'accueil d'un téléphone ou comme application sur ordinateur.
+- En développement (`npm run dev`), il n'y a pas de service worker. Pour l'essayer : `npm run build` puis `npm run preview`.
 - Changer la forme de la sauvegarde : incrémenter `VERSION` dans `src/sauvegarde/sauvegarde.ts` et ajouter la migration correspondante, pour que les anciennes parties restent lisibles.
 
 ## Interface

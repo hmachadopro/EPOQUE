@@ -16,6 +16,9 @@
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta id="couleur-theme" name="theme-color" content="#0b0f0c" />
+    <!-- Installation sur l'écran d'accueil ; le jeu s'ouvre ensuite sans réseau (voir outils/service-worker.js). -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icone-apple.png" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b0f0c'/%3E%3Cpath d='M4 5l3 3-3 3' fill='none' stroke='%233ddc84' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8.5 11.5h4' stroke='%233ddc84' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"
@@ -275,6 +278,15 @@
           </div>
           <label for="code-sauvegarde" class="note">Code de sauvegarde (à copier pour exporter, à coller pour importer)</label>
           <textarea id="code-sauvegarde" rows="3" spellcheck="false" autocomplete="off"></textarea>
+          <p class="note">
+            La partie vit dans ce navigateur : vider ses données l'efface. Un fichier la met à l'abri, et permet de
+            la reprendre sur un autre appareil.
+          </p>
+          <div class="boutons">
+            <button id="telecharger" class="secondaire" type="button">Enregistrer dans un fichier</button>
+            <button id="charger" class="secondaire" type="button">Charger un fichier</button>
+            <input id="fichier-sauvegarde" type="file" accept=".txt,text/plain" hidden />
+          </div>
           <p id="message-sauvegarde" role="status"></p>
           <p class="note">ÉPOQUES <span id="version"></span></p>
         </section>
@@ -291,6 +303,16 @@
         ouverte.
       </p>
       <button id="fermer-epilogue" class="secondaire" type="button">Revenir à la console</button>
+    </dialog>
+
+    <dialog id="autre-onglet" class="epilogue" aria-labelledby="titre-autre-onglet">
+      <h2 id="titre-autre-onglet">Partie ouverte ailleurs</h2>
+      <p>
+        ÉPOQUES vient de s'ouvrir dans un autre onglet. Pour que les deux ne s'effacent pas l'un l'autre, celui-ci
+        est en pause et n'enregistre plus.
+      </p>
+      <p class="note">Reprendre ici recharge la partie enregistrée et met l'autre onglet en pause.</p>
+      <button id="reprendre-ici" class="secondaire" type="button">Reprendre ici</button>
     </dialog>
 
     <nav id="barre-modules" class="barre-modules" aria-label="Modules">

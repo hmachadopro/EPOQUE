@@ -1196,6 +1196,11 @@ textarea {
   margin-bottom: var(--e3);
 }
 
+.epilogue > p {
+  margin-bottom: var(--e3);
+  line-height: 1.6;
+}
+
 .epilogue .entree {
   margin-bottom: var(--e4);
   line-height: 1.6;
