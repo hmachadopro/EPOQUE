@@ -1,5 +1,27 @@
 # Journal des versions
 
+## 1.2.0 — 2026-12-02
+
+Le début du jeu : la première heure est plus courte et plus lisible.
+
+### Rythme
+
+- **Le premier Réentraînement arrive vers 36 minutes** au lieu d'une heure : la première Intuition demande 1 million de Calcul cumulé au lieu de 10 millions. Il n'y avait rien de neuf à faire pendant la demi-heure qui le précédait.
+- **La mise en ligne coûte 250 000 Calcul** au lieu de 1 million, pour se décider dès le deuxième cycle (vers 50 minutes).
+- Les trois entrées de journal qui annoncent le Réentraînement sont recalées sur le nouveau seuil.
+- Tout le jeu s'en trouve raccourci : première Descente vers 2 h 48 au lieu de 3 h 52.
+
+### Interface
+
+- **Prochain objectif** : sous le bouton, une ligne indique ce qu'on peut viser de plus proche et dans combien de temps (« Prochain : Carte graphique dans 1 min »), ou ce qui est déjà à portée. Elle choisit entre un matériel jamais acheté, une amélioration proposée et la prochaine Intuition.
+- **Bouton maintenu** : garder « Entraîner » enfoncé enchaîne les pas, 8 par seconde, à la souris comme au doigt.
+- **Barre d'espace** : un pas par appui, une rafale si on la garde enfoncée. Dans un champ de saisie ou sur un autre bouton, elle garde son rôle habituel.
+- **Journal réduit** : un lien sous le journal le réduit à ses deux dernières lignes ou le déplie. Il est réduit par défaut sur téléphone, où le module ouvert est maintenant visible sans faire défiler.
+
+### Pour les parties en cours
+
+- Pas de changement de format de sauvegarde. Une partie en cours de premier cycle peut se retrouver d'un coup au-delà du nouveau seuil : le Réentraînement lui est alors proposé tout de suite, avec plusieurs Intuitions.
+
 ## 1.1.0 — 2026-12-02
 
 Nouvelle interface : une barre de modules en bas de l'écran.

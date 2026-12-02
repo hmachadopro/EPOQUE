@@ -13,7 +13,8 @@ import { modificateurs } from "./univers";
  * - La Confiance monte avec le temps passé en ligne et ouvre des subventions permanentes.
  */
 
-export const COUT_DEPLOIEMENT = 1_000_000;
+/** Un quart du Calcul d'un premier cycle : la mise en ligne se décide dès le deuxième. */
+export const COUT_DEPLOIEMENT = 250_000;
 
 /** Données par seconde et par exemplaire : seul le matériel lourd sert des utilisateurs. */
 const DONNEES_PAR_GENERATEUR: Record<string, number> = {

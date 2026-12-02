@@ -16,13 +16,18 @@ import {
 } from "../noyau/materiel";
 import { basePaliers } from "../noyau/prestige";
 import { creer, desactiver, ecrire, element, facteur, montrer } from "./dom";
-import { formater } from "./format";
+import { prochainObjectif } from "../noyau/objectif";
+import { formater, formaterDuree } from "./format";
 
 export interface Actions {
   entrainer: () => void;
   acheter: (gen: Generateur, n: number) => void;
   acheterAmelioration: (amelioration: Amelioration) => void;
 }
+
+/** Bouton « Entraîner » maintenu : délai avant la rafale, puis un pas toutes les 125 ms (8 par seconde). */
+const DELAI_MAINTIEN_MS = 350;
+const PERIODE_RAFALE_MS = 125;
 
 /** Combien d'exemplaires un clic achète. Réglage d'interface, non sauvegardé. */
 type ModeAchat = "1" | "10" | "max";
@@ -119,6 +124,7 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
   const aucuneAmelioration = element("aucune-amelioration");
 
   const affichageCycle = element("cycle");
+  const ligneObjectif = element("objectif");
   element("version").textContent = `v${__VERSION__}`;
   const zoneClic = element("zone-clic");
   const mouvementReduit = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -133,9 +139,55 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
     zoneClic.append(el);
   };
 
-  element("entrainer").addEventListener("click", () => {
+  const boutonEntrainer = element<HTMLButtonElement>("entrainer");
+  /** Un pas de gradient, d'où qu'il vienne : clic, bouton maintenu ou barre d'espace. */
+  const unPas = () => {
     envol(`+${formater(valeurClic(etat), "debit")}`);
     actions.entrainer();
+  };
+  boutonEntrainer.addEventListener("click", unPas);
+
+  // --- Bouton maintenu : après un court délai, les pas s'enchaînent tout seuls ---
+  let delaiMaintien: ReturnType<typeof setTimeout> | undefined;
+  let rafale: ReturnType<typeof setInterval> | undefined;
+  const relacher = () => {
+    clearTimeout(delaiMaintien);
+    clearInterval(rafale);
+    delaiMaintien = undefined;
+    rafale = undefined;
+  };
+  boutonEntrainer.addEventListener("pointerdown", (evenement) => {
+    if (evenement.button !== 0) return;
+    relacher();
+    delaiMaintien = setTimeout(() => {
+      rafale = setInterval(unPas, PERIODE_RAFALE_MS);
+    }, DELAI_MAINTIEN_MS);
+  });
+  for (const fin of ["pointerup", "pointercancel", "pointerleave"]) boutonEntrainer.addEventListener(fin, relacher);
+  // Un appui long sur téléphone ouvrirait le menu du navigateur au lieu de continuer à entraîner.
+  boutonEntrainer.addEventListener("contextmenu", (evenement) => evenement.preventDefault());
+  window.addEventListener("blur", relacher);
+  document.addEventListener("visibilitychange", relacher);
+
+  // --- Barre d'espace : un pas, ou une rafale si on la garde enfoncée ---
+  let dernierPasClavier = 0;
+  const champDeSaisie = (cible: EventTarget | null): boolean =>
+    cible instanceof HTMLElement &&
+    cible !== boutonEntrainer &&
+    cible.closest("input, textarea, select, button, a, [contenteditable]") !== null;
+  document.addEventListener("keydown", (evenement) => {
+    if (evenement.code !== "Space" || evenement.ctrlKey || evenement.altKey || evenement.metaKey) return;
+    // Dans un champ ou sur un autre bouton, la barre d'espace garde son rôle habituel.
+    if (champDeSaisie(evenement.target)) return;
+    evenement.preventDefault(); // sinon la page défile
+    const maintenant = performance.now();
+    if (maintenant - dernierPasClavier < PERIODE_RAFALE_MS) return;
+    dernierPasClavier = maintenant;
+    unPas();
+  });
+  // Sur le bouton lui-même, le relâchement de la barre d'espace déclencherait un clic en double.
+  boutonEntrainer.addEventListener("keyup", (evenement) => {
+    if (evenement.code === "Space") evenement.preventDefault();
   });
 
   /** Le titre de l'onglet suit le Calcul, au plus une fois par seconde. */
@@ -193,6 +245,20 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
     montrer(ligneDebit, production.gt(0));
     ecrire(affichagePerte, perte(etat).toFixed(4));
     ecrire(gainClic, `+${formater(valeurClic(etat), "debit")} par clic`);
+
+    const objectif = prochainObjectif(etat);
+    montrer(ligneObjectif, objectif !== null);
+    if (objectif) {
+      ligneObjectif.classList.toggle("pret", objectif.pret);
+      ecrire(
+        ligneObjectif,
+        objectif.pret
+          ? `À portée : ${objectif.libelle}`
+          : objectif.secondes === null
+            ? `Prochain : ${objectif.libelle}, encore ${formater(objectif.manque, "cout")} Calcul`
+            : `Prochain : ${objectif.libelle} dans ${formaterDuree(Math.ceil(objectif.secondes))}`,
+      );
+    }
     const cycle = `cycle ${etat.reentrainements + 1}`;
     const ere = etat.changements > 0 ? `ère ${etat.changements + 1} · ${cycle}` : cycle;
     ecrire(affichageCycle, etat.profondeur > 0 ? `profondeur ${etat.profondeur} · ${ere}` : ere);

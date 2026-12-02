@@ -7,9 +7,11 @@ import { modificateurs } from "./univers";
 
 /**
  * Calcul cumulé dans le cycle pour gagner la première Intuition.
- * Réglé par simulation : un joueur simple l'atteint en une heure environ (voir equilibrage.test.ts).
+ * Réglé par simulation : un joueur simple l'atteint en 35 minutes environ (voir equilibrage.test.ts).
+ * Il valait 10^7, soit une heure, jusqu'à la 1.1.0 : la demi-heure sans nouveauté avant le premier
+ * Réentraînement faisait décrocher.
  */
-export const SEUIL_REENTRAINEMENT = 1e7;
+export const SEUIL_REENTRAINEMENT = 1e6;
 
 const PLAFOND_HORS_LIGNE_BASE_S = 8 * 3600;
 

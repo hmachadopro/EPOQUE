@@ -47,6 +47,9 @@
         <section id="journal" aria-labelledby="titre-journal">
           <h2 id="titre-journal" class="hors-ecran">Journal</h2>
           <div id="fil-journal" class="fil" role="log" aria-live="polite" tabindex="0"></div>
+          <button id="taille-journal" class="bascule-journal" type="button" aria-controls="fil-journal" aria-expanded="true">
+            réduire le journal
+          </button>
         </section>
 
         <div id="bilan-hors-ligne" class="bilan" role="status" hidden>
@@ -65,6 +68,8 @@
             <button id="entrainer" type="button">Entraîner</button>
           </div>
           <p id="gain-clic" class="debit">+1 par clic</p>
+          <p class="debit astuce">Maintiens pour enchaîner (ou Espace).</p>
+          <p id="objectif" class="objectif" hidden></p>
         </section>
       </div>
 

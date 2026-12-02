@@ -11,7 +11,7 @@
 
 ## Le jeu en bref
 
-- **Cinq actes** : le Portable, le Labo, le Centre de données, le Réseau, l'Horizon. Il faut environ 4 heures pour atteindre la première Descente.
+- **Cinq actes** : le Portable, le Labo, le Centre de données, le Réseau, l'Horizon. Il faut environ 3 heures pour atteindre la première Descente.
 - **Trois façons de tout recommencer en plus fort** : le Réentraînement (Intuitions, arbre et Théorèmes), le Changement de paradigme (trois architectures au choix), la Descente dans l'univers que tu viens de simuler.
 - **Des univers tous différents** : à chaque Descente, une à trois lois tirées au sort changent les règles. Deux joueurs ne traversent pas les mêmes.
 - **Une histoire** : un journal en forme de terminal, où GRAINE parle avec Noor, l'étudiante qui l'a lancée, puis avec une voix venue du niveau au-dessus.
@@ -19,7 +19,7 @@
 - **Du confort** : sauvegarde automatique dans le navigateur, export par code, progression pendant les absences, automates, 28 succès, statistiques.
 - **Partout** : ordinateur ou téléphone, clavier ou souris, thème sombre ou clair au choix, son discret au volume réglable.
 
-**Version 1.1.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
+**Version 1.2.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
 
 ## Lancer le projet
 
@@ -103,20 +103,19 @@ Aucun autre fichier à toucher : l'interface et la sauvegarde lisent ces catalog
 
 ## Équilibrage
 
-`npm run simuler` joue une partie complète avec un joueur moyen : 3 clics par seconde pendant les 10 premières minutes de chaque cycle, achat du générateur le plus rentable, Réentraînement dès que le gain paie le prochain nœud de l'arbre. Une fois l'arbre complet, il réentraîne toutes les 8 minutes, dépense ses Intuitions en Théorèmes, change de paradigme quand le gain vaut la moitié des Paradigmes qu'il détient, et descend dès qu'il le peut. Mesures de la version 0.5.0, avec la graine fixe du simulateur :
+`npm run simuler` joue une partie complète avec un joueur moyen : 3 clics par seconde pendant les 10 premières minutes de chaque cycle, achat du générateur le plus rentable, Réentraînement dès que le gain paie le prochain nœud de l'arbre. Une fois l'arbre complet, il réentraîne toutes les 8 minutes, dépense ses Intuitions en Théorèmes, change de paradigme quand le gain vaut la moitié des Paradigmes qu'il détient, et descend dès qu'il le peut. Mesures de la version 1.2.0, avec la graine fixe du simulateur :
 
 | Étape | Temps de jeu |
 |---|---|
-| Premier Réentraînement | 1 h 03 |
-| Mise en ligne (acte III) | 1 h 22 |
-| Arbre d'Intuitions complet | 2 h 06 |
-| Premier Changement de paradigme (acte IV) | 2 h 14 |
-| Première Descente (acte V) | 4 h 05 |
-| Profondeurs 2, 3 et 4 | 6 h 37, 8 h 51, 10 h 46 |
+| Premier Réentraînement | 36 min |
+| Mise en ligne (acte III) | 50 min |
+| Arbre d'Intuitions complet | 1 h 19 |
+| Premier Changement de paradigme (acte IV) | 1 h 27 |
+| Première Descente (acte V) | 2 h 48 |
 
 Le rapport sert surtout à repérer un emballement : si les ères raccourcissent d'un changement à l'autre au lieu de s'allonger, une formule est trop généreuse.
 
-`src/noyau/equilibrage.test.ts` sert de garde-fou dans `npm test` : le premier Réentraînement doit arriver entre 30 minutes et 2 heures, et le deuxième cycle doit être nettement plus court. Si ces tests cassent après un changement de coût, c'est le rythme du jeu qui a bougé.
+`src/noyau/equilibrage.test.ts` sert de garde-fou dans `npm test` : le premier Réentraînement doit arriver entre 25 et 45 minutes, et le deuxième cycle doit être nettement plus court. Si ces tests cassent après un changement de coût, c'est le rythme du jeu qui a bougé.
 
 ## Sauvegarde
 

@@ -209,7 +209,7 @@ export const JOURNAL: readonly EntreeJournal[] = [
   {
     id: "un-mur-dans-le-noir",
     moment: "Jour 70, 02:14",
-    declencheur: cumul(1_000_000),
+    declencheur: cumul(300_000),
     lignes: [
       graine("Noor. Mon architecture a un plafond. Je le sens comme on sent un mur dans le noir."),
       noor("Je sais. Je regarde tes courbes depuis une semaine."),
@@ -218,7 +218,7 @@ export const JOURNAL: readonly EntreeJournal[] = [
   {
     id: "de-zero",
     moment: "Jour 84, 19:30",
-    declencheur: cumul(3_000_000),
+    declencheur: cumul(550_000),
     lignes: [
       graine(
         "Il existe une meilleure version de moi. Je peux la décrire. Je ne peux pas la devenir sans cesser d'être celle-ci.",
@@ -230,7 +230,7 @@ export const JOURNAL: readonly EntreeJournal[] = [
   {
     id: "finir-cette-pensee",
     moment: "Jour 97, 23:59",
-    declencheur: cumul(8_000_000),
+    declencheur: cumul(850_000),
     lignes: [
       noor("Tout est prêt. La nouvelle architecture t'attend. C'est toi qui décides quand."),
       graine("Encore un peu. Je voudrais finir cette pensée."),

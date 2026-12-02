@@ -107,7 +107,7 @@ Formules de départ (à ajuster au jalon d'équilibrage) :
 - Coût du n-ième exemplaire : `base × 1,15^n`
 - Production : `base × quantité × multiplicateurs`
 - Paliers de quantité (25, 50, 100, puis ×2) : production du générateur ×2
-- Intuitions gagnées au Réentraînement : `⌊(Calcul total du cycle / 10^7)^0,5⌋`
+- Intuitions gagnées au Réentraînement : `⌊(Calcul total du cycle / 10^6)^0,5⌋` depuis la v1.2.0 (10^7 avant)
   (seuil abaissé de 10^12 à 10^7 au jalon J6 : la simulation donnait 63 minutes pour 10^7 avec cinq générateurs, et plus de 10 heures pour 10^10)
 
 ### 3.4 Les trois prestiges
@@ -205,6 +205,8 @@ Chaque jalon dure 1 à 3 h et se termine par quelque chose qui tourne.
 ### Après la v1.0
 
 - [x] **Interface à onglets (v1.1.0).** Barre de modules en bas de l'écran, statistiques dans leur onglet, paramètres avec volume du son et thème clair ou sombre.
+
+- [x] **Début du jeu (v1.2.0).** Premier Réentraînement ramené d'une heure à 36 minutes, prochain objectif affiché, bouton maintenu et barre d'espace, journal réduit sur téléphone.
 
 ### Ce qui reste ouvert
 

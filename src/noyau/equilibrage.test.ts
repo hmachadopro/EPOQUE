@@ -12,11 +12,11 @@ const HEURE = 3600;
  * Si un test casse après un changement de coût ou de production, c'est le rythme du jeu qui a bougé.
  */
 describe("équilibrage", () => {
-  it("le premier Réentraînement arrive entre 30 minutes et 2 heures", { timeout: 30_000 }, () => {
+  it("le premier Réentraînement arrive entre 25 et 45 minutes", { timeout: 30_000 }, () => {
     const duree = simuler(creerEtat(), { objectif: SEUIL_REENTRAINEMENT, dureeMax: 4 * HEURE });
     expect(duree).not.toBeNull();
-    expect(duree!).toBeGreaterThan(30 * MINUTE);
-    expect(duree!).toBeLessThan(2 * HEURE);
+    expect(duree!).toBeGreaterThan(25 * MINUTE);
+    expect(duree!).toBeLessThan(45 * MINUTE);
   });
 
   it("le deuxième cycle est nettement plus rapide que le premier", { timeout: 30_000 }, () => {

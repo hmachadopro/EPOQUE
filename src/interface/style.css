@@ -346,6 +346,30 @@ h1 {
   scrollbar-color: var(--discret) transparent;
 }
 
+/* Réduit : les deux dernières lignes seulement. La règle passe après celle du grand écran. */
+.fil.reduit {
+  height: 3.9rem;
+  padding-top: var(--e2);
+  padding-bottom: var(--e2);
+}
+
+.bascule-journal {
+  display: block;
+  margin-left: auto;
+  min-height: 2.75rem;
+  padding: 0 var(--e2);
+  color: var(--discret);
+  background: transparent;
+  border: 0;
+  font-size: var(--t-petit);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.bascule-journal:hover {
+  color: var(--texte);
+}
+
 .entree + .entree {
   margin-top: var(--e3);
 }
@@ -397,6 +421,27 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+/* Le prochain objectif : ce qu'on peut viser de plus proche, et dans combien de temps. */
+.objectif {
+  margin-top: var(--e3);
+  padding: var(--e2) var(--e3);
+  border: 1px dashed var(--trait);
+  border-radius: var(--rayon);
+  font-size: var(--t-petit);
+  color: var(--discret);
+  font-variant-numeric: tabular-nums;
+}
+
+.objectif.pret {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.astuce {
+  margin-top: var(--e1);
+}
+
 .zone-clic {
   position: relative;
   margin: var(--e4) 0 var(--e2);
@@ -409,6 +454,8 @@ button {
   touch-action: manipulation;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  /* Un appui long ne doit pas ouvrir la loupe ou le menu du téléphone : on maintient pour enchaîner. */
+  -webkit-touch-callout: none;
 }
 
 #entrainer {

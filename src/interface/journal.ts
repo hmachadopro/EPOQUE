@@ -10,6 +10,28 @@ const ENTREES_AFFICHEES_MAX = 150;
 
 const PREFIXES: Partial<Record<string, string>> = { noor: "noor> ", echo: "écho> " };
 
+/** La taille du journal est une préférence de l'appareil, gardée à part de la sauvegarde. */
+const CLE_TAILLE = "epoques.journal";
+/** En dessous de la largeur où la page passe sur deux colonnes (voir style.css). */
+const ECRAN_ETROIT = "(max-width: 55.99rem)";
+
+function lireReduit(): boolean | null {
+  try {
+    const brut = localStorage.getItem(CLE_TAILLE);
+    return brut === "reduit" ? true : brut === "ouvert" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+function ecrireReduit(reduit: boolean): void {
+  try {
+    localStorage.setItem(CLE_TAILLE, reduit ? "reduit" : "ouvert");
+  } catch {
+    // Sans stockage, le choix vaut pour cette visite seulement.
+  }
+}
+
 function construire(entree: EntreeJournal, nouvelle: boolean): HTMLElement {
   const bloc = document.createElement("div");
   bloc.className = nouvelle ? "entree nouvelle" : "entree";
@@ -36,6 +58,24 @@ function construire(entree: EntreeJournal, nouvelle: boolean): HTMLElement {
 export function creerJournal(etat: EtatJeu): () => void {
   const fil = document.getElementById("fil-journal");
   if (!fil) throw new Error("Élément #fil-journal introuvable");
+
+  // --- Journal réduit ou déplié ---
+  // Réduit, il ne montre que ses dernières lignes : sur téléphone, le module ouvert tient alors à l'écran.
+  // Sans choix du joueur, il est réduit sur écran étroit et déplié sur grand écran.
+  const bascule = document.getElementById("taille-journal");
+  let reduit = lireReduit() ?? window.matchMedia(ECRAN_ETROIT).matches;
+  const appliquerTaille = () => {
+    fil.classList.toggle("reduit", reduit);
+    bascule?.setAttribute("aria-expanded", String(!reduit));
+    if (bascule) bascule.textContent = reduit ? "déplier le journal" : "réduire le journal";
+    fil.scrollTop = fil.scrollHeight;
+  };
+  bascule?.addEventListener("click", () => {
+    reduit = !reduit;
+    ecrireReduit(reduit);
+    appliquerTaille();
+  });
+  appliquerTaille();
 
   /** Les identifiants du journal de la partie déjà pris en compte, affichés ou non. */
   let suivies: string[] = [];
