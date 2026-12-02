@@ -8,6 +8,10 @@ import { SUCCES } from "../contenu/succes";
 import { avancer, entrainer } from "./actions";
 import {
   acheterMeilleurMateriel,
+  ameliorationAbordable,
+  materielAbordable,
+  toutAcheterAmeliorations,
+  toutAcheterMateriel,
   agirAutomates,
   automateActif,
   AUTOMATES,
@@ -227,6 +231,43 @@ describe("automates", () => {
     expect(etat.calcul.toNumber()).toBe(10);
     etat.calcul = new Decimal(1e6);
     expect(acheterMeilleurMateriel(etat, 3)).toBe(3);
+  });
+
+  it("« Tout acheter » dépense jusqu'à ne plus rien pouvoir payer, sans économiser", () => {
+    const etat = creerEtat();
+    etat.calculTotal = new Decimal(1e6);
+    // Trop peu pour le plus rentable : il prend quand même ce qui est abordable.
+    etat.calcul = new Decimal(40);
+    expect(materielAbordable(etat)).toBe(true);
+    const achats = toutAcheterMateriel(etat);
+    expect(achats).toBeGreaterThan(0);
+    expect(materielAbordable(etat)).toBe(false);
+    expect(etat.calcul.gte(0)).toBe(true);
+    // Plus rien d'abordable : un deuxième clic ne fait rien.
+    const reste = etat.calcul.toNumber();
+    expect(toutAcheterMateriel(etat)).toBe(0);
+    expect(etat.calcul.toNumber()).toBe(reste);
+  });
+
+  it("« Tout acheter » s'arrête à la limite demandée et ne fait rien sans Calcul", () => {
+    const etat = creerEtat();
+    etat.calculTotal = new Decimal(1e6);
+    expect(toutAcheterMateriel(etat)).toBe(0);
+    etat.calcul = new Decimal(1e6);
+    expect(toutAcheterMateriel(etat, 5)).toBe(5);
+  });
+
+  it("« Tout acheter » des améliorations prend toutes celles qui sont abordables", () => {
+    const etat = creerEtat();
+    expect(ameliorationAbordable(etat)).toBe(false);
+    expect(toutAcheterAmeliorations(etat)).toBe(0);
+    etat.calcul = new Decimal(1e30);
+    etat.calculTotal = new Decimal(1e30);
+    etat.stats.clics = 1e6;
+    const achats = toutAcheterAmeliorations(etat);
+    expect(achats).toBeGreaterThan(0);
+    expect(etat.ameliorations.size).toBe(achats);
+    expect(ameliorationAbordable(etat)).toBe(false);
   });
 
   it("l'intendante achète améliorations et recherches abordables", () => {

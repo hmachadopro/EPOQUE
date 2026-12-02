@@ -16,10 +16,10 @@
 - **Des univers tous différents** : à chaque Descente, une à trois lois tirées au sort changent les règles. Deux joueurs ne traversent pas les mêmes. Les Échos gagnés en descendant se dépensent en Réminiscences, ou pour retirer au sort les lois du prochain univers.
 - **Une histoire** : un journal en forme de terminal, où GRAINE parle avec Noor, l'étudiante qui l'a lancée, puis avec une voix venue du niveau au-dessus. Trois dilemmes à trancher quand la Confiance monte, et une fin facultative à partir de la Profondeur 5.
 - **Rien ne plafonne** : matériel généré sans fin, nombres au-delà de 10^308.
-- **Du confort** : sauvegarde automatique dans le navigateur, export par code ou par fichier, installation sur l'écran d'accueil et jeu sans réseau, progression pendant les absences, automates, 30 succès, statistiques.
+- **Du confort** : boutons « Tout acheter » (touche A pour le matériel), sauvegarde automatique dans le navigateur, export par code ou par fichier, installation sur l'écran d'accueil et jeu sans réseau, progression pendant les absences, automates, 30 succès, statistiques.
 - **Partout** : ordinateur ou téléphone, clavier ou souris, thème sombre ou clair au choix, son discret au volume réglable.
 
-**Version 1.5.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
+**Version 1.6.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
 
 ## Lancer le projet
 

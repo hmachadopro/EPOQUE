@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.6.0 — 2026-12-02
+
+### Tout acheter
+
+- **Matériel** : un bouton « Tout acheter », à côté de ×1, ×10 et ×max, dépense tout le Calcul en matériel. Il prend chaque fois le plus rentable de ce qui est abordable, jusqu'à ne plus rien pouvoir payer. La touche **A** fait la même chose depuis n'importe quel module.
+- **Améliorations** : un bouton « Tout acheter » prend toutes celles qui sont abordables.
+- Les deux boutons sont grisés quand il n'y a rien à acheter. Ils ne remplacent pas l'Acheteuse de matériel : elle économise pour le meilleur achat, le bouton dépense tout de suite.
+
 ## 1.5.0 — 2026-12-02
 
 Mettre la partie à l'abri, et jouer sans réseau.

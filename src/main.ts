@@ -7,7 +7,7 @@ import { rester } from "./noyau/fin";
 import { creerEpilogue } from "./interface/fin";
 import { acheterAmelioration } from "./noyau/ameliorations";
 import { acheterRecherche, deployer } from "./noyau/deploiement";
-import { agirAutomates, basculerAutomate } from "./noyau/automates";
+import { agirAutomates, basculerAutomate, toutAcheterAmeliorations, toutAcheterMateriel } from "./noyau/automates";
 import { creerEtat } from "./noyau/etat";
 import { debloquerSucces } from "./noyau/succes";
 import { creerPanneauRetention } from "./interface/retention";
@@ -223,6 +223,19 @@ const rafraichir = creerRendu(etat, {
   acheterAmelioration: (amelioration) => {
     if (acheterAmelioration(etat, amelioration)) son.jouer("achat");
     actualiser();
+  },
+  // Un seul son pour tout le lot, quel que soit le nombre d'achats.
+  toutAcheterMateriel: () => {
+    const achats = toutAcheterMateriel(etat);
+    if (achats > 0) son.jouer("achat");
+    actualiser();
+    return achats;
+  },
+  toutAcheterAmeliorations: () => {
+    const achats = toutAcheterAmeliorations(etat);
+    if (achats > 0) son.jouer("achat");
+    actualiser();
+    return achats;
   },
 });
 

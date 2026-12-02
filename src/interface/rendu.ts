@@ -4,6 +4,7 @@ import { type Generateur, generateurParId } from "../contenu/generateurs";
 import { generateursEnJeu } from "../noyau/catalogue";
 import { perte, valeurClic } from "../noyau/actions";
 import { estDisponible, peutAcheterAmelioration } from "../noyau/ameliorations";
+import { ameliorationAbordable, materielAbordable } from "../noyau/automates";
 import { type EtatJeu, quantite } from "../noyau/etat";
 import {
   coutLot,
@@ -24,6 +25,10 @@ export interface Actions {
   entrainer: () => void;
   acheter: (gen: Generateur, n: number) => void;
   acheterAmelioration: (amelioration: Amelioration) => void;
+  /** Dépense tout le Calcul en matériel. Retourne le nombre d'achats. */
+  toutAcheterMateriel: () => number;
+  /** Achète toutes les améliorations abordables. Retourne le nombre d'achats. */
+  toutAcheterAmeliorations: () => number;
 }
 
 /** Bouton « Entraîner » maintenu : délai avant la rafale, puis un pas toutes les 125 ms (8 par seconde). */
@@ -241,6 +246,20 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
   );
   element("liste-ameliorations").append(...lignesAmeliorations.map((ligne) => ligne.item));
 
+  // --- Tout acheter ---
+  const toutMateriel = element<HTMLButtonElement>("tout-acheter-materiel");
+  const toutAmeliorations = element<HTMLButtonElement>("tout-acheter-ameliorations");
+  toutMateriel.addEventListener("click", () => actions.toutAcheterMateriel());
+  toutAmeliorations.addEventListener("click", () => actions.toutAcheterAmeliorations());
+  // Touche A : tout acheter en matériel, depuis n'importe quel module, sauf pendant une saisie.
+  document.addEventListener("keydown", (evenement) => {
+    if (evenement.key.toLowerCase() !== "a" || evenement.ctrlKey || evenement.metaKey || evenement.altKey) return;
+    if (evenement.repeat || document.querySelector("dialog[open]")) return;
+    const cible = evenement.target;
+    if (cible instanceof HTMLElement && cible.closest("input, textarea, select, [contenteditable]")) return;
+    actions.toutAcheterMateriel();
+  });
+
   const rafraichir = () => {
     const production = productionParSeconde(etat);
     ecrire(calcul, formater(etat.calcul));
@@ -297,6 +316,7 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
       desactiver(ligne.bouton, !peutAcheter(etat, ligne.gen, n));
     }
     montrer(sectionMateriel, materielVisible);
+    desactiver(toutMateriel, !materielAbordable(etat));
 
     let disponibles = 0;
     for (const ligne of lignesAmeliorations) {
@@ -310,6 +330,8 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
     montrer(sectionAmeliorations, disponibles > 0 || acquises > 0);
     montrer(aucuneAmelioration, disponibles === 0);
     ecrire(compteAmeliorations, `${acquises} / ${AMELIORATIONS.length} acquises`);
+    montrer(toutAmeliorations, disponibles > 0);
+    desactiver(toutAmeliorations, !ameliorationAbordable(etat));
   };
 
   for (const bouton of boutonsMode) {

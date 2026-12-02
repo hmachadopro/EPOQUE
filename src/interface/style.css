@@ -588,6 +588,17 @@ h3 {
   gap: var(--e1);
 }
 
+.outils-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2) var(--e3);
+}
+
+.tout-acheter {
+  font-size: var(--t-petit);
+}
+
 .modes button {
   min-width: 3.25rem;
   font-size: var(--t-petit);

@@ -4,11 +4,11 @@ import type { Generateur } from "../contenu/generateurs";
 import { ARBRE } from "../contenu/intuitions";
 import { RECHERCHES } from "../contenu/recherches";
 import { surtension } from "./actions";
-import { acheterAmelioration } from "./ameliorations";
+import { acheterAmelioration, peutAcheterAmelioration } from "./ameliorations";
 import { generateursEnJeu } from "./catalogue";
 import { acheterRecherche } from "./deploiement";
 import { type EtatJeu, quantite } from "./etat";
-import { acheter, coutSuivant, estVisible, placeRestante, productionUnitaire } from "./materiel";
+import { acheter, coutSuivant, estVisible, peutAcheter, placeRestante, productionUnitaire } from "./materiel";
 import { acheterNoeud, intuitionsAGagner, reentrainer } from "./prestige";
 
 /**
@@ -29,13 +29,17 @@ export interface Automate {
 /** Achats de matériel au plus par passage : assez pour suivre, pas assez pour bloquer la page. */
 const ACHATS_MAX_PAR_PASSAGE = 50;
 
-/** Le générateur visible qui rapporte le plus par Calcul dépensé, ou `null` s'il n'y en a aucun. */
-export function meilleurMateriel(etat: EtatJeu): Generateur | null {
+/**
+ * Le générateur visible qui rapporte le plus par Calcul dépensé, ou `null` s'il n'y en a aucun.
+ * Avec `abordable`, on ne regarde que ceux qu'on peut payer tout de suite.
+ */
+export function meilleurMateriel(etat: EtatJeu, abordable = false): Generateur | null {
   let meilleur: Generateur | null = null;
   let meilleurRatio: Decimal | null = null;
   for (const gen of generateursEnJeu(etat)) {
     // Un matériel complet (loi « la place manque ») ne compte plus : on passe au suivant.
     if (!estVisible(etat, gen) || placeRestante(etat, gen) < 1) continue;
+    if (abordable && !peutAcheter(etat, gen)) continue;
     const ratio = coutSuivant(gen, quantite(etat, gen.id), etat).div(productionUnitaire(etat, gen));
     if (meilleurRatio === null || ratio.lt(meilleurRatio)) {
       meilleur = gen;
@@ -57,6 +61,43 @@ export function acheterMeilleurMateriel(etat: EtatJeu, max = ACHATS_MAX_PAR_PASS
     achats++;
   }
   return achats;
+}
+
+/** Achats au plus pour un clic sur « Tout acheter » : largement assez, sans jamais figer la page. */
+const ACHATS_MAX_TOUT_ACHETER = 2000;
+
+/**
+ * Bouton « Tout acheter » du matériel : dépense le Calcul jusqu'à ne plus rien pouvoir payer,
+ * en prenant chaque fois le plus rentable de ce qui est abordable. Contrairement à l'Acheteuse,
+ * il n'économise pas : c'est le joueur qui a demandé à tout dépenser. Retourne le nombre d'achats.
+ */
+export function toutAcheterMateriel(etat: EtatJeu, max = ACHATS_MAX_TOUT_ACHETER): number {
+  let achats = 0;
+  while (achats < max) {
+    const meilleur = meilleurMateriel(etat, true);
+    if (!meilleur || !acheter(etat, meilleur)) break;
+    achats++;
+  }
+  return achats;
+}
+
+/** Vrai s'il reste au moins un matériel abordable. */
+export function materielAbordable(etat: EtatJeu): boolean {
+  return meilleurMateriel(etat, true) !== null;
+}
+
+/** Bouton « Tout acheter » des améliorations : toutes celles qui sont abordables, dans l'ordre du catalogue. */
+export function toutAcheterAmeliorations(etat: EtatJeu): number {
+  let achats = 0;
+  for (const amelioration of AMELIORATIONS) {
+    if (acheterAmelioration(etat, amelioration)) achats++;
+  }
+  return achats;
+}
+
+/** Vrai s'il reste au moins une amélioration abordable. */
+export function ameliorationAbordable(etat: EtatJeu): boolean {
+  return AMELIORATIONS.some((amelioration) => peutAcheterAmelioration(etat, amelioration));
 }
 
 export const AUTOMATES: readonly Automate[] = [

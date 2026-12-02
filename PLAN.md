@@ -212,6 +212,8 @@ Chaque jalon dure 1 à 3 h et se termine par quelque chose qui tourne.
 
 - [x] **Confort (v1.5.0).** Sauvegarde par fichier, un seul onglet joue à la fois, jeu installable et jouable sans réseau. Rythme mesuré jusqu'à la Profondeur 7, sans changement de formule.
 
+- [x] **Tout acheter (v1.6.0).** Un bouton pour le matériel (et la touche A), un pour les améliorations.
+
 - [x] **Récit (v1.4.0).** Trois dilemmes liés à la Confiance, à deux réponses chacun. Une fin facultative, « Rester », à partir de la Profondeur 5. 40 fragments de plus, arrivées écrites aux Profondeurs 40, 50, 75 et 100, entrées de journal pour l'Énergie, les Réminiscences et la déviation.
 
 ### Ce qui reste ouvert

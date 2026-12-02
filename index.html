@@ -103,10 +103,20 @@
         <section id="materiel" data-onglet="materiel" aria-labelledby="titre-materiel" hidden>
           <div class="entete-section">
             <h2 id="titre-materiel">Matériel</h2>
-            <div id="modes-achat" class="modes" role="group" aria-label="Quantité achetée par clic">
-              <button class="secondaire" type="button" data-mode="1" aria-pressed="true">×1</button>
-              <button class="secondaire" type="button" data-mode="10" aria-pressed="false">×10</button>
-              <button class="secondaire" type="button" data-mode="max" aria-pressed="false">×max</button>
+            <div class="outils-entete">
+              <div id="modes-achat" class="modes" role="group" aria-label="Quantité achetée par clic">
+                <button class="secondaire" type="button" data-mode="1" aria-pressed="true">×1</button>
+                <button class="secondaire" type="button" data-mode="10" aria-pressed="false">×10</button>
+                <button class="secondaire" type="button" data-mode="max" aria-pressed="false">×max</button>
+              </div>
+              <button
+                id="tout-acheter-materiel"
+                class="secondaire tout-acheter"
+                type="button"
+                title="Dépense tout le Calcul en matériel, du plus rentable au moins rentable (touche A)"
+              >
+                Tout acheter
+              </button>
             </div>
           </div>
           <ul id="liste-materiel" class="liste"></ul>
@@ -115,7 +125,17 @@
         <section id="ameliorations" data-onglet="ameliorations" aria-labelledby="titre-ameliorations" hidden>
           <div class="entete-section">
             <h2 id="titre-ameliorations">Améliorations</h2>
-            <span id="compte-ameliorations" class="compte"></span>
+            <div class="outils-entete">
+              <span id="compte-ameliorations" class="compte"></span>
+              <button
+                id="tout-acheter-ameliorations"
+                class="secondaire tout-acheter"
+                type="button"
+                title="Achète toutes les améliorations abordables"
+              >
+                Tout acheter
+              </button>
+            </div>
           </div>
           <ul id="liste-ameliorations" class="liste"></ul>
           <p id="aucune-amelioration" class="note" hidden>Rien de nouveau pour l'instant. Continue d'entraîner.</p>
