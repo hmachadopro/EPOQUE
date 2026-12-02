@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.6.1 — 2026-12-02
+
+### Corrigé
+
+- Dans les minutes qui suivaient une mise en ligne, le jeu pouvait s'afficher sans style ni script, et le rester : le mode hors-ligne de la 1.5.0 gardait l'ancienne page, qui pointait vers des fichiers supprimés. La page est maintenant toujours redemandée au serveur, et la copie hors-ligne n'est écrite qu'avec les fichiers du même build.
+- Si ton jeu s'affiche cassé, recharge la page une ou deux fois : la correction s'installe toute seule. La partie n'est pas touchée.
+
 ## 1.6.0 — 2026-12-02
 
 ### Tout acheter

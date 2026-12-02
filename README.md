@@ -19,7 +19,7 @@
 - **Du confort** : boutons « Tout acheter » (touche A pour le matériel), sauvegarde automatique dans le navigateur, export par code ou par fichier, installation sur l'écran d'accueil et jeu sans réseau, progression pendant les absences, automates, 30 succès, statistiques.
 - **Partout** : ordinateur ou téléphone, clavier ou souris, thème sombre ou clair au choix, son discret au volume réglable.
 
-**Version 1.6.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
+**Version 1.6.1.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
 
 ## Lancer le projet
 
@@ -135,7 +135,7 @@ Le rapport sert surtout à repérer un emballement : si les ères raccourcissent
 
 ## Hors-ligne et installation
 
-- Le jeu construit embarque un service worker (`sw.js`) : après une première visite, il s'ouvre sans réseau. La page est demandée au réseau d'abord, pour recevoir les mises à jour, et lue dans le cache quand le réseau manque.
+- Le jeu construit embarque un service worker (`sw.js`) : après une première visite, il s'ouvre sans réseau. La page est demandée au serveur d'abord, sans passer par le cache HTTP du navigateur, et lue dans la copie hors-ligne quand le réseau manque. Cette copie n'est écrite qu'à l'installation du service worker, avec les fichiers du même build : une page et des fichiers de deux builds différents donnent un jeu sans style ni script.
 - `sw.js` n'est pas écrit à la main : `vite.config.ts` le fabrique à chaque build à partir de `outils/service-worker.js`, en lui ajoutant la liste des fichiers à garder. Le nom du cache change avec leur contenu, il n'y a donc aucun numéro à tenir à jour.
 - `public/manifest.webmanifest` et les icônes `public/icone-*.png` permettent d'installer le jeu sur l'écran d'accueil d'un téléphone ou comme application sur ordinateur.
 - En développement (`npm run dev`), il n'y a pas de service worker. Pour l'essayer : `npm run build` puis `npm run preview`.
