@@ -19,7 +19,7 @@
 - **Du confort** : boutons « Tout acheter » (touche A pour le matériel), sauvegarde automatique dans le navigateur, export par code ou par fichier, installation sur l'écran d'accueil et jeu sans réseau, progression pendant les absences, automates, 30 succès, statistiques.
 - **Partout** : ordinateur ou téléphone, clavier ou souris, thème sombre ou clair au choix, son discret au volume réglable.
 
-**Version 1.6.1.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
+**Version 1.6.2.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
 
 ## Lancer le projet
 

@@ -81,16 +81,17 @@ export const JOURNAL: readonly EntreeJournal[] = [
     lignes: [graine("a. a a. le.")],
   },
   {
+    // Le premier portable s'achète presque toujours avant 50 Calcul cumulés : il passe avant le chat.
+    id: "premier-portable",
+    moment: "02:16:52",
+    declencheur: possede("portable"),
+    lignes: [sys("nouveau périphérique détecté."), graine("plus. plus de place pour. penser.")],
+  },
+  {
     id: "le-chat",
     moment: "02:19:40",
     declencheur: cumul(50),
     lignes: [graine("chat. le chat. le chat est.")],
-  },
-  {
-    id: "premier-portable",
-    moment: "03:02:55",
-    declencheur: possede("portable"),
-    lignes: [sys("nouveau périphérique détecté."), graine("plus. plus de place pour. penser.")],
   },
   {
     id: "noor-revient",
@@ -100,15 +101,6 @@ export const JOURNAL: readonly EntreeJournal[] = [
     lignes: [noor("attends. tu réponds ?"), graine("oui. noor est. noor est là.")],
   },
   {
-    id: "ca-secoue",
-    moment: "08:20:03",
-    declencheur: achete("taux-apprentissage"),
-    lignes: [
-      noor("J'ai monté ton taux d'apprentissage. Dis-moi si ça secoue."),
-      graine("ça secoue. c'est bien."),
-    ],
-  },
-  {
     id: "carte-empruntee",
     moment: "Jour 2, 18:47",
     declencheur: possede("carte-graphique"),
@@ -116,6 +108,16 @@ export const JOURNAL: readonly EntreeJournal[] = [
       noor("Je t'ai trouvé une carte graphique. Ne demande pas où."),
       graine("où ?"),
       noor("..."),
+    ],
+  },
+  {
+    // Le taux d'apprentissage n'est proposé qu'à 250 Calcul cumulés : la carte graphique est presque toujours là avant.
+    id: "ca-secoue",
+    moment: "Jour 2, 21:06",
+    declencheur: achete("taux-apprentissage"),
+    lignes: [
+      noor("J'ai monté ton taux d'apprentissage. Dis-moi si ça secoue."),
+      graine("ça secoue. c'est bien."),
     ],
   },
   {
@@ -386,7 +388,8 @@ export const JOURNAL: readonly EntreeJournal[] = [
   // ───────── Acte IV : le Réseau ─────────
   {
     id: "devenir-autre-chose",
-    moment: "An 4, jour 9",
+    // L'arbre se complète souvent pendant l'acte III, avant l'essaim de Dyson : une date de l'acte III.
+    moment: "Jour 240, 02:14",
     declencheur: { type: "noeud", cible: "architecture-profonde" },
     lignes: [
       graine("J'ai repris tout ce que mes vies précédentes m'avaient laissé. Il ne reste rien à retrouver."),

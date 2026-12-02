@@ -1,6 +1,8 @@
 import type { EntreeJournal } from "../contenu/journal";
 import type { EtatJeu } from "../noyau/etat";
+import { HorlogeRecit } from "../noyau/horloge";
 import { entreeJournal } from "../noyau/journal";
+import { lireIdUnivers } from "../noyau/journalUnivers";
 
 /**
  * Le journal n'a pas de fin : on n'affiche que les dernières entrées,
@@ -32,13 +34,13 @@ function ecrireReduit(reduit: boolean): void {
   }
 }
 
-function construire(entree: EntreeJournal, nouvelle: boolean): HTMLElement {
+function construire(entree: EntreeJournal, date: string, nouvelle: boolean): HTMLElement {
   const bloc = document.createElement("div");
   bloc.className = nouvelle ? "entree nouvelle" : "entree";
 
   const moment = document.createElement("p");
   moment.className = "moment";
-  moment.textContent = `[${entree.moment}]`;
+  moment.textContent = `[${date}]`;
   bloc.append(moment);
 
   for (const ligne of entree.lignes) {
@@ -81,6 +83,8 @@ export function creerJournal(etat: EtatJeu): () => void {
   let suivies: string[] = [];
   let graine = etat.graine;
   let premierRendu = true;
+  /** Avance avec le journal de la partie, entrées non affichées comprises, pour que les heures ne reculent pas. */
+  let horloge = new HorlogeRecit();
 
   return () => {
     const journal = etat.journal;
@@ -93,14 +97,24 @@ export function creerJournal(etat: EtatJeu): () => void {
       fil.replaceChildren();
       suivies = [];
       graine = etat.graine;
+      horloge = new HorlogeRecit();
     }
     // Pas d'animation pour ce qui est relu au chargement ou après un import.
     const animer = suite && !premierRendu;
-    const aAjouter = journal.slice(suivies.length).slice(-ENTREES_AFFICHEES_MAX);
-    for (const id of aAjouter) {
+    const aAjouter = journal.slice(suivies.length);
+    const premiereAffichee = Math.max(0, aAjouter.length - ENTREES_AFFICHEES_MAX);
+    aAjouter.forEach((id, i) => {
+      if (i < premiereAffichee) {
+        // Hors de l'écran : seule l'heure compte. Les entrées d'univers ne sont pas datées, inutile de les régénérer.
+        if (lireIdUnivers(id) === null) {
+          const entree = entreeJournal(id);
+          if (entree) horloge.dater(entree.moment);
+        }
+        return;
+      }
       const entree = entreeJournal(id, etat.graine, etat.deviations);
-      if (entree) fil.append(construire(entree, animer));
-    }
+      if (entree) fil.append(construire(entree, horloge.dater(entree.moment), animer));
+    });
     while (fil.childElementCount > ENTREES_AFFICHEES_MAX) fil.firstElementChild?.remove();
 
     suivies = [...journal];

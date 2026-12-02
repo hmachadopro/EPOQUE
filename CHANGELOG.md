@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.6.2 — 2026-12-02
+
+### Corrigé
+
+- **Le temps du journal ne recule plus.** Les entrées paraissent dans l'ordre où le joueur remplit leurs conditions, et leurs heures écrites à la main pouvaient se contredire (« Jour 14 » puis « Jour 9 »). Une entrée qui arrive après une autre plus tardive dans l'histoire garde son heure et prend le premier jour qui suit la précédente.
+- Trois entrées sont redatées selon le moment où elles arrivent presque toujours : le premier portable (avant le chat), le taux d'apprentissage (après la carte graphique) et l'annonce du Changement de paradigme (pendant l'acte III).
+- Le texte des entrées ne change pas, ni la sauvegarde. Les dates d'une partie en cours sont recalculées au chargement.
+
 ## 1.6.1 — 2026-12-02
 
 ### Corrigé

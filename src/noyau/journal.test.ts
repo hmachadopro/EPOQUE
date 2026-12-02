@@ -57,8 +57,8 @@ describe("journal", () => {
     expect(debloquerJournal(etat).map((e) => e.id)).toEqual([
       "demarrage",
       "premiers-sons",
-      "le-chat",
       "premier-portable",
+      "le-chat",
       "noor-revient",
     ]);
   });
