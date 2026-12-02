@@ -1,7 +1,7 @@
 import type Decimal from "break_eternity.js";
 import { AMELIORATIONS } from "../contenu/ameliorations";
 import { RECHERCHES } from "../contenu/recherches";
-import { avancer, entrainer } from "./actions";
+import { avancer, entrainer, surtension } from "./actions";
 import { acheterAmelioration, peutAcheterAmelioration } from "./ameliorations";
 import { acheterMeilleurMateriel } from "./automates";
 import { acheterRecherche, deployer, deploiementVisible } from "./deploiement";
@@ -28,6 +28,8 @@ export function jouerUneSeconde(etat: EtatJeu, secondeDuCycle: number, profil: P
   if (secondeDuCycle <= profil.dureeClics) {
     for (let c = 0; c < profil.clicsParSeconde; c++) entrainer(etat);
   }
+  // Acte IV : il lâche la surtension dès que la batterie est pleine.
+  surtension(etat);
   // Les succès comptent dans la production : la simulation les accorde comme le jeu.
   debloquerSucces(etat);
 

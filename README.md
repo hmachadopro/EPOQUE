@@ -13,13 +13,13 @@
 
 - **Cinq actes** : le Portable, le Labo, le Centre de données, le Réseau, l'Horizon. Il faut environ 3 heures pour atteindre la première Descente.
 - **Trois façons de tout recommencer en plus fort** : le Réentraînement (Intuitions, arbre et Théorèmes), le Changement de paradigme (trois architectures au choix), la Descente dans l'univers que tu viens de simuler.
-- **Des univers tous différents** : à chaque Descente, une à trois lois tirées au sort changent les règles. Deux joueurs ne traversent pas les mêmes.
+- **Des univers tous différents** : à chaque Descente, une à trois lois tirées au sort changent les règles. Deux joueurs ne traversent pas les mêmes. Les Échos gagnés en descendant se dépensent en Réminiscences, ou pour retirer au sort les lois du prochain univers.
 - **Une histoire** : un journal en forme de terminal, où GRAINE parle avec Noor, l'étudiante qui l'a lancée, puis avec une voix venue du niveau au-dessus.
 - **Rien ne plafonne** : matériel généré sans fin, nombres au-delà de 10^308.
 - **Du confort** : sauvegarde automatique dans le navigateur, export par code, progression pendant les absences, automates, 28 succès, statistiques.
 - **Partout** : ordinateur ou téléphone, clavier ou souris, thème sombre ou clair au choix, son discret au volume réglable.
 
-**Version 1.2.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
+**Version 1.3.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
 
 ## Lancer le projet
 
@@ -91,6 +91,7 @@ Sur itch.io : nouveau projet, type « HTML », téléverser l'archive et cocher 
 - Un Théorème : une entrée dans `src/contenu/theoremes.ts` (coût de départ, croissance du coût, effet par niveau).
 - Un succès : une entrée dans `src/contenu/succes.ts` (nom, description, condition).
 - Un automate : une entrée dans `AUTOMATES`, dans `src/noyau/automates.ts` (condition de déblocage et action, qui sont du code et non des données).
+- Une Réminiscence (amélioration payée en Échos) : une entrée dans `src/contenu/reminiscences.ts`. Un nouveau type d'effet demande aussi une fonction dans `src/noyau/echos.ts`, lue là où il s'applique.
 - Une loi d'univers : une entrée dans `src/contenu/lois.ts`, avec les modificateurs qu'elle change. Un nouveau modificateur demande aussi d'être lu là où il s'applique dans `src/noyau/`.
 - Une amélioration : une entrée dans `src/contenu/ameliorations.ts` (effet et condition d'apparition).
 - Un nœud de l'arbre d'Intuitions : une entrée dans `src/contenu/intuitions.ts` (coût, prérequis, effet). Les prérequis doivent être placés avant le nœud dans le fichier.
@@ -103,7 +104,7 @@ Aucun autre fichier à toucher : l'interface et la sauvegarde lisent ces catalog
 
 ## Équilibrage
 
-`npm run simuler` joue une partie complète avec un joueur moyen : 3 clics par seconde pendant les 10 premières minutes de chaque cycle, achat du générateur le plus rentable, Réentraînement dès que le gain paie le prochain nœud de l'arbre. Une fois l'arbre complet, il réentraîne toutes les 8 minutes, dépense ses Intuitions en Théorèmes, change de paradigme quand le gain vaut la moitié des Paradigmes qu'il détient, et descend dès qu'il le peut. Mesures de la version 1.2.0, avec la graine fixe du simulateur :
+`npm run simuler` joue une partie complète avec un joueur moyen : 3 clics par seconde pendant les 10 premières minutes de chaque cycle, achat du générateur le plus rentable, Réentraînement dès que le gain paie le prochain nœud de l'arbre. Une fois l'arbre complet, il réentraîne toutes les 8 minutes, dépense ses Intuitions en Théorèmes, change de paradigme quand le gain vaut la moitié des Paradigmes qu'il détient, et descend dès qu'il le peut. Dès l'acte IV, il déclenche la surtension à chaque pleine charge ; il n'achète pas de Réminiscence. Mesures de la version 1.3.0, avec la graine fixe du simulateur :
 
 | Étape | Temps de jeu |
 |---|---|
@@ -111,7 +112,8 @@ Aucun autre fichier à toucher : l'interface et la sauvegarde lisent ces catalog
 | Mise en ligne (acte III) | 50 min |
 | Arbre d'Intuitions complet | 1 h 19 |
 | Premier Changement de paradigme (acte IV) | 1 h 27 |
-| Première Descente (acte V) | 2 h 48 |
+| Première Descente (acte V) | 2 h 45 |
+| Univers suivants | environ 1 h 30 chacun |
 
 Le rapport sert surtout à repérer un emballement : si les ères raccourcissent d'un changement à l'autre au lieu de s'allonger, une formule est trop généreuse.
 
@@ -120,7 +122,7 @@ Le rapport sert surtout à repérer un emballement : si les ères raccourcissent
 ## Sauvegarde
 
 - La partie est enregistrée dans le navigateur toutes les 30 secondes et à chaque fois que l'onglet est quitté.
-- Au retour, la production de l'absence est créditée, dans la limite de 8 heures (24 avec le nœud Rêve éveillé).
+- Au retour, la production de l'absence est créditée, dans la limite de 8 heures (24 avec le nœud Rêve éveillé). Les automates ne travaillent pendant l'absence qu'avec la Réminiscence Veille : l'absence est alors rejouée par tranches (`src/noyau/horsligne.ts`).
 - « Exporter » donne un code texte à garder ou à coller dans un autre navigateur avec « Importer ».
 - Changer la forme de la sauvegarde : incrémenter `VERSION` dans `src/sauvegarde/sauvegarde.ts` et ajouter la migration correspondante, pour que les anciennes parties restent lisibles.
 

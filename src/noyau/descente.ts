@@ -1,4 +1,5 @@
 import type { Loi } from "../contenu/lois";
+import { aHeritage, deviationDe } from "./echos";
 import { creerEtat, type EtatJeu } from "./etat";
 import { loisDe } from "./univers";
 
@@ -30,7 +31,7 @@ export function peutDescendre(etat: EtatJeu): boolean {
 
 /** Les lois de l'univers dans lequel on arriverait en descendant maintenant. */
 export function loisDuProchainUnivers(etat: EtatJeu): Loi[] {
-  return loisDe(etat.graine, etat.profondeur + 1);
+  return loisDe(etat.graine, etat.profondeur + 1, deviationDe(etat, etat.profondeur + 1));
 }
 
 /**
@@ -47,6 +48,9 @@ export function descendre(etat: EtatJeu): boolean {
   neuf.stats = etat.stats;
   neuf.succes = etat.succes;
   neuf.automates = etat.automates;
+  neuf.reminiscences = etat.reminiscences;
+  neuf.deviations = etat.deviations;
+  if (aHeritage(etat)) neuf.deploye = true;
   Object.assign(etat, neuf);
   return true;
 }

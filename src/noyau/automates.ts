@@ -3,17 +3,18 @@ import { AMELIORATIONS } from "../contenu/ameliorations";
 import type { Generateur } from "../contenu/generateurs";
 import { ARBRE } from "../contenu/intuitions";
 import { RECHERCHES } from "../contenu/recherches";
+import { surtension } from "./actions";
 import { acheterAmelioration } from "./ameliorations";
 import { generateursEnJeu } from "./catalogue";
 import { acheterRecherche } from "./deploiement";
 import { type EtatJeu, quantite } from "./etat";
-import { acheter, coutSuivant, estVisible, productionUnitaire } from "./materiel";
-import { acheterNoeud } from "./prestige";
+import { acheter, coutSuivant, estVisible, placeRestante, productionUnitaire } from "./materiel";
+import { acheterNoeud, intuitionsAGagner, reentrainer } from "./prestige";
 
 /**
  * Les automates : ils font à la place du joueur les achats qu'il a déjà faits cent fois.
  * Chacun se débloque en jouant, puis s'allume ou s'éteint à volonté. Ils ne travaillent
- * que lorsque le jeu est ouvert : pendant une absence, seule la production continue.
+ * que lorsque le jeu est ouvert, sauf avec la Réminiscence « Veille » (voir horsligne.ts).
  */
 export interface Automate {
   id: string;
@@ -33,7 +34,8 @@ export function meilleurMateriel(etat: EtatJeu): Generateur | null {
   let meilleur: Generateur | null = null;
   let meilleurRatio: Decimal | null = null;
   for (const gen of generateursEnJeu(etat)) {
-    if (!estVisible(etat, gen)) continue;
+    // Un matériel complet (loi « la place manque ») ne compte plus : on passe au suivant.
+    if (!estVisible(etat, gen) || placeRestante(etat, gen) < 1) continue;
     const ratio = coutSuivant(gen, quantite(etat, gen.id), etat).div(productionUnitaire(etat, gen));
     if (meilleurRatio === null || ratio.lt(meilleurRatio)) {
       meilleur = gen;
@@ -89,7 +91,36 @@ export const AUTOMATES: readonly Automate[] = [
       for (const noeud of ARBRE) acheterNoeud(etat, noeud);
     },
   },
+  {
+    id: "energie",
+    nom: "Disjoncteur",
+    description: "Déclenche la surtension dès que la batterie est pleine.",
+    condition: "Changer de paradigme 2 fois.",
+    debloque: (etat) => etat.stats.changements >= 2,
+    agir: (etat) => {
+      surtension(etat);
+    },
+  },
+  {
+    id: "reentrainement",
+    nom: "Réentraîneuse",
+    description: "Réentraîne toute seule dès qu'un cycle rapporte autant d'Intuitions que tout le reste de l'ère.",
+    condition: "Changer de paradigme 3 fois.",
+    debloque: (etat) => etat.stats.changements >= 3,
+    agir: (etat) => {
+      if (doitReentrainer(etat)) reentrainer(etat);
+    },
+  },
 ];
+
+/**
+ * Règle de la Réentraîneuse : le cycle doit doubler les Intuitions de l'ère (et en rapporter au moins une).
+ * Les cycles s'allongent donc d'eux-mêmes à mesure que l'ère avance.
+ */
+export function doitReentrainer(etat: EtatJeu): boolean {
+  const gain = intuitionsAGagner(etat);
+  return gain.gte(1) && gain.gte(etat.intuitionsTotales);
+}
 
 /** Allumé par le joueur, et débloqué. */
 export function automateActif(etat: EtatJeu, automate: Automate): boolean {

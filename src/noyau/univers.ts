@@ -1,5 +1,6 @@
 import Decimal from "break_eternity.js";
 import { CHAMPS_ADDITIFS, type Loi, LOIS, type Modificateurs, SANS_LOI } from "../contenu/lois";
+import { deviationDe, facteurEcho } from "./echos";
 import type { EtatJeu } from "./etat";
 
 /**
@@ -7,9 +8,6 @@ import type { EtatJeu } from "./etat";
  * Le tirage ne dépend que de la graine de la partie et de la Profondeur :
  * un même univers a toujours les mêmes lois, et on peut annoncer celles du suivant avant d'y descendre.
  */
-
-/** Chaque Écho (un par Descente) multiplie toute la production par ce facteur. */
-export const FACTEUR_ECHO = 3;
 
 /** Générateur pseudo-aléatoire déterministe (mulberry32) : une même graine donne toujours la même suite. */
 export function aleatoire(graine: number): () => number {
@@ -31,10 +29,11 @@ export function graineUnivers(graine: number, profondeur: number): number {
 /**
  * Les lois de l'univers de Profondeur `profondeur` : aucune à la Profondeur 0, une ou deux ensuite,
  * et jusqu'à trois à partir de la Profondeur 3. Jamais deux fois la même dans un univers.
+ * `deviation` compte les fois où le joueur a payé un Écho pour retirer ces lois : chaque valeur donne un autre tirage.
  */
-export function loisDe(graine: number, profondeur: number): Loi[] {
+export function loisDe(graine: number, profondeur: number, deviation = 0): Loi[] {
   if (profondeur <= 0) return [];
-  const hasard = aleatoire(graineUnivers(graine, profondeur));
+  const hasard = aleatoire((graineUnivers(graine, profondeur) ^ Math.imul(deviation, 0x27d4eb2f)) >>> 0);
   let nombre = 1;
   if (hasard() < 0.5) nombre++;
   if (profondeur >= 3 && hasard() < 0.5) nombre++;
@@ -61,12 +60,14 @@ export function combiner(lois: readonly Loi[]): Modificateurs {
 }
 
 // Le noyau lit les modificateurs plusieurs fois par tick : on garde le dernier univers calculé.
-let cache: { graine: number; profondeur: number; lois: Loi[]; modificateurs: Modificateurs } | null = null;
+let cache: { graine: number; profondeur: number; deviation: number; lois: Loi[]; modificateurs: Modificateurs } | null =
+  null;
 
 function univers(etat: EtatJeu) {
-  if (!cache || cache.graine !== etat.graine || cache.profondeur !== etat.profondeur) {
-    const lois = loisDe(etat.graine, etat.profondeur);
-    cache = { graine: etat.graine, profondeur: etat.profondeur, lois, modificateurs: combiner(lois) };
+  const deviation = deviationDe(etat, etat.profondeur);
+  if (!cache || cache.graine !== etat.graine || cache.profondeur !== etat.profondeur || cache.deviation !== deviation) {
+    const lois = loisDe(etat.graine, etat.profondeur, deviation);
+    cache = { graine: etat.graine, profondeur: etat.profondeur, deviation, lois, modificateurs: combiner(lois) };
   }
   return cache;
 }
@@ -79,7 +80,7 @@ export function modificateurs(etat: EtatJeu): Modificateurs {
   return univers(etat).modificateurs;
 }
 
-/** Bonus de production des Échos : ×3 par Écho. */
+/** Bonus de production des Échos : ×3 par Écho, davantage avec la Réminiscence « Écho long ». */
 export function multiplicateurEchos(etat: EtatJeu): Decimal {
-  return etat.echos > 0 ? Decimal.pow(FACTEUR_ECHO, etat.echos) : new Decimal(1);
+  return etat.echos > 0 ? Decimal.pow(facteurEcho(etat), etat.echos) : new Decimal(1);
 }

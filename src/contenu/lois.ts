@@ -30,6 +30,12 @@ export interface Modificateurs {
   seuilParadigme: number;
   /** Facteur sur le seuil de Calcul de la première Intuition. */
   seuilReentrainement: number;
+  /** Ajout : au-dessus de 0, cliquer ne rapporte plus rien dès qu'un matériel produit. */
+  mainsLiees: number;
+  /** Ajout : au-dessus de 0, la production est forte au début de chaque cycle et faible ensuite. */
+  debutsVifs: number;
+  /** Ajout : nombre maximal d'exemplaires par type de matériel (0 : pas de limite). */
+  plafondMateriel: number;
 }
 
 /** Champs qui s'additionnent ; tous les autres se multiplient. */
@@ -38,6 +44,9 @@ export const CHAMPS_ADDITIFS: readonly (keyof Modificateurs)[] = [
   "clicSecondes",
   "erosionDonnees",
   "basePaliers",
+  "mainsLiees",
+  "debutsVifs",
+  "plafondMateriel",
 ];
 
 /** Un univers sans loi : la Profondeur 0. */
@@ -54,6 +63,9 @@ export const SANS_LOI: Readonly<Modificateurs> = {
   basePaliers: 0,
   seuilParadigme: 1,
   seuilReentrainement: 1,
+  mainsLiees: 0,
+  debutsVifs: 0,
+  plafondMateriel: 0,
 };
 
 export interface Loi {
@@ -136,5 +148,25 @@ export const LOIS: readonly Loi[] = [
     nom: "Le monde est pressé",
     description: "Toute la production est doublée, mais la première Intuition demande 4 fois plus de Calcul.",
     effets: { production: 2, seuilReentrainement: 4 },
+  },
+  // Les trois suivantes changent la façon de jouer, et pas seulement un chiffre (version 1.3.0).
+  {
+    id: "mains-liees",
+    nom: "Les mains sont liées",
+    description: "Dès qu'un matériel produit, cliquer ne rapporte plus rien. En échange, toute la production est triplée.",
+    effets: { mainsLiees: 1, production: 3 },
+  },
+  {
+    id: "debuts-vifs",
+    nom: "Les débuts sont vifs",
+    description:
+      "La production est multipliée par 4 pendant les 5 premières minutes de chaque cycle, puis divisée par 2 jusqu'au Réentraînement.",
+    effets: { debutsVifs: 1 },
+  },
+  {
+    id: "place-manque",
+    nom: "La place manque",
+    description: "Pas plus de 100 exemplaires de chaque matériel. En échange, tout le matériel coûte 5 fois moins cher.",
+    effets: { plafondMateriel: 100, coutMateriel: 0.2 },
   },
 ];

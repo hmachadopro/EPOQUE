@@ -9,6 +9,7 @@ import {
   coutLot,
   estVisible,
   maxAchetable,
+  placeRestante,
   peutAcheter,
   prochainPalier,
   productionParSeconde,
@@ -206,8 +207,10 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
   /** Nombre d'exemplaires qu'un clic achèterait maintenant (au moins 1, pour afficher un prix). */
   const lot = (gen: Generateur): number => {
     if (mode === "1") return 1;
-    if (mode === "10") return 10;
-    return Math.max(1, maxAchetable(gen, quantite(etat, gen.id), etat.calcul, etat));
+    // Sous la loi « la place manque », un lot ne dépasse pas la place qui reste.
+    const place = Math.max(1, placeRestante(etat, gen));
+    if (mode === "10") return Math.min(10, place);
+    return Math.min(place, Math.max(1, maxAchetable(gen, quantite(etat, gen.id), etat.calcul, etat)));
   };
 
   // Les lignes de matériel se créent à la demande : la liste des substrats n'a pas de fin.
@@ -285,7 +288,8 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
       const n = lot(ligne.gen);
       const prix = `${formater(coutLot(ligne.gen, possedes, n, etat), "cout")} Calcul`;
       ecrire(ligne.quantite, String(possedes));
-      ecrire(ligne.cout, mode === "1" ? prix : `×${n} : ${prix}`);
+      const complet = placeRestante(etat, ligne.gen) < 1;
+      ecrire(ligne.cout, complet ? "complet" : mode === "1" ? prix : `×${n} : ${prix}`);
       ecrire(
         ligne.production,
         `+${formater(productionUnitaire(etat, ligne.gen), "debit")} / s chacun · ×${base} à ${prochainPalier(possedes)}`,

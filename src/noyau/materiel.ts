@@ -3,6 +3,7 @@ import type { Generateur } from "../contenu/generateurs";
 import { multiplicateurGenerateur, multiplicateurGlobal } from "./ameliorations";
 import { generateursEnJeu } from "./catalogue";
 import { multiplicateurProductionDeploiement } from "./deploiement";
+import { multiplicateurEnergie } from "./energie";
 import { type EtatJeu, quantite } from "./etat";
 import { multiplicateurProductionParadigme } from "./paradigme";
 import { basePaliers, multiplicateurProductionPrestige } from "./prestige";
@@ -58,8 +59,15 @@ export function maxAchetable(gen: Generateur, possedes: number, calcul: Decimal,
   return n;
 }
 
+/** Exemplaires qu'on peut encore ajouter à ce matériel : sans limite, sauf sous la loi « la place manque ». */
+export function placeRestante(etat: EtatJeu, gen: Generateur): number {
+  const plafond = modificateurs(etat).plafondMateriel;
+  return plafond > 0 ? Math.max(0, plafond - quantite(etat, gen.id)) : Infinity;
+}
+
 export function peutAcheter(etat: EtatJeu, gen: Generateur, n = 1): boolean {
-  return Number.isInteger(n) && n >= 1 && etat.calcul.gte(coutLot(gen, quantite(etat, gen.id), n, etat));
+  if (!Number.isInteger(n) || n < 1 || n > placeRestante(etat, gen)) return false;
+  return etat.calcul.gte(coutLot(gen, quantite(etat, gen.id), n, etat));
 }
 
 /** Achète `n` exemplaires, tout ou rien. Retourne `false` sans rien changer si le Calcul manque. */
@@ -91,6 +99,17 @@ export function prochainPalier(possedes: number): number {
 
 // --- Production ---
 
+/** Loi « les débuts sont vifs » : durée du début de cycle, et ce que la production devient pendant et après. */
+export const DUREE_DEBUT_VIF_S = 300;
+const FACTEUR_DEBUT_VIF = 4;
+const FACTEUR_APRES_DEBUT = 0.5;
+
+/** Facteur de production qui dépend de l'âge du cycle (1 sans la loi). */
+export function facteurCycle(etat: EtatJeu): number {
+  if (modificateurs(etat).debutsVifs <= 0) return 1;
+  return etat.dureeCycle < DUREE_DEBUT_VIF_S ? FACTEUR_DEBUT_VIF : FACTEUR_APRES_DEBUT;
+}
+
 /** Production par seconde d'un seul exemplaire, tous bonus compris. */
 export function productionUnitaire(etat: EtatJeu, gen: Generateur): Decimal {
   const lois = modificateurs(etat);
@@ -105,7 +124,9 @@ export function productionUnitaire(etat: EtatJeu, gen: Generateur): Decimal {
     .mul(multiplicateurTheoremes(etat, "production"))
     // Acte V : Échos et lois de l'univers.
     .mul(multiplicateurEchos(etat))
-    .mul(lois.production * (gen.exigeDeploiement ? lois.horsPlanete : 1))
+    .mul(lois.production * (gen.exigeDeploiement ? lois.horsPlanete : 1) * facteurCycle(etat))
+    // Acte IV : la charge de la batterie.
+    .mul(multiplicateurEnergie(etat))
     .mul(multiplicateurSucces(etat));
 }
 

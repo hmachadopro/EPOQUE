@@ -7,6 +7,9 @@ import { THEOREMES } from "../contenu/theoremes";
 import { AUTOMATES } from "../noyau/automates";
 import { ARBRE } from "../contenu/intuitions";
 import { RECHERCHES } from "../contenu/recherches";
+import { REMINISCENCES } from "../contenu/reminiscences";
+import { echosDepenses } from "../noyau/echos";
+import { CAPACITE_ENERGIE } from "../noyau/energie";
 import { creerEtat, type EtatJeu } from "../noyau/etat";
 import { idJournalValide } from "../noyau/journal";
 
@@ -14,7 +17,7 @@ import { idJournalValide } from "../noyau/journal";
  * Version du schéma de sauvegarde. À chaque changement de forme :
  * incrémenter, puis ajouter dans MIGRATIONS la fonction qui convertit l'ancienne version.
  */
-export const VERSION = 9;
+export const VERSION = 10;
 
 export interface Sauvegarde {
   version: number;
@@ -41,6 +44,10 @@ export interface Sauvegarde {
   graine: number;
   profondeur: number;
   echos: number;
+  reminiscences: Record<string, number>;
+  /** Clés : Profondeur de l'univers dévié. */
+  deviations: Record<string, number>;
+  energie: number;
   stats: {
     tempsDeJeu: number;
     clics: number;
@@ -95,6 +102,8 @@ const MIGRATIONS: Migrations = {
     succes: [],
     automates: {},
   }),
+  // v9 → v10 (version 1.3.0) : Réminiscences et déviations payées en Échos, Énergie de l'acte IV.
+  9: (ancienne) => ({ ...ancienne, reminiscences: {}, deviations: {}, energie: 0 }),
 };
 
 /** Les graines tiennent sur 31 bits. */
@@ -148,6 +157,9 @@ export function serialiser(etat: EtatJeu, maintenant: number): Sauvegarde {
     graine: etat.graine,
     profondeur: etat.profondeur,
     echos: etat.echos,
+    reminiscences: { ...etat.reminiscences },
+    deviations: { ...etat.deviations },
+    energie: etat.energie,
     stats: {
       tempsDeJeu: etat.stats.tempsDeJeu,
       clics: etat.stats.clics,
@@ -290,6 +302,38 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
   if (etat.profondeur > PROFONDEUR_MAX || etat.echos > etat.profondeur) {
     throw new SauvegardeInvalide("Profondeur ou Échos incorrects.");
   }
+
+  const reminiscences = brut.reminiscences;
+  if (typeof reminiscences !== "object" || reminiscences === null || Array.isArray(reminiscences)) {
+    throw new SauvegardeInvalide("Champ « reminiscences » incorrect.");
+  }
+  for (const reminiscence of REMINISCENCES) {
+    const niveau = (reminiscences as Brut)[reminiscence.id];
+    if (niveau === undefined) continue;
+    const lu = lireEntier(niveau, `reminiscences.${reminiscence.id}`);
+    if (reminiscence.niveauMax !== null && lu > reminiscence.niveauMax) {
+      throw new SauvegardeInvalide(`Réminiscence « ${reminiscence.nom} » incorrecte.`);
+    }
+    if (lu > 0) etat.reminiscences[reminiscence.id] = lu;
+  }
+
+  const deviations = brut.deviations;
+  if (typeof deviations !== "object" || deviations === null || Array.isArray(deviations)) {
+    throw new SauvegardeInvalide("Champ « deviations » incorrect.");
+  }
+  // On ne dévie que l'univers suivant : aucune déviation ne peut viser plus bas que la Profondeur + 1.
+  for (const [cle, tirages] of Object.entries(deviations as Brut)) {
+    const profondeur = Number(cle);
+    if (!Number.isSafeInteger(profondeur) || profondeur < 1 || profondeur > etat.profondeur + 1) {
+      throw new SauvegardeInvalide("Champ « deviations » incorrect.");
+    }
+    const lu = lireEntier(tirages, `deviations.${cle}`);
+    if (lu > 0) etat.deviations[profondeur] = lu;
+  }
+  // On ne dépense pas plus d'Échos qu'on n'en a reçu.
+  if (echosDepenses(etat) > etat.echos) throw new SauvegardeInvalide("Échos dépensés incorrects.");
+
+  etat.energie = Math.min(lireDuree(brut.energie, "energie"), CAPACITE_ENERGIE);
 
   const stats = brut.stats;
   if (typeof stats !== "object" || stats === null || Array.isArray(stats)) {

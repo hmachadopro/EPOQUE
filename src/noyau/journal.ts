@@ -57,7 +57,7 @@ export function debloquerJournal(etat: EtatJeu): EntreeJournal[] {
   }
   // Puis les sept moments de l'univers en cours, à partir de la Profondeur 1.
   for (const moment of momentsArrives(etat, (id) => vues.has(id))) {
-    ajouter(entreeUnivers(etat.graine, etat.profondeur, moment));
+    ajouter(entreeUnivers(etat.graine, etat.profondeur, moment, etat.deviations[etat.profondeur] ?? 0));
   }
   // L'ensemble a suivi les ajouts : on note la taille de la liste pour le reconnaître au prochain appel.
   if (cacheVues) cacheVues.taille = etat.journal.length;
@@ -90,11 +90,16 @@ export function idJournalValide(id: string): boolean {
 
 /**
  * Retrouve une entrée par son identifiant. Les entrées d'univers sont régénérées à partir de la graine
- * de la partie : il faut donc la fournir pour relire celles-là.
+ * de la partie : il faut donc la fournir pour relire celles-là, avec les déviations payées par le joueur.
  */
-export function entreeJournal(id: string, graine = 0): EntreeJournal | undefined {
+export function entreeJournal(
+  id: string,
+  graine = 0,
+  deviations: Readonly<Record<number, number>> = {},
+): EntreeJournal | undefined {
   const fixe = parId.get(id);
   if (fixe) return fixe;
   const univers = lireIdUnivers(id);
-  return univers ? entreeUnivers(graine, univers.profondeur, univers.moment) : undefined;
+  if (!univers) return undefined;
+  return entreeUnivers(graine, univers.profondeur, univers.moment, deviations[univers.profondeur] ?? 0);
 }

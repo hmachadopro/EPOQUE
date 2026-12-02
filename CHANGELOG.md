@@ -1,5 +1,43 @@
 # Journal des versions
 
+## 1.3.0 — 2026-12-02
+
+La fin de partie : des Échos qui se dépensent, des lois qui changent la façon de jouer, l'Énergie, des automates qui vont plus loin.
+
+### Échos
+
+- **Réminiscences** : dans le panneau Descente, les Échos s'échangent contre trois améliorations qui suivent le joueur d'univers en univers. Un Écho dépensé continue de multiplier la production.
+  - *Héritage* (1 Écho) : GRAINE arrive déjà en ligne dans chaque nouvel univers.
+  - *Veille* (2 Échos) : les automates allumés travaillent aussi pendant les absences.
+  - *Écho long* (1 Écho, puis 2, puis 3…) : chaque Écho multiplie la production par 0,5 de plus. Sans niveau maximal.
+- **Déviation** : pour 1 Écho, les lois annoncées pour le prochain univers sont retirées au sort. Deux clics, comme pour une Descente.
+
+### Lois
+
+Trois lois de plus, 15 au total. Elles ne changent pas un chiffre mais une habitude :
+
+- **Les mains sont liées** : dès qu'un matériel produit, cliquer ne rapporte plus rien. La production est triplée.
+- **Les débuts sont vifs** : production ×4 pendant les 5 premières minutes de chaque cycle, ÷2 ensuite. Les cycles courts paient.
+- **La place manque** : 100 exemplaires au plus par matériel, qui coûte 5 fois moins cher. Il faut monter en gamme au lieu d'empiler.
+
+### Énergie (acte IV)
+
+- Une batterie apparaît sous le bouton Entraîner au premier Changement de paradigme. Elle se charge seule en 10 minutes et ajoute jusqu'à +50 % de production à pleine charge.
+- **Surtension** : une batterie pleine se vide d'un coup contre 5 minutes de production. La garder pleine ou la lâcher juste avant un Réentraînement : c'est le choix.
+- Elle survit aux Changements de paradigme et repart de zéro à chaque Descente.
+
+### Automates
+
+- **Disjoncteur** (2 Changements de paradigme) : déclenche la surtension dès la pleine charge.
+- **Réentraîneuse** (3 Changements de paradigme) : réentraîne seule dès qu'un cycle rapporte autant d'Intuitions que tout le reste de l'ère.
+- Avec la Réminiscence *Veille*, les cinq automates travaillent pendant les absences, et le bilan du retour dit combien de fois ils ont réentraîné.
+
+### Pour les parties en cours
+
+- Sauvegarde en version 10. Les anciennes parties sont converties au chargement, sans rien perdre.
+- **Les lois des univers sont retirées** : le catalogue étant passé de 12 à 15 lois, une partie déjà descendue voit changer les lois de son univers en cours et de ceux à venir.
+- Rythme mesuré par simulation : première Descente à 2 h 45, univers suivants d'environ 1 h 30. Le joueur simulé n'achète pas de Réminiscence.
+
 ## 1.2.0 — 2026-12-02
 
 Le début du jeu : la première heure est plus courte et plus lisible.

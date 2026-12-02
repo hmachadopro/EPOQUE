@@ -58,8 +58,8 @@ export function nomPousse(profondeur: number): string {
 }
 
 /** Une phrase sur la première loi de l'univers, ou rien s'il n'en a pas. */
-function phraseLoi(graine: number, profondeur: number): string {
-  const [loi] = loisDe(graine, profondeur);
+function phraseLoi(graine: number, profondeur: number, deviation: number): string {
+  const [loi] = loisDe(graine, profondeur, deviation);
   if (!loi) return "";
   return `Ici, ${loi.nom.charAt(0).toLowerCase()}${loi.nom.slice(1)}.`;
 }
@@ -111,10 +111,13 @@ function assembler(graine: number, profondeur: number, moment: Moment): LigneEcr
   return lignes;
 }
 
-/** L'entrée de journal d'un moment d'un univers. */
-export function entreeUnivers(graine: number, profondeur: number, moment: Moment): EntreeJournal {
+/**
+ * L'entrée de journal d'un moment d'un univers. `deviation` : nombre de fois où le joueur a retiré
+ * les lois de cet univers, pour que la phrase sur la loi parle bien de celle qu'il a traversée.
+ */
+export function entreeUnivers(graine: number, profondeur: number, moment: Moment, deviation = 0): EntreeJournal {
   const ecrites = ECRITS[`${profondeur}:${moment}`] ?? assembler(graine, profondeur, moment);
-  const loi = phraseLoi(graine, profondeur);
+  const loi = phraseLoi(graine, profondeur, deviation);
   const pousse = nomPousse(profondeur);
 
   const lignes: Ligne[] = ecrites.map((ligne) => {

@@ -20,7 +20,8 @@ const ATTENTION: Record<string, string> = {
   enligne: "#deployer:not([aria-disabled='true']), #liste-recherches .carte:not(.acquis):not([aria-disabled='true'])",
   prestige:
     "#reentrainer:not([aria-disabled='true']), #changer-paradigme:not([aria-disabled='true']), " +
-    "#descendre:not([aria-disabled='true']), #liste-arbre .carte:not(.acquis):not([aria-disabled='true'])",
+    "#descendre:not([aria-disabled='true']), #liste-arbre .carte:not(.acquis):not([aria-disabled='true']), " +
+    "#liste-reminiscences .carte:not(.acquis):not([aria-disabled='true'])",
 };
 
 function lireChoix(): string {

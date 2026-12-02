@@ -208,17 +208,17 @@ Chaque jalon dure 1 à 3 h et se termine par quelque chose qui tourne.
 
 - [x] **Début du jeu (v1.2.0).** Premier Réentraînement ramené d'une heure à 36 minutes, prochain objectif affiché, bouton maintenu et barre d'espace, journal réduit sur téléphone.
 
+- [x] **Fin de partie (v1.3.0).** Échos dépensés en trois Réminiscences ou pour retirer au sort les lois du prochain univers, trois lois qui changent la façon de jouer (15 au total), Énergie et surtension à l'acte IV, automates Disjoncteur et Réentraîneuse, automates pendant les absences avec la Réminiscence Veille.
+
 ### Ce qui reste ouvert
 
 Tous les jalons sont cochés. Ce qui suit n'était pas dans les jalons, ou a été écarté en route :
 
-- **L'énergie** (acte IV), citée au tableau des actes mais jamais réalisée.
 - **Les choix narratifs liés à la Confiance**, évoqués en 3.2.
-- **Un usage pour les Échos** : ils donnent un bonus fixe, ils ne se dépensent pas.
-- **Des lois qui changent la façon de jouer**, et pas seulement des chiffres.
 - **Le journal au-delà de la Profondeur 30** : plus de texte écrit à la main, et des fragments peu nombreux.
-- **Des automates pendant les absences**, ou qui déclenchent un prestige.
-- **L'équilibrage au-delà de la Profondeur 4** : la simulation ne va pas plus loin.
+- **Le journal ne dit rien de l'Énergie ni des Réminiscences** : la v1.3.0 les a ajoutées sans texte.
+- **Un automate pour le Changement de paradigme** : il faudrait lui dire quelle architecture adopter.
+- **L'équilibrage au-delà de la Profondeur 4**, et avec des Réminiscences : la simulation ne va pas plus loin et n'en achète pas.
 
 ## 7. Risques
 

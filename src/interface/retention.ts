@@ -1,6 +1,7 @@
 import Decimal from "break_eternity.js";
 import { type Succes, SUCCES } from "../contenu/succes";
 import { type Automate, automateActif, AUTOMATES } from "../noyau/automates";
+import { aVeille } from "../noyau/echos";
 import type { EtatJeu } from "../noyau/etat";
 import { BONUS_PAR_SUCCES, multiplicateurSucces, possedeSucces } from "../noyau/succes";
 import { creer, ecrire, element, facteur, montrer } from "./dom";
@@ -22,6 +23,7 @@ const DUREE_ANNONCE_MS = 5000;
 export function creerPanneauRetention(etat: EtatJeu, actions: ActionsRetention): PanneauRetention {
   // --- Automates ---
   const sectionAutomates = element("automates");
+  const modeAutomates = element("mode-automates");
   const lignesAutomates = AUTOMATES.map((automate) => {
     const item = creer("li", "ligne-automate");
     const carte = creer("button", "carte automate");
@@ -86,6 +88,7 @@ export function creerPanneauRetention(etat: EtatJeu, actions: ActionsRetention):
     const unDebloque = AUTOMATES.some((automate) => automate.debloque(etat));
     montrer(sectionAutomates, unDebloque);
     if (unDebloque) {
+      ecrire(modeAutomates, aVeille(etat) ? "actifs même pendant tes absences" : "actifs quand le jeu est ouvert");
       for (const ligne of lignesAutomates) {
         const debloque = ligne.automate.debloque(etat);
         const actif = automateActif(etat, ligne.automate);

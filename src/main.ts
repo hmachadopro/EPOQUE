@@ -1,5 +1,7 @@
 import { demarrerBoucle } from "./noyau/boucle";
-import { avancer, entrainer } from "./noyau/actions";
+import { avancer, entrainer, surtension } from "./noyau/actions";
+import { acheterReminiscence, devier } from "./noyau/echos";
+import { creerPanneauEnergie } from "./interface/energie";
 import { acheterAmelioration } from "./noyau/ameliorations";
 import { acheterRecherche, deployer } from "./noyau/deploiement";
 import { agirAutomates, basculerAutomate } from "./noyau/automates";
@@ -69,6 +71,7 @@ const actualiser = () => {
   rafraichirPrestige();
   rafraichirParadigme();
   rafraichirDescente();
+  rafraichirEnergie();
   const nouveauxSucces = debloquerSucces(etat);
   retention.annoncerSucces(nouveauxSucces);
   retention.rafraichir();
@@ -120,6 +123,28 @@ const rafraichirDescente = creerPanneauDescente(etat, {
     const fait = descendre(etat);
     actualiser();
     if (fait) recommencer(`profondeur ${etat.profondeur}`);
+  },
+  // Un Écho dépensé ne se reprend pas : on enregistre aussitôt.
+  devier: () => {
+    if (devier(etat)) {
+      son.jouer("achat");
+      sauvegarder();
+    }
+    actualiser();
+  },
+  acheterReminiscence: (reminiscence) => {
+    if (acheterReminiscence(etat, reminiscence)) {
+      son.jouer("achat");
+      sauvegarder();
+    }
+    actualiser();
+  },
+});
+
+const rafraichirEnergie = creerPanneauEnergie(etat, {
+  surtension: () => {
+    if (surtension(etat)) son.jouer("achat");
+    actualiser();
   },
 });
 

@@ -97,7 +97,11 @@ export function creerPanneauSauvegarde(actions: ActionsSauvegarde): PanneauSauve
 
   const afficherBilan = (b: BilanHorsLigne) => {
     const plafond = b.plafonne ? ` (seules ${formaterDuree(b.secondes)} comptent)` : "";
-    texteBilan.textContent = `Pendant ton absence de ${formaterDuree(b.absence)}${plafond}, l'entraînement a continué : +${formater(b.gain)} Calcul.`;
+    const veille =
+      b.reentrainements > 0
+        ? ` Tes automates ont réentraîné ${b.reentrainements} fois.`
+        : "";
+    texteBilan.textContent = `Pendant ton absence de ${formaterDuree(b.absence)}${plafond}, l'entraînement a continué : +${formater(b.gain)} Calcul.${veille}`;
     bilan.hidden = false;
   };
 

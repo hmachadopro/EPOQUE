@@ -73,9 +73,9 @@ describe("tirage des lois", () => {
     expect(vues.size).toBe(LOIS.length);
   });
 
-  it("le catalogue compte 12 lois aux identifiants uniques, sans effet nul ni négatif", () => {
-    expect(LOIS.length).toBe(12);
-    expect(new Set(LOIS.map((l) => l.id)).size).toBe(12);
+  it("le catalogue compte 15 lois aux identifiants uniques, sans effet nul ni négatif", () => {
+    expect(LOIS.length).toBe(15);
+    expect(new Set(LOIS.map((l) => l.id)).size).toBe(15);
     for (const l of LOIS) {
       expect(Object.keys(l.effets).length, l.id).toBeGreaterThan(0);
       for (const [champ, valeur] of Object.entries(l.effets) as [keyof Modificateurs, number][]) {

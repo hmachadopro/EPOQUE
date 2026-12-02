@@ -98,7 +98,7 @@ export function creerJournal(etat: EtatJeu): () => void {
     const animer = suite && !premierRendu;
     const aAjouter = journal.slice(suivies.length).slice(-ENTREES_AFFICHEES_MAX);
     for (const id of aAjouter) {
-      const entree = entreeJournal(id, etat.graine);
+      const entree = entreeJournal(id, etat.graine, etat.deviations);
       if (entree) fil.append(construire(entree, animer));
     }
     while (fil.childElementCount > ENTREES_AFFICHEES_MAX) fil.firstElementChild?.remove();

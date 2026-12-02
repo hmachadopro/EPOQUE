@@ -1,14 +1,30 @@
 import Decimal from "break_eternity.js";
 import type { Loi } from "../contenu/lois";
+import { type Reminiscence, REMINISCENCES } from "../contenu/reminiscences";
 import { descenteVisible, loisDuProchainUnivers, peutDescendre, seuilDescente } from "../noyau/descente";
+import {
+  COUT_DEVIATION,
+  coutReminiscence,
+  echosDisponibles,
+  facteurEcho,
+  niveauReminiscence,
+  peutAcheterReminiscence,
+  peutDevier,
+  reminiscenceComplete,
+} from "../noyau/echos";
 import type { EtatJeu } from "../noyau/etat";
-import { FACTEUR_ECHO, loisActives, multiplicateurEchos } from "../noyau/univers";
-import { creer, desactiver, ecrire, element, montrer } from "./dom";
+import { loisActives, multiplicateurEchos } from "../noyau/univers";
+import { creer, desactiver, ecrire, element, facteur, montrer } from "./dom";
 import { formater } from "./format";
 
 export interface ActionsDescente {
   descendre: () => void;
+  /** Retire les lois du prochain univers contre un Écho. */
+  devier: () => void;
+  acheterReminiscence: (reminiscence: Reminiscence) => void;
 }
+
+const echos = (n: number): string => `${n} Écho${n < 2 ? "" : "s"}`;
 
 const DELAI_CONFIRMATION_MS = 4000;
 
@@ -39,6 +55,44 @@ export function creerPanneauDescente(etat: EtatJeu, actions: ActionsDescente): (
   const loisSuivantes = element("lois-suivantes");
   const titreSuivant = element("titre-univers-suivant");
   const bouton = element<HTMLButtonElement>("descendre");
+  const boutonDevier = element<HTMLButtonElement>("devier");
+  const zoneReminiscences = element("zone-reminiscences");
+  const disponibles = element("echos-disponibles");
+
+  // Une déviation dépense un Écho pour de bon : deux clics, comme la Descente.
+  let confirmationDeviation: ReturnType<typeof setTimeout> | undefined;
+  const desarmerDeviation = () => {
+    clearTimeout(confirmationDeviation);
+    confirmationDeviation = undefined;
+  };
+  boutonDevier.addEventListener("click", () => {
+    if (!peutDevier(etat)) return;
+    if (confirmationDeviation === undefined) {
+      confirmationDeviation = setTimeout(() => {
+        desarmerDeviation();
+        rafraichir();
+      }, DELAI_CONFIRMATION_MS);
+      rafraichir();
+      return;
+    }
+    desarmerDeviation();
+    actions.devier();
+  });
+
+  const lignesReminiscences = REMINISCENCES.map((reminiscence) => {
+    const item = creer("li", "ligne-reminiscence");
+    const carte = creer("button", "carte");
+    carte.type = "button";
+    carte.addEventListener("click", () => actions.acheterReminiscence(reminiscence));
+    const entete = creer("span", "entete");
+    const cout = creer("span", "cout");
+    entete.append(creer("span", "nom", reminiscence.nom), cout);
+    const niveau = creer("span", "effet");
+    carte.append(entete, niveau, creer("span", "description", reminiscence.description));
+    item.append(carte);
+    element("liste-reminiscences").append(item);
+    return { reminiscence, carte, cout, niveau };
+  });
 
   // Deux clics : c'est le changement le plus lourd du jeu.
   let confirmation: ReturnType<typeof setTimeout> | undefined;
@@ -68,7 +122,7 @@ export function creerPanneauDescente(etat: EtatJeu, actions: ActionsDescente): (
     if (!possible) desarmer();
     const seuil = seuilDescente(etat);
 
-    ecrire(solde, etat.echos > 0 ? `${etat.echos} Écho${etat.echos < 2 ? "" : "s"}` : "");
+    ecrire(solde, etat.echos > 0 ? echos(etat.echos) : "");
     ecrire(
       ici,
       etat.profondeur === 0
@@ -82,9 +136,39 @@ export function creerPanneauDescente(etat: EtatJeu, actions: ActionsDescente): (
     ecrire(
       explication,
       `Descendre efface tout, Paradigmes compris : tu recommences au Portable, dans l'univers que tu viens de simuler. ` +
-        `Seul le journal te suit. Tu reçois un Écho, qui multiplie toute ta production par ${FACTEUR_ECHO} pour toujours. ` +
+        `Seul le journal te suit. Tu reçois un Écho, qui multiplie toute ta production par ${facteur.format(facteurEcho(etat))} ` +
+        `pour toujours et peut se dépenser en Réminiscences. ` +
         `Il faut ${formater(new Decimal(seuil), "cout")} Paradigmes (tu en as ${formater(etat.paradigmes)}).`,
     );
+
+    // Dévier : seulement quand on a de quoi payer, pour ne pas montrer un bouton mort avant la première Descente.
+    const deviable = peutDevier(etat);
+    if (!deviable) desarmerDeviation();
+    montrer(boutonDevier, etat.echos > 0);
+    desactiver(boutonDevier, !deviable);
+    ecrire(
+      boutonDevier,
+      confirmationDeviation !== undefined
+        ? `Cliquer encore pour dépenser ${echos(COUT_DEVIATION)}`
+        : `Retirer ces lois au sort (${echos(COUT_DEVIATION)})`,
+    );
+
+    montrer(zoneReminiscences, etat.echos > 0);
+    if (etat.echos > 0) {
+      const libres = echosDisponibles(etat);
+      ecrire(disponibles, `${echos(libres)} à dépenser`);
+      for (const ligne of lignesReminiscences) {
+        const niveau = niveauReminiscence(etat, ligne.reminiscence);
+        const complete = reminiscenceComplete(etat, ligne.reminiscence);
+        ligne.carte.classList.toggle("acquis", complete);
+        desactiver(ligne.carte, !complete && !peutAcheterReminiscence(etat, ligne.reminiscence));
+        ecrire(ligne.cout, complete ? "Acquise" : echos(coutReminiscence(ligne.reminiscence, niveau)));
+        ecrire(
+          ligne.niveau,
+          ligne.reminiscence.niveauMax === 1 ? "" : `Niveau ${niveau}${niveau > 0 ? "" : " (pas encore acquise)"}`,
+        );
+      }
+    }
 
     desactiver(bouton, !possible);
     ecrire(
