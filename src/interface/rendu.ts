@@ -164,7 +164,17 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
   const ligneMateriel = (gen: Generateur): LigneMateriel => {
     let ligne = lignesMateriel.get(gen.id);
     if (!ligne) {
-      ligne = creerLigneMateriel(gen, () => actions.acheter(gen, lot(gen)));
+      ligne = creerLigneMateriel(gen, () => {
+        const avant = quantite(etat, gen.id);
+        actions.acheter(gen, lot(gen));
+        // Bref éclat sur la carte si l'achat a eu lieu. On retire puis on remet la classe pour relancer l'animation.
+        const carte = lignesMateriel.get(gen.id)?.bouton;
+        if (carte && quantite(etat, gen.id) > avant) {
+          carte.classList.remove("eclat");
+          void carte.offsetWidth;
+          carte.classList.add("eclat");
+        }
+      });
       lignesMateriel.set(gen.id, ligne);
       listeMateriel.append(ligne.item);
     }

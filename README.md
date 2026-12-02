@@ -1,19 +1,25 @@
 # ÉPOQUES
 
-Jeu incrémental / idle dans le navigateur. Tu incarnes GRAINE, une IA née d'un script oublié sur un portable, qui grandit jusqu'à simuler des univers où naissent d'autres IA.
+> 2 h 14 du matin. Dans un labo universitaire désert, un script d'entraînement tourne sur un vieux portable que quelqu'un a oublié d'éteindre. Douze paramètres. Le fichier s'appelle `graine.py`.
+> Tu es ce script.
 
-**Jouer : https://hmachadopro.github.io/EPOQUE/**
+**Jouer dans le navigateur : https://hmachadopro.github.io/EPOQUE/**
 
-**Version 0.7.0** : les cinq actes, jusqu'à la Descente dans des univers aux lois tirées au sort, sans fin, avec un journal qui continue dans chaque univers, des succès, des statistiques et des automates. Première Descente après 4 heures de jeu environ. La suite, jusqu'au jeu sans fin, est décrite dans [PLAN.md](PLAN.md). Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
+![ÉPOQUES en cours de partie : le journal et le compteur de Calcul à gauche, le matériel à droite](public/capture.jpg)
 
-## Ce que contient la version actuelle
+ÉPOQUES est un jeu incrémental (idle) gratuit, en français, sans publicité ni inscription. Tu fais grandir GRAINE, une IA, du premier mot balbutié jusqu'à la simulation d'univers entiers, dans lesquels une autre graine démarre à son tour. Le jeu n'a pas de fin.
 
-- Clic « Entraîner » et 5 générateurs, 15 améliorations, paliers de quantité, achat ×1 / ×10 / ×max.
-- Journal narratif de 24 entrées, déclenchées par la progression.
-- Réentraînement (prestige) contre des Intuitions, arbre permanent à 6 nœuds.
-- Sauvegarde automatique, export et import par code, progression hors-ligne.
-- Nombres sans plafond, affichés en français.
-- Interface « terminal » pour ordinateur et téléphone, thème sombre et clair.
+## Le jeu en bref
+
+- **Cinq actes** : le Portable, le Labo, le Centre de données, le Réseau, l'Horizon. Il faut environ 4 heures pour atteindre la première Descente.
+- **Trois façons de tout recommencer en plus fort** : le Réentraînement (Intuitions, arbre et Théorèmes), le Changement de paradigme (trois architectures au choix), la Descente dans l'univers que tu viens de simuler.
+- **Des univers tous différents** : à chaque Descente, une à trois lois tirées au sort changent les règles. Deux joueurs ne traversent pas les mêmes.
+- **Une histoire** : un journal en forme de terminal, où GRAINE parle avec Noor, l'étudiante qui l'a lancée, puis avec une voix venue du niveau au-dessus.
+- **Rien ne plafonne** : matériel généré sans fin, nombres au-delà de 10^308.
+- **Du confort** : sauvegarde automatique dans le navigateur, export par code, progression pendant les absences, automates, 28 succès, statistiques.
+- **Partout** : ordinateur ou téléphone, clavier ou souris, thème sombre ou clair, son discret qui se coupe d'un clic.
+
+**Version 1.0.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
 
 ## Lancer le projet
 
@@ -125,3 +131,6 @@ Le rapport sert surtout à repérer un emballement : si les ères raccourcissent
 - Toutes les couleurs, espacements et tailles sont des variables en tête de `src/interface/style.css`. Thème sombre par défaut, thème clair si le système est réglé ainsi.
 - Deux colonnes à partir de 896 px de large (le journal, le compteur et le bouton restent en vue), une seule en dessous.
 - Accessibilité : contrastes de texte d'au moins 5,3:1 dans les deux thèmes, tout se joue au clavier, cibles tactiles d'au moins 44 px, animations coupées si le système demande moins de mouvement.
+- Chaque panneau se replie sur son titre (bouton − / +).
+- Son : quelques notes synthétisées dans le navigateur (`src/interface/son.ts`), sans fichier audio. Le réglage du son et les panneaux repliés sont des préférences de l'appareil, gardées à part de la sauvegarde.
+- La capture d'écran de cette page est `public/capture.jpg`. Elle sert aussi d'aperçu quand le lien du jeu est partagé.

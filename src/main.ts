@@ -6,6 +6,8 @@ import { agirAutomates, basculerAutomate } from "./noyau/automates";
 import { creerEtat } from "./noyau/etat";
 import { debloquerSucces } from "./noyau/succes";
 import { creerPanneauRetention } from "./interface/retention";
+import { installerReplis } from "./interface/repli";
+import { creerSon } from "./interface/son";
 import { acheterTheoreme } from "./noyau/theoremes";
 import { creerPanneauDeploiement } from "./interface/deploiement";
 import { changerDeParadigme } from "./noyau/paradigme";
@@ -54,21 +56,67 @@ const sauvegarder = (): boolean => stockage.enregistrer(JSON.stringify(serialise
 const afficherJournal = creerJournal(etat);
 
 /** À appeler après tout changement de l'état : fait avancer l'histoire puis redessine. */
+const son = creerSon();
+/** Faux pendant le premier affichage : ce qu'on relit au chargement ne fait pas de bruit. */
+let demarre = false;
+
 const actualiser = () => {
-  debloquerJournal(etat);
+  const entrees = debloquerJournal(etat);
   afficherJournal();
   rafraichir();
   rafraichirDeploiement();
   rafraichirPrestige();
   rafraichirParadigme();
   rafraichirDescente();
-  retention.annoncerSucces(debloquerSucces(etat));
+  const nouveauxSucces = debloquerSucces(etat);
+  retention.annoncerSucces(nouveauxSucces);
   retention.rafraichir();
+  if (demarre) {
+    if (nouveauxSucces.length > 0) son.jouer("succes");
+    else if (entrees.length > 0) son.jouer("journal");
+  }
 };
+
+// --- Voile de prestige : la page s'éteint un instant quand tout recommence ---
+const voile = document.getElementById("voile");
+const texteVoile = document.getElementById("texte-voile");
+/** Un peu plus que la durée de l'animation CSS (1,4 s). */
+const DUREE_VOILE_MS = 1500;
+let finVoile: ReturnType<typeof setTimeout> | undefined;
+const recommencer = (texte: string) => {
+  son.jouer("prestige");
+  sauvegarder();
+  if (!voile || !texteVoile) return;
+  texteVoile.textContent = texte;
+  // On cache puis on remontre l'élément pour relancer son animation.
+  voile.hidden = true;
+  void voile.offsetWidth;
+  voile.hidden = false;
+  // Une minuterie plutôt que l'événement de fin d'animation, qui n'arrive pas toujours
+  // (onglet en arrière-plan, animations coupées) : le voile ne doit jamais rester dans la page.
+  clearTimeout(finVoile);
+  finVoile = setTimeout(() => {
+    voile.hidden = true;
+  }, DUREE_VOILE_MS);
+};
+
+// --- Réglage du son ---
+const boutonSon = document.getElementById("bouton-son");
+const afficherSon = () => {
+  if (!boutonSon) return;
+  boutonSon.textContent = son.estActif() ? "son : oui" : "son : non";
+  boutonSon.setAttribute("aria-pressed", String(son.estActif()));
+};
+boutonSon?.addEventListener("click", () => {
+  son.basculer();
+  afficherSon();
+});
+afficherSon();
 
 const retention = creerPanneauRetention(etat, {
   basculerAutomate: (automate) => {
-    basculerAutomate(etat, automate);
+    // Un réglage du joueur : on l'enregistre tout de suite.
+    if (basculerAutomate(etat, automate)) sauvegarder();
     actualiser();
   },
 });
@@ -77,7 +125,7 @@ const rafraichirDescente = creerPanneauDescente(etat, {
   descendre: () => {
     const fait = descendre(etat);
     actualiser();
-    if (fait) sauvegarder();
+    if (fait) recommencer(`profondeur ${etat.profondeur}`);
   },
 });
 
@@ -85,7 +133,7 @@ const rafraichirParadigme = creerPanneauParadigme(etat, {
   changer: (idArchitecture) => {
     const fait = changerDeParadigme(etat, idArchitecture);
     actualiser();
-    if (fait) sauvegarder();
+    if (fait) recommencer("changement de paradigme");
   },
 });
 
@@ -94,10 +142,13 @@ const rafraichirDeploiement = creerPanneauDeploiement(etat, {
     // Définitif, comme un Réentraînement : on sauvegarde aussitôt.
     const fait = deployer(etat);
     actualiser();
-    if (fait) sauvegarder();
+    if (fait) {
+      son.jouer("achat");
+      sauvegarder();
+    }
   },
   acheterRecherche: (recherche) => {
-    acheterRecherche(etat, recherche);
+    if (acheterRecherche(etat, recherche)) son.jouer("achat");
     actualiser();
   },
 });
@@ -107,14 +158,14 @@ const rafraichirPrestige = creerPanneauPrestige(etat, {
     // On sauvegarde tout de suite : un Réentraînement ne doit pas se perdre sur une fermeture d'onglet.
     const fait = reentrainer(etat);
     actualiser();
-    if (fait) sauvegarder();
+    if (fait) recommencer("réentraînement");
   },
   acheterNoeud: (noeud) => {
-    acheterNoeud(etat, noeud);
+    if (acheterNoeud(etat, noeud)) son.jouer("achat");
     actualiser();
   },
   acheterTheoreme: (theoreme) => {
-    acheterTheoreme(etat, theoreme);
+    if (acheterTheoreme(etat, theoreme)) son.jouer("achat");
     actualiser();
   },
 });
@@ -122,14 +173,15 @@ const rafraichirPrestige = creerPanneauPrestige(etat, {
 const rafraichir = creerRendu(etat, {
   entrainer: () => {
     entrainer(etat);
+    son.jouer("clic");
     actualiser();
   },
   acheter: (gen, n) => {
-    acheter(etat, gen, n);
+    if (acheter(etat, gen, n)) son.jouer("achat");
     actualiser();
   },
   acheterAmelioration: (amelioration) => {
-    acheterAmelioration(etat, amelioration);
+    if (acheterAmelioration(etat, amelioration)) son.jouer("achat");
     actualiser();
   },
 });
@@ -180,3 +232,5 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => sauvegarder());
 
 actualiser();
+installerReplis();
+demarre = true;

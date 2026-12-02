@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="ÉPOQUES, un jeu incrémental où tu incarnes une IA née d'un script oublié sur un portable." />
+    <!-- Aperçu quand le lien du jeu est partagé (messageries, réseaux). L'image doit avoir une adresse complète. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ÉPOQUES" />
+    <meta
+      property="og:description"
+      content="Un jeu incrémental sans fin. Tu es un script d'entraînement oublié sur un vieux portable, à 2 h 14 du matin."
+    />
+    <meta property="og:url" content="https://hmachadopro.github.io/EPOQUE/" />
+    <meta property="og:image" content="https://hmachadopro.github.io/EPOQUE/capture.jpg" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0b0f0c" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f4f1e8" media="(prefers-color-scheme: light)" />
     <link
@@ -24,6 +35,7 @@
             <span id="cycle">cycle 1</span>
             <span>perte <span id="perte">4.6052</span></span>
           </p>
+          <button id="bouton-son" class="secondaire reglage" type="button" aria-pressed="true">son : oui</button>
         </header>
 
         <section id="journal" aria-labelledby="titre-journal">
@@ -188,6 +200,7 @@
       </div>
     </main>
     <p id="annonce-succes" class="annonce" role="status" hidden></p>
+    <div id="voile" class="voile" aria-hidden="true" hidden><span id="texte-voile"></span></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

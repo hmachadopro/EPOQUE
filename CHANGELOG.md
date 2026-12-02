@@ -1,5 +1,32 @@
 # Journal des versions
 
+## 1.0.0 — 2026-12-02
+
+Les finitions : le jeu prévu au cahier des charges est complet.
+
+### Contenu
+
+- **Son** : quelques notes synthétisées dans le navigateur, sans fichier audio, pour le clic, les achats, une nouvelle entrée de journal, un succès et les trois façons de recommencer. Volume bas, bouton « son : oui / non » dans la barre de titre.
+- **Animations** : un éclat sur la carte de matériel qu'on vient d'acheter, et un voile qui éteint la page un instant à chaque Réentraînement, Changement de paradigme ou Descente. Coupées si le système demande moins de mouvement.
+- **Panneaux repliables** : chaque panneau se réduit à son titre, pour une page qui en compte jusqu'à dix.
+- **Page de présentation** : README réécrit pour qui découvre le jeu, avec une capture d'écran, et aperçu du lien quand il est partagé.
+
+### Corrections
+
+- Un automate allumé ou éteint est enregistré tout de suite, et non plus à la sauvegarde suivante.
+
+### Technique
+
+- Le réglage du son et les panneaux repliés sont des préférences de l'appareil : elles ne sont ni dans la sauvegarde ni dans le code d'export.
+- Pas de changement de format de sauvegarde.
+
+### Ce que la version 1.0 ne fait pas
+
+- L'énergie, citée au cahier des charges pour l'acte IV, n'a pas été réalisée.
+- Les automates ne travaillent que lorsque le jeu est ouvert.
+- Passé la Profondeur 30, le journal n'a plus de texte écrit à la main.
+- Pas de musique, pas de traduction, pas de sauvegarde en ligne.
+
 ## 0.7.0 — 2026-12-02
 
 Des raisons de revenir : succès, statistiques, automates.

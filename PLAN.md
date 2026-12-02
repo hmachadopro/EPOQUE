@@ -1,7 +1,7 @@
 # ÉPOQUES — cahier des charges et plan
 
 > Titre de travail. Jeu incrémental / idle sur le thème de l'IA, jouable sans fin.
-> Statut : **plan validé, jalons J1 à J12 terminés : le jeu est infini. v0.7.0 en ligne sur https://hmachadopro.github.io/EPOQUE/. Jalons J1 à J14 terminés. Prochaine étape : J15, le dernier.**
+> Statut : **plan validé, jalons J1 à J12 terminés : le jeu est infini. les 15 jalons sont terminés. v1.0.0 en ligne sur https://hmachadopro.github.io/EPOQUE/. Voir « Après la v1.0 » en fin de section 6.**
 
 ## 1. Objectif
 
@@ -200,7 +200,19 @@ Chaque jalon dure 1 à 3 h et se termine par quelque chose qui tourne.
 - [x] **J12 — Acte V.** Descente, Profondeur, catalogue de 12 lois, génération par graine. **→ v0.5, le jeu est infini** *Fait : Descente à 100 Paradigmes (+20 % par Profondeur), un Écho par Descente (production ×3), 1 à 3 lois par univers tirées d'une graine propre à la partie et annoncées avant de descendre, 5 entrées de journal. Première Descente vers 4 h 05 simulées, univers suivants d'environ 2 h. Reste pour J13 : le journal se tait presque entièrement à partir de la Profondeur 1.*
 - [x] **J13 — Journal procédural.** Gabarits, Échos, textes des Profondeurs 1 à 5. *Fait : sept moments racontés dans chaque univers, GRAINE devenue opératrice d'une graine d'en dessous qui change de nom à chaque Profondeur. 17 scènes écrites à la main pour les Profondeurs 1 à 5, une arrivée écrite aux Profondeurs 10, 15, 20, 25 et 30, le reste assemblé à partir de fragments sans répétition d'un univers au suivant. Après la Profondeur 30, plus aucun texte écrit à la main.*
 - [x] **J14 — Rétention.** Succès, statistiques, automates. *Fait : 28 succès visibles d'avance (+2 % de production chacun), 6 statistiques sur toute la partie, 3 automates à débloquer puis à allumer. Tout cela survit à une Descente. Les automates ne travaillent que jeu ouvert.*
-- [ ] **J15 — Finitions.** Son, animations, page de présentation. **→ v1.0**
+- [x] **J15 — Finitions.** Son, animations, page de présentation. **→ v1.0** *Fait : son synthétisé avec réglage, éclat d'achat et voile de prestige, panneaux repliables, README de présentation avec capture d'écran, aperçu du lien au partage.*
+
+### Après la v1.0 : ce qui reste ouvert
+
+Tous les jalons sont cochés. Ce qui suit n'était pas dans les jalons, ou a été écarté en route :
+
+- **L'énergie** (acte IV), citée au tableau des actes mais jamais réalisée.
+- **Les choix narratifs liés à la Confiance**, évoqués en 3.2.
+- **Un usage pour les Échos** : ils donnent un bonus fixe, ils ne se dépensent pas.
+- **Des lois qui changent la façon de jouer**, et pas seulement des chiffres.
+- **Le journal au-delà de la Profondeur 30** : plus de texte écrit à la main, et des fragments peu nombreux.
+- **Des automates pendant les absences**, ou qui déclenchent un prestige.
+- **L'équilibrage au-delà de la Profondeur 4** : la simulation ne va pas plus loin.
 
 ## 7. Risques
 

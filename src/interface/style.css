@@ -542,6 +542,103 @@ h3 {
   background: color-mix(in srgb, var(--voix-noor) 12%, transparent);
 }
 
+/* ───────── Finitions : réglage du son, replis, éclat d'achat, voile de prestige ───────── */
+
+.reglage {
+  min-height: 2rem;
+  padding: var(--e1) var(--e2);
+  font-size: var(--t-petit);
+  color: var(--discret);
+  border-color: var(--trait);
+}
+
+.reglage[aria-pressed="true"] {
+  color: var(--texte);
+  border-color: var(--discret);
+}
+
+/* Le bouton de repli est poussé au bout de la ligne de titre. */
+.repli {
+  margin-left: auto;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  color: var(--discret);
+  background: transparent;
+  border: 1px solid transparent;
+  font-size: var(--t-moyen);
+  line-height: 1;
+}
+
+.repli:hover {
+  color: var(--texte);
+  border-color: var(--trait);
+}
+
+.entete-section .compte + .repli,
+.entete-section .modes + .repli {
+  margin-left: 0;
+}
+
+/* Replié, un panneau ne garde que sa ligne de titre. */
+section.replie > :not(:first-child) {
+  display: none !important;
+}
+
+section.replie > .entete-section {
+  margin-bottom: 0;
+}
+
+/* Bref éclat sur une carte qu'on vient d'acheter. */
+@keyframes eclat {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent);
+    background: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  }
+  to {
+    box-shadow: 0 0 0 0.6rem transparent;
+  }
+}
+
+/* Voile de prestige : la page s'éteint un instant, le temps de recommencer. */
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  background: var(--fond);
+  color: var(--accent);
+  font-size: var(--t-moyen);
+  letter-spacing: 0.15em;
+  pointer-events: none;
+  animation: voile 1.4s ease-in-out forwards;
+}
+
+@keyframes voile {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carte.eclat {
+    animation: eclat 0.45s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voile {
+    display: none;
+  }
+}
+
 /* ───────── Automates, succès, statistiques ───────── */
 
 /* Un automate est un interrupteur : plein quand il est allumé, éteint sinon. */
