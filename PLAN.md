@@ -202,7 +202,11 @@ Chaque jalon dure 1 à 3 h et se termine par quelque chose qui tourne.
 - [x] **J14 — Rétention.** Succès, statistiques, automates. *Fait : 28 succès visibles d'avance (+2 % de production chacun), 6 statistiques sur toute la partie, 3 automates à débloquer puis à allumer. Tout cela survit à une Descente. Les automates ne travaillent que jeu ouvert.*
 - [x] **J15 — Finitions.** Son, animations, page de présentation. **→ v1.0** *Fait : son synthétisé avec réglage, éclat d'achat et voile de prestige, panneaux repliables, README de présentation avec capture d'écran, aperçu du lien au partage.*
 
-### Après la v1.0 : ce qui reste ouvert
+### Après la v1.0
+
+- [x] **Interface à onglets (v1.1.0).** Barre de modules en bas de l'écran, statistiques dans leur onglet, paramètres avec volume du son et thème clair ou sombre.
+
+### Ce qui reste ouvert
 
 Tous les jalons sont cochés. Ce qui suit n'était pas dans les jalons, ou a été écarté en route :
 

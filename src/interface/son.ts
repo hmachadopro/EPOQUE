@@ -1,41 +1,48 @@
 /**
  * Le son du jeu : quelques notes synthétisées dans le navigateur, sans aucun fichier audio.
  * Ondes carrées et triangulaires, pour rester dans le ton du terminal.
- * Le réglage (allumé ou coupé) est une préférence de l'appareil, gardée à part de la sauvegarde.
+ * Le volume est une préférence de l'appareil, gardée à part de la sauvegarde.
  */
 export type NomSon = "clic" | "achat" | "journal" | "succes" | "prestige";
 
 export interface Son {
   jouer: (nom: NomSon) => void;
-  estActif: () => boolean;
-  /** Allume ou coupe le son. Retourne le nouvel état. */
-  basculer: () => boolean;
+  /** Volume réglé par le joueur, de 0 (coupé) à 100. */
+  volume: () => number;
+  reglerVolume: (volume: number) => void;
 }
 
-const CLE = "epoques.son";
-/** Volume général : volontairement bas, le jeu se joue souvent en fond. */
-const VOLUME = 0.05;
+const CLE = "epoques.volume";
+/** Ancien réglage « oui / non » de la version 1.0, relu une fois pour ne pas rallumer un son coupé. */
+const ANCIENNE_CLE = "epoques.son";
+const VOLUME_PAR_DEFAUT = 50;
+/** Gain réel au volume 100 : volontairement bas, le jeu se joue souvent en fond. */
+const GAIN_MAX = 0.1;
 /** Écart minimal entre deux sons de clic, pour qu'une rafale ne sature pas. */
 const ECART_CLICS_MS = 45;
 
-function lirePreference(): boolean {
+const borner = (volume: number): number => Math.min(100, Math.max(0, Math.round(volume)));
+
+function lireVolume(): number {
   try {
-    return localStorage.getItem(CLE) !== "non";
+    const brut = localStorage.getItem(CLE);
+    if (brut !== null && brut.trim() !== "" && Number.isFinite(Number(brut))) return borner(Number(brut));
+    return localStorage.getItem(ANCIENNE_CLE) === "non" ? 0 : VOLUME_PAR_DEFAUT;
   } catch {
-    return true;
+    return VOLUME_PAR_DEFAUT;
   }
 }
 
-function ecrirePreference(actif: boolean): void {
+function ecrireVolume(volume: number): void {
   try {
-    localStorage.setItem(CLE, actif ? "oui" : "non");
+    localStorage.setItem(CLE, String(volume));
   } catch {
     // Sans stockage, le réglage vaut pour cette visite seulement.
   }
 }
 
 export function creerSon(): Son {
-  let actif = lirePreference();
+  let volume = lireVolume();
   let contexte: AudioContext | null = null;
   let dernierClic = 0;
 
@@ -57,7 +64,7 @@ export function creerSon(): Son {
     debut: number,
     duree: number,
     forme: OscillatorType = "square",
-    volume = 1,
+    force = 1,
     frequenceFin?: number,
   ) => {
     const oscillateur = ctx.createOscillator();
@@ -67,7 +74,7 @@ export function creerSon(): Son {
     oscillateur.frequency.setValueAtTime(frequence, t0);
     if (frequenceFin) oscillateur.frequency.exponentialRampToValueAtTime(frequenceFin, t0 + duree);
     gain.gain.setValueAtTime(0, t0);
-    gain.gain.linearRampToValueAtTime(VOLUME * volume, t0 + 0.005);
+    gain.gain.linearRampToValueAtTime((GAIN_MAX * volume * force) / 100, t0 + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duree);
     oscillateur.connect(gain).connect(ctx.destination);
     oscillateur.start(t0);
@@ -75,7 +82,7 @@ export function creerSon(): Son {
   };
 
   const jouer = (nom: NomSon) => {
-    if (!actif) return;
+    if (volume <= 0) return;
     if (nom === "clic") {
       const maintenant = performance.now();
       if (maintenant - dernierClic < ECART_CLICS_MS) return;
@@ -114,12 +121,10 @@ export function creerSon(): Son {
 
   return {
     jouer,
-    estActif: () => actif,
-    basculer: () => {
-      actif = !actif;
-      ecrirePreference(actif);
-      if (actif) jouer("achat");
-      return actif;
+    volume: () => volume,
+    reglerVolume: (nouveau) => {
+      volume = borner(nouveau);
+      ecrireVolume(volume);
     },
   };
 }

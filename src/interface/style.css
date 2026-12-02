@@ -33,12 +33,33 @@
   --t-moyen: 1.125rem;
 
   --rayon: 4px;
+  /* Hauteur de la barre des modules, hors marge de sécurité des téléphones. */
+  --hauteur-barre: 3.75rem;
   --police: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
 }
 
-/* Thème clair (listing papier), pour qui a réglé son système ainsi. */
+/*
+ * Thème clair (listing papier). Le thème se choisit dans les Paramètres : le script pose
+ * `data-theme` sur la racine, « clair » ou « sombre », y compris quand le choix est « Système ».
+ */
+:root[data-theme="clair"] {
+  color-scheme: light;
+  --fond: #f4f1e8;
+  --surface: #ebe7da;
+  --trait: #c9c3b0;
+  --texte: #17231a;
+  --discret: #4f6253;
+  --accent: #0c6b35;
+  --sur-accent: #ffffff;
+  --voix-noor: #7a4e00;
+  --voix-echo: #1d4f91;
+  --voix-pousse: #8a2f6e;
+  --danger: #a3231c;
+}
+
+/* Les mêmes valeurs, pour l'instant où le script n'a pas encore tourné sur un système réglé en clair. */
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme]) {
     color-scheme: light;
     --fond: #f4f1e8;
     --surface: #ebe7da;
@@ -129,8 +150,10 @@ main {
   width: min(100%, 68rem);
   margin: 0 auto;
   padding: var(--e4);
+  /* La barre des modules est fixée en bas : on lui laisse sa place sous le contenu. */
+  padding-bottom: calc(var(--hauteur-barre) + var(--e5) + env(safe-area-inset-bottom, 0px));
   display: grid;
-  gap: var(--e6);
+  gap: var(--e5);
 }
 
 .poste {
@@ -145,6 +168,8 @@ main {
   gap: var(--e6);
   align-content: start;
   min-width: 0;
+  /* Quand un onglet amène le module en vue, il ne se colle pas au bord de l'écran. */
+  scroll-margin-top: var(--e4);
 }
 
 /* Grand écran : le poste (journal, compteur, bouton) reste en vue, les achats défilent à côté. */
@@ -153,6 +178,7 @@ main {
     grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
     gap: var(--e6);
     padding: var(--e5);
+    padding-bottom: calc(var(--hauteur-barre) + var(--e5) + env(safe-area-inset-bottom, 0px));
   }
 
   .poste {
@@ -163,6 +189,114 @@ main {
   .fil {
     height: 16rem;
   }
+}
+
+/* ───────── Modules en onglets et barre du bas ───────── */
+
+/* Un seul onglet de panneaux à la fois : ceux qui n'ont pas la classe `actif` ne s'affichent pas. */
+.panneaux > section:not(.actif) {
+  display: none !important;
+}
+
+.barre-modules {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  gap: var(--e1);
+  padding: var(--e1) var(--e2) calc(var(--e1) + env(safe-area-inset-bottom, 0px));
+  background: var(--surface);
+  border-top: 1px solid var(--trait);
+}
+
+.onglet {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 7rem;
+  min-width: 0;
+  height: var(--hauteur-barre);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: var(--e1);
+  color: var(--discret);
+  background: transparent;
+  border: 1px solid transparent;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+}
+
+.onglet svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Les dents de l'engrenage : un cercle au trait épais, coupé en seize. */
+.onglet svg .dents {
+  stroke-width: 3;
+  stroke-linecap: butt;
+  stroke-dasharray: 3.34 3.34;
+}
+
+.onglet .libelle {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.onglet:hover {
+  color: var(--texte);
+}
+
+.onglet[aria-current="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font-weight: 700;
+}
+
+/* Téléphone : sept onglets doivent tenir dans la largeur, libellés entiers. */
+@media (max-width: 30rem) {
+  .barre-modules {
+    gap: 0;
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  .onglet {
+    padding: var(--e1) 0;
+    font-size: 0.625rem;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Écran très étroit : les icônes seules, le nom complet reste lu par les lecteurs d'écran. */
+@media (max-width: 21.5rem) {
+  .onglet .libelle {
+    display: none;
+  }
+}
+
+/* Pastille : quelque chose est achetable dans un onglet qu'on ne regarde pas. */
+.pastille {
+  position: absolute;
+  top: 0.4rem;
+  left: calc(50% + 0.55rem);
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--voix-noor);
+  box-shadow: 0 0 0 2px var(--surface);
 }
 
 /* ───────── Barre de titre ───────── */
@@ -542,51 +676,37 @@ h3 {
   background: color-mix(in srgb, var(--voix-noor) 12%, transparent);
 }
 
-/* ───────── Finitions : réglage du son, replis, éclat d'achat, voile de prestige ───────── */
+/* ───────── Paramètres ───────── */
 
 .reglage {
-  min-height: 2rem;
-  padding: var(--e1) var(--e2);
-  font-size: var(--t-petit);
+  display: grid;
+  gap: var(--e2);
+  margin-bottom: var(--e5);
+}
+
+.ligne-reglage {
+  display: flex;
+  align-items: center;
+  gap: var(--e4);
+}
+
+.ligne-reglage output {
+  min-width: 4rem;
+  font-variant-numeric: tabular-nums;
   color: var(--discret);
-  border-color: var(--trait);
 }
 
-.reglage[aria-pressed="true"] {
-  color: var(--texte);
-  border-color: var(--discret);
+input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 20rem;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
 }
 
-/* Le bouton de repli est poussé au bout de la ligne de titre. */
-.repli {
-  margin-left: auto;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  color: var(--discret);
-  background: transparent;
-  border: 1px solid transparent;
-  font-size: var(--t-moyen);
-  line-height: 1;
-}
-
-.repli:hover {
-  color: var(--texte);
-  border-color: var(--trait);
-}
-
-.entete-section .compte + .repli,
-.entete-section .modes + .repli {
-  margin-left: 0;
-}
-
-/* Replié, un panneau ne garde que sa ligne de titre. */
-section.replie > :not(:first-child) {
-  display: none !important;
-}
-
-section.replie > .entete-section {
-  margin-bottom: 0;
-}
+/* ───────── Finitions : éclat d'achat, voile de prestige ───────── */
 
 /* Bref éclat sur une carte qu'on vient d'acheter. */
 @keyframes eclat {
@@ -717,8 +837,9 @@ section.replie > .entete-section {
 .annonce {
   position: fixed;
   left: 50%;
-  bottom: var(--e4);
-  z-index: 5;
+  /* Au-dessus de la barre des modules. */
+  bottom: calc(var(--hauteur-barre) + var(--e4) + env(safe-area-inset-bottom, 0px));
+  z-index: 7;
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 2 * var(--e4));

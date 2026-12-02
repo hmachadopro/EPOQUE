@@ -5,7 +5,7 @@
 
 **Jouer dans le navigateur : https://hmachadopro.github.io/EPOQUE/**
 
-![ÉPOQUES en cours de partie : le journal et le compteur de Calcul à gauche, le matériel à droite](public/capture.jpg)
+![ÉPOQUES en cours de partie : le journal et le compteur de Calcul à gauche, le matériel à droite, la barre des modules en bas](public/capture.jpg)
 
 ÉPOQUES est un jeu incrémental (idle) gratuit, en français, sans publicité ni inscription. Tu fais grandir GRAINE, une IA, du premier mot balbutié jusqu'à la simulation d'univers entiers, dans lesquels une autre graine démarre à son tour. Le jeu n'a pas de fin.
 
@@ -17,9 +17,9 @@
 - **Une histoire** : un journal en forme de terminal, où GRAINE parle avec Noor, l'étudiante qui l'a lancée, puis avec une voix venue du niveau au-dessus.
 - **Rien ne plafonne** : matériel généré sans fin, nombres au-delà de 10^308.
 - **Du confort** : sauvegarde automatique dans le navigateur, export par code, progression pendant les absences, automates, 28 succès, statistiques.
-- **Partout** : ordinateur ou téléphone, clavier ou souris, thème sombre ou clair, son discret qui se coupe d'un clic.
+- **Partout** : ordinateur ou téléphone, clavier ou souris, thème sombre ou clair au choix, son discret au volume réglable.
 
-**Version 1.0.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
+**Version 1.1.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
 
 ## Lancer le projet
 
@@ -129,8 +129,9 @@ Le rapport sert surtout à repérer un emballement : si les ères raccourcissent
 
 - Identité « terminal » : police à chasse fixe, journal en console, titres de section écrits comme des commentaires.
 - Toutes les couleurs, espacements et tailles sont des variables en tête de `src/interface/style.css`. Thème sombre par défaut, thème clair si le système est réglé ainsi.
-- Deux colonnes à partir de 896 px de large (le journal, le compteur et le bouton restent en vue), une seule en dessous.
+- Deux colonnes à partir de 896 px de large (le journal, le compteur et le bouton restent en vue, le module ouvert est à côté), une seule en dessous.
 - Accessibilité : contrastes de texte d'au moins 5,3:1 dans les deux thèmes, tout se joue au clavier, cibles tactiles d'au moins 44 px, animations coupées si le système demande moins de mouvement.
-- Chaque panneau se replie sur son titre (bouton − / +).
-- Son : quelques notes synthétisées dans le navigateur (`src/interface/son.ts`), sans fichier audio. Le réglage du son et les panneaux repliés sont des préférences de l'appareil, gardées à part de la sauvegarde.
+- Une barre de modules est fixée en bas de l'écran (`src/interface/onglets.ts`) : un seul onglet de panneaux s'affiche à la fois. Pour ranger un panneau dans un onglet, lui donner l'attribut `data-onglet` dans `index.html` ; pour ajouter un onglet, ajouter un bouton à la barre avec le même nom.
+- Son : quelques notes synthétisées dans le navigateur (`src/interface/son.ts`), sans fichier audio.
+- Paramètres (`src/interface/parametres.ts`) : volume et thème Système, Clair ou Sombre. Avec l'onglet ouvert, ce sont des préférences de l'appareil, gardées à part de la sauvegarde.
 - La capture d'écran de cette page est `public/capture.jpg`. Elle sert aussi d'aperçu quand le lien du jeu est partagé.

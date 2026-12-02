@@ -6,7 +6,8 @@ import { agirAutomates, basculerAutomate } from "./noyau/automates";
 import { creerEtat } from "./noyau/etat";
 import { debloquerSucces } from "./noyau/succes";
 import { creerPanneauRetention } from "./interface/retention";
-import { installerReplis } from "./interface/repli";
+import { creerOnglets } from "./interface/onglets";
+import { creerParametres } from "./interface/parametres";
 import { creerSon } from "./interface/son";
 import { acheterTheoreme } from "./noyau/theoremes";
 import { creerPanneauDeploiement } from "./interface/deploiement";
@@ -71,6 +72,8 @@ const actualiser = () => {
   const nouveauxSucces = debloquerSucces(etat);
   retention.annoncerSucces(nouveauxSucces);
   retention.rafraichir();
+  // En dernier : la barre des modules lit ce que les panneaux viennent d'afficher ou de cacher.
+  rafraichirOnglets();
   if (demarre) {
     if (nouveauxSucces.length > 0) son.jouer("succes");
     else if (entrees.length > 0) son.jouer("journal");
@@ -100,18 +103,9 @@ const recommencer = (texte: string) => {
   }, DUREE_VOILE_MS);
 };
 
-// --- Réglage du son ---
-const boutonSon = document.getElementById("bouton-son");
-const afficherSon = () => {
-  if (!boutonSon) return;
-  boutonSon.textContent = son.estActif() ? "son : oui" : "son : non";
-  boutonSon.setAttribute("aria-pressed", String(son.estActif()));
-};
-boutonSon?.addEventListener("click", () => {
-  son.basculer();
-  afficherSon();
-});
-afficherSon();
+// --- Paramètres (volume, thème) et barre des modules ---
+creerParametres(son);
+const rafraichirOnglets = creerOnglets();
 
 const retention = creerPanneauRetention(etat, {
   basculerAutomate: (automate) => {
@@ -232,5 +226,4 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => sauvegarder());
 
 actualiser();
-installerReplis();
 demarre = true;

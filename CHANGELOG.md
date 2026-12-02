@@ -1,5 +1,29 @@
 # Journal des versions
 
+## 1.1.0 — 2026-12-02
+
+Nouvelle interface : une barre de modules en bas de l'écran.
+
+### Interface
+
+- **Barre des modules** fixée en bas : Matériel, Améliorations (avec les automates), En ligne, Prestige (Réentraînement, Changement de paradigme, Descente), Succès, Stats, Paramètres. Un seul module est affiché à la fois, à la place de la longue page de panneaux empilés.
+- Chaque onglet a son icône. Un onglet n'apparaît que lorsque son module est débloqué.
+- Une **pastille** signale un achat ou un prestige possible dans un onglet qu'on ne regarde pas (Améliorations, En ligne, Prestige).
+- Les **statistiques** ont leur propre onglet.
+- **Paramètres** : un curseur de volume de 0 à 100 % (0 coupe le son) et le choix du thème, Système, Clair ou Sombre. La sauvegarde y est rangée aussi.
+- Sur téléphone, les sept onglets tiennent dans la largeur ; ouvrir un onglet amène le module en vue.
+
+### Retiré
+
+- Le bouton « son : oui / non » de la barre de titre, remplacé par le curseur de volume. Un son coupé en 1.0 reste coupé.
+- Les panneaux repliables de la 1.0 : les onglets les rendent inutiles.
+
+### Technique
+
+- Le thème est porté par un attribut `data-theme` sur la racine de la page, appliqué avant le premier affichage.
+- L'onglet ouvert, le volume et le thème sont des préférences de l'appareil, hors de la sauvegarde.
+- Pas de changement de format de sauvegarde.
+
 ## 1.0.0 — 2026-12-02
 
 Les finitions : le jeu prévu au cahier des charges est complet.
