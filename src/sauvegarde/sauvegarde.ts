@@ -6,7 +6,7 @@ import { THEOREMES } from "../contenu/theoremes";
 import { ARBRE } from "../contenu/intuitions";
 import { RECHERCHES } from "../contenu/recherches";
 import { creerEtat, type EtatJeu } from "../noyau/etat";
-import { entreeJournal } from "../noyau/journal";
+import { idJournalValide } from "../noyau/journal";
 
 /**
  * Version du schéma de sauvegarde. À chaque changement de forme :
@@ -184,8 +184,13 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
   }
 
   // Le journal garde l'ordre de la sauvegarde : c'est l'ordre dans lequel le joueur a lu l'histoire.
+  // Un identifiant inconnu ou en double est ignoré. Les entrées d'univers (« p3:eveil ») sont acceptées
+  // sur leur forme : leur texte sera régénéré à partir de la graine de la partie.
+  const dejaLues = new Set<string>();
   for (const id of lireListe(brut.journal, "journal")) {
-    if (entreeJournal(id) && !etat.journal.includes(id)) etat.journal.push(id);
+    if (!idJournalValide(id) || dejaLues.has(id)) continue;
+    dejaLues.add(id);
+    etat.journal.push(id);
   }
 
   etat.intuitions = lireDecimal(brut.intuitions, "intuitions");

@@ -1,5 +1,32 @@
 # Journal des versions
 
+## 0.6.0 — 2026-12-02
+
+Le journal des univers : l'histoire continue après la Descente.
+
+### Contenu
+
+- **Sept moments par univers**, à partir de la Profondeur 1 : l'arrivée, l'éveil, le premier Réentraînement, la mise en ligne, le premier Changement de paradigme, la mi-chemin vers la Descente, et l'univers prêt.
+- **Les rôles ont glissé** : GRAINE opère maintenant une graine d'en dessous, comme Noor l'avait fait pour elle. Cette graine porte un nom différent à chaque Profondeur (pousse, bourgeon, spore, semis…) et parle dans une quatrième couleur. La voix `écho>` continue de s'adresser à GRAINE depuis le niveau au-dessus.
+- **17 scènes écrites à la main** pour les Profondeurs 1 à 5, et une arrivée écrite aux Profondeurs 10, 15, 20, 25 et 30.
+- **Le reste est assemblé** à partir de fragments : phrases interchangeables et échanges question-réponse. La mise en ligne cite la première loi de l'univers. Une réplique ne revient jamais deux univers de suite au même moment.
+- Comme les lois, les textes dépendent de la graine de la partie : deux joueurs ne lisent pas le même journal.
+
+### Corrections
+
+- À l'arrivée à la Profondeur 1, c'est bien GRAINE qui répond à l'Écho (« Qui parle ? »), et non une graine qui balbutie.
+
+### Technique
+
+- Pas de changement de format de sauvegarde : les entrées d'univers sont de simples identifiants (`p6:eveil`) et leur texte est régénéré à la lecture.
+- Le journal affiche au plus les 150 dernières entrées, pour rester léger après des centaines d'univers.
+- `npm run lire-journal` imprime le journal de plusieurs univers d'un trait, pour le relire.
+
+### Limites connues
+
+- Passé la Profondeur 30, il n'y a plus de texte écrit à la main : seulement des assemblages.
+- Les fragments sont peu nombreux (4 à 8 choix par groupe). Sur des dizaines d'univers, le joueur finira par les reconnaître.
+
 ## 0.5.0 — 2026-12-02
 
 Acte V : l'Horizon. Le jeu n'a plus de fin.

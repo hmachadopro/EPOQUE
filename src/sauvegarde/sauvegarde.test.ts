@@ -178,6 +178,15 @@ describe("sauvegarde", () => {
     expect(premiere.graine).toBe(lire(v7).etat.graine);
   });
 
+  it("conserve les entrées d'univers du journal et écarte les fausses", () => {
+    const base = serialiser(etatExemple(), 1_000);
+    const { etat } = deserialiser({
+      ...base,
+      journal: ["demarrage", "p1:eveil", "p1:eveil", "p2:pret", "p2:invente", "p0:eveil", "p3:arrivee", "p4:arrivee"],
+    });
+    expect(etat.journal).toEqual(["demarrage", "p1:eveil", "p2:pret", "p4:arrivee"]);
+  });
+
   it("refuse plus d'Échos que de Descentes", () => {
     const base = serialiser(etatExemple(), 1_000);
     expect(() => deserialiser({ ...base, profondeur: 2, echos: 5 })).toThrow(SauvegardeInvalide);

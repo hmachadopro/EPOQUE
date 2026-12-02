@@ -12,7 +12,7 @@ import type { EtatJeu } from "./etat";
 export const FACTEUR_ECHO = 3;
 
 /** Générateur pseudo-aléatoire déterministe (mulberry32) : une même graine donne toujours la même suite. */
-function aleatoire(graine: number): () => number {
+export function aleatoire(graine: number): () => number {
   let a = graine >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -24,7 +24,7 @@ function aleatoire(graine: number): () => number {
 }
 
 /** Mélange la graine de la partie et la Profondeur en une graine d'univers. */
-function graineUnivers(graine: number, profondeur: number): number {
+export function graineUnivers(graine: number, profondeur: number): number {
   return (Math.imul(graine | 0, 0x9e3779b1) ^ Math.imul(profondeur + 1, 0x85ebca6b)) >>> 0;
 }
 

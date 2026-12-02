@@ -16,6 +16,7 @@
   --sur-accent: #06140b;
   --voix-noor: #f2c66d;
   --voix-echo: #9cc4ff;
+  --voix-pousse: #e9a8dc;
   --danger: #ff8a7a;
 
   /* Espacements */
@@ -48,6 +49,7 @@
     --sur-accent: #ffffff;
     --voix-noor: #7a4e00;
     --voix-echo: #1d4f91;
+    --voix-pousse: #8a2f6e;
     --danger: #a3231c;
   }
 }
@@ -586,6 +588,10 @@ h3 {
 
 .entree .echo {
   color: var(--voix-echo);
+}
+
+.entree .pousse {
+  color: var(--voix-pousse);
 }
 
 /* ───────── Changement de paradigme ───────── */

@@ -1,5 +1,6 @@
 import { type Declencheur, type EntreeJournal, JOURNAL } from "../contenu/journal";
 import { type EtatJeu, quantite } from "./etat";
+import { entreeUnivers, lireIdUnivers, momentsArrives } from "./journalUnivers";
 import { totalNiveauxTheoremes } from "./theoremes";
 
 export function declencheurRempli(etat: EtatJeu, declencheur: Declencheur): boolean {
@@ -42,18 +43,58 @@ export function declencheurRempli(etat: EtatJeu, declencheur: Declencheur): bool
  * dans l'ordre de l'histoire. Retourne les nouvelles entrées.
  */
 export function debloquerJournal(etat: EtatJeu): EntreeJournal[] {
+  const vues = entreesVues(etat);
   const nouvelles: EntreeJournal[] = [];
-  for (const entree of JOURNAL) {
-    if (etat.journal.includes(entree.id)) continue;
-    if (!declencheurRempli(etat, entree.declencheur)) continue;
+  const ajouter = (entree: EntreeJournal) => {
     etat.journal.push(entree.id);
+    vues.add(entree.id);
     nouvelles.push(entree);
+  };
+
+  // L'histoire principale, écrite à la main.
+  for (const entree of JOURNAL) {
+    if (!vues.has(entree.id) && declencheurRempli(etat, entree.declencheur)) ajouter(entree);
   }
+  // Puis les sept moments de l'univers en cours, à partir de la Profondeur 1.
+  for (const moment of momentsArrives(etat, (id) => vues.has(id))) {
+    ajouter(entreeUnivers(etat.graine, etat.profondeur, moment));
+  }
+  // L'ensemble a suivi les ajouts : on note la taille de la liste pour le reconnaître au prochain appel.
+  if (cacheVues) cacheVues.taille = etat.journal.length;
   return nouvelles;
+}
+
+// Le journal est consulté à chaque tick et grossit sans fin : on garde un ensemble des entrées vues,
+// refait seulement quand la liste de la partie a changé sans passer par ici (chargement, import).
+let cacheVues: { liste: string[]; taille: number; ensemble: Set<string> } | null = null;
+
+function entreesVues(etat: EtatJeu): Set<string> {
+  if (!cacheVues || cacheVues.liste !== etat.journal || cacheVues.taille !== etat.journal.length) {
+    cacheVues = { liste: etat.journal, taille: etat.journal.length, ensemble: new Set(etat.journal) };
+  }
+  return cacheVues.ensemble;
 }
 
 const parId = new Map(JOURNAL.map((entree) => [entree.id, entree]));
 
-export function entreeJournal(id: string): EntreeJournal | undefined {
-  return parId.get(id);
+/** Vrai si toutes les entrées de l'histoire principale ont été lues. */
+export function histoirePrincipaleLue(etat: EtatJeu): boolean {
+  const vues = new Set(etat.journal);
+  return JOURNAL.every((entree) => vues.has(entree.id));
+}
+
+/** Un identifiant que le jeu sait afficher : entrée de l'histoire principale ou moment d'un univers. */
+export function idJournalValide(id: string): boolean {
+  return parId.has(id) || lireIdUnivers(id) !== null;
+}
+
+/**
+ * Retrouve une entrée par son identifiant. Les entrées d'univers sont régénérées à partir de la graine
+ * de la partie : il faut donc la fournir pour relire celles-là.
+ */
+export function entreeJournal(id: string, graine = 0): EntreeJournal | undefined {
+  const fixe = parId.get(id);
+  if (fixe) return fixe;
+  const univers = lireIdUnivers(id);
+  return univers ? entreeUnivers(graine, univers.profondeur, univers.moment) : undefined;
 }

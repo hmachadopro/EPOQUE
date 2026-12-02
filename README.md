@@ -4,7 +4,7 @@ Jeu incrémental / idle dans le navigateur. Tu incarnes GRAINE, une IA née d'un
 
 **Jouer : https://hmachadopro.github.io/EPOQUE/**
 
-**Version 0.5.0** : les cinq actes, jusqu'à la Descente dans des univers aux lois tirées au sort, sans fin. Première Descente après 4 heures de jeu environ. La suite, jusqu'au jeu sans fin, est décrite dans [PLAN.md](PLAN.md). Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
+**Version 0.6.0** : les cinq actes, jusqu'à la Descente dans des univers aux lois tirées au sort, sans fin, avec un journal qui continue dans chaque univers. Première Descente après 4 heures de jeu environ. La suite, jusqu'au jeu sans fin, est décrite dans [PLAN.md](PLAN.md). Les changements de chaque version sont dans [CHANGELOG.md](CHANGELOG.md).
 
 ## Ce que contient la version actuelle
 
@@ -36,6 +36,7 @@ Le jeu s'ouvre sur `http://localhost:5173`.
 | `npm run build` | Vérification des types puis build dans `dist/` |
 | `npm run preview` | Sert le build de `dist/` en local, pour le vérifier avant publication |
 | `npm run simuler` | Joue une partie complète sans interface et imprime son déroulé |
+| `npm run lire-journal` | Imprime le journal de plusieurs univers, pour relire les textes générés |
 
 ## Publier
 
@@ -88,6 +89,7 @@ Sur itch.io : nouveau projet, type « HTML », téléverser l'archive et cocher 
 - Un projet de Recherche : une entrée dans `src/contenu/recherches.ts` (coût en Données, effet).
 - Une architecture : une entrée dans `src/contenu/architectures.ts`. Un nouveau type d'effet demande aussi une branche dans `src/noyau/paradigme.ts` et dans `src/interface/paradigme.ts`.
 - Une entrée de journal : une entrée dans `src/contenu/journal.ts` (heure de l'histoire, déclencheur, lignes de GRAINE, de Noor ou du système).
+- Le journal des univers (à partir de la Profondeur 1) : dans `src/contenu/fragments.ts`. `GABARITS` contient les fragments assemblés au hasard, `ECRITS` les scènes écrites à la main pour une Profondeur et un moment précis (`"7:pret"`), qui passent avant l'assemblage. `npm run lire-journal` permet de relire le résultat.
 
 Aucun autre fichier à toucher : l'interface et la sauvegarde lisent ces catalogues.
 

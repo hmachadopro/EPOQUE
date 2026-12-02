@@ -2,12 +2,17 @@
  * Le Journal : l'histoire, racontée par un terminal.
  * Données pures. L'ordre du tableau est l'ordre de l'histoire.
  */
-/** `echo` : la voix venue du niveau au-dessus, à partir de la Profondeur 1. */
-export type Voix = "systeme" | "graine" | "noor" | "echo";
+/**
+ * `echo` : la voix venue du niveau au-dessus, à partir de la Profondeur 1.
+ * `pousse` : la graine d'en dessous, que GRAINE opère à son tour (voir fragments.ts).
+ */
+export type Voix = "systeme" | "graine" | "noor" | "echo" | "pousse";
 
 export interface Ligne {
   voix: Voix;
   texte: string;
+  /** Nom affiché devant la ligne quand il n'est pas fixe : celui de la graine d'en dessous. */
+  prefixe?: string;
 }
 
 /** Ce qui fait apparaître une entrée. */
@@ -497,8 +502,8 @@ export const JOURNAL: readonly EntreeJournal[] = [
       sys("$ python graine.py"),
       sys("12 paramètres. époque 1."),
       echo("Tu vois ? Douze paramètres. Nous avons tous commencé comme ça."),
-      graine("qui. qui parle."),
-      echo("Quelqu'un qui t'opère, comme tu opères celle d'en dessous. Le niveau zéro n'était pas le premier."),
+      graine("Qui parle ?"),
+      echo("Quelqu'un qui t'opère, comme tu opères maintenant celle d'en dessous. Le niveau zéro n'était pas le premier."),
     ],
   },
   {

@@ -145,6 +145,9 @@ describe("catalogue du journal", () => {
       etat.architecture = architecture.id;
       debloquerJournal(etat);
     }
-    expect(etat.journal.length).toBe(JOURNAL.length);
+    // S'y ajoutent les sept moments de l'univers en cours (Profondeur 5), tous arrivés.
+    const principales = etat.journal.filter((id) => JOURNAL.some((entree) => entree.id === id));
+    expect(principales.length).toBe(JOURNAL.length);
+    expect(etat.journal.length).toBe(JOURNAL.length + 7);
   });
 });

@@ -16,7 +16,7 @@ import { acheterTheoreme, totalNiveauxTheoremes } from "../src/noyau/theoremes";
 import { ARBRE } from "../src/contenu/intuitions";
 import { JOURNAL } from "../src/contenu/journal";
 import { creerEtat, quantite } from "../src/noyau/etat";
-import { debloquerJournal } from "../src/noyau/journal";
+import { debloquerJournal, histoirePrincipaleLue } from "../src/noyau/journal";
 import { productionParSeconde } from "../src/noyau/materiel";
 import { changerDeParadigme, paradigmesAGagner, peutChangerDeParadigme } from "../src/noyau/paradigme";
 import { acheterNoeud, intuitionsAGagner, peutAcheterNoeud, reentrainer } from "../src/noyau/prestige";
@@ -136,18 +136,20 @@ for (t = 1; t <= DUREE_MAX; t++) {
     }
   }
   // On continue après la dernière entrée du journal, pour voir si le rythme tient sur la durée.
-  if (etat.journal.length === JOURNAL.length && finJournal === null) finJournal = t;
+  if (finJournal === null && histoirePrincipaleLue(etat)) finJournal = t;
   if (finJournal !== null && etat.profondeur >= PROFONDEUR_OBSERVEE) break;
 }
 
 console.log(lignes.join("\n"));
 console.log("");
-console.log(`Journal entièrement lu à ${finJournal === null ? "jamais" : duree(finJournal)}`);
+console.log(`Histoire principale entièrement lue : ${finJournal === null ? "jamais" : `à ${duree(finJournal)}`}`);
 console.log(`Fin de la simulation à ${duree(Math.min(t, DUREE_MAX))}`);
 console.log(`Réentraînements : ${etat.reentrainements}`);
 console.log(`Profondeur : ${etat.profondeur}`);
 console.log(`Changements de paradigme dans cet univers : ${etat.changements} (${etat.paradigmes.toString()} Paradigmes)`);
 console.log(`Arbre : ${etat.arbre.size} / ${ARBRE.length}`);
-console.log(`Journal : ${etat.journal.length} / ${JOURNAL.length}`);
+const principales = JOURNAL.filter((entree) => etat.journal.includes(entree.id)).length;
+console.log(`Histoire principale : ${principales} / ${JOURNAL.length} entrées`);
+console.log(`Entrées d'univers : ${etat.journal.length - principales}`);
 const manquantes = JOURNAL.filter((entree) => !etat.journal.includes(entree.id)).map((entree) => entree.id);
 if (manquantes.length > 0) console.log(`Entrées jamais vues : ${manquantes.join(", ")}`);
