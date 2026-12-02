@@ -17,7 +17,9 @@ const ONGLET_PAR_DEFAUT = "materiel";
  */
 const ATTENTION: Record<string, string> = {
   ameliorations: "#liste-ameliorations .carte:not([aria-disabled='true'])",
-  enligne: "#deployer:not([aria-disabled='true']), #liste-recherches .carte:not(.acquis):not([aria-disabled='true'])",
+  enligne:
+    "#deployer:not([aria-disabled='true']), #liste-recherches .carte:not(.acquis):not([aria-disabled='true']), " +
+    "#options-dilemme .carte",
   prestige:
     "#reentrainer:not([aria-disabled='true']), #changer-paradigme:not([aria-disabled='true']), " +
     "#descendre:not([aria-disabled='true']), #liste-arbre .carte:not(.acquis):not([aria-disabled='true']), " +

@@ -210,13 +210,15 @@ Chaque jalon dure 1 à 3 h et se termine par quelque chose qui tourne.
 
 - [x] **Fin de partie (v1.3.0).** Échos dépensés en trois Réminiscences ou pour retirer au sort les lois du prochain univers, trois lois qui changent la façon de jouer (15 au total), Énergie et surtension à l'acte IV, automates Disjoncteur et Réentraîneuse, automates pendant les absences avec la Réminiscence Veille.
 
+- [x] **Récit (v1.4.0).** Trois dilemmes liés à la Confiance, à deux réponses chacun. Une fin facultative, « Rester », à partir de la Profondeur 5. 40 fragments de plus, arrivées écrites aux Profondeurs 40, 50, 75 et 100, entrées de journal pour l'Énergie, les Réminiscences et la déviation.
+
 ### Ce qui reste ouvert
 
 Tous les jalons sont cochés. Ce qui suit n'était pas dans les jalons, ou a été écarté en route :
 
-- **Les choix narratifs liés à la Confiance**, évoqués en 3.2.
-- **Le journal au-delà de la Profondeur 30** : plus de texte écrit à la main, et des fragments peu nombreux.
-- **Le journal ne dit rien de l'Énergie ni des Réminiscences** : la v1.3.0 les a ajoutées sans texte.
+- **Les dilemmes ne changent pas la suite du récit** : chaque réponse a son effet et son entrée de journal, mais le journal principal ne s'en souvient pas ensuite.
+- **Aux Profondeurs 1 et plus, les dilemmes sont ceux de l'univers de départ** : le texte ne dit pas que c'est maintenant la graine d'en dessous qui est en ligne.
+- **Le journal au-delà de la Profondeur 100** : plus de texte écrit à la main.
 - **Un automate pour le Changement de paradigme** : il faudrait lui dire quelle architecture adopter.
 - **L'équilibrage au-delà de la Profondeur 4**, et avec des Réminiscences : la simulation ne va pas plus loin et n'en achète pas.
 

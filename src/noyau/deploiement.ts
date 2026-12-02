@@ -2,6 +2,7 @@ import Decimal from "break_eternity.js";
 import { type EffetRecherche, type Recherche, RECHERCHES } from "../contenu/recherches";
 import { type Generateur, rangSubstrat } from "../contenu/generateurs";
 import { generateursEnJeu } from "./catalogue";
+import { facteurChoix } from "./dilemmes";
 import { type EtatJeu, quantite } from "./etat";
 import { multiplicateurTheoremes } from "./theoremes";
 import { modificateurs } from "./univers";
@@ -79,7 +80,7 @@ function facteurRecherche(etat: EtatJeu, type: EffetRecherche["type"]): number {
 
 /** Bonus sur les Intuitions gagnées au Réentraînement (Distillation). */
 export function multiplicateurIntuitions(etat: EtatJeu): number {
-  return facteurRecherche(etat, "intuitions");
+  return facteurRecherche(etat, "intuitions") * facteurChoix(etat, "intuitions");
 }
 
 // --- Données ---
@@ -99,7 +100,7 @@ export function donneesParSeconde(etat: EtatJeu): Decimal {
     if (possedes > 0) base = base.add(donneesParExemplaire(gen).mul(possedes));
   }
   return base
-    .mul(facteurRecherche(etat, "donnees"))
+    .mul(facteurRecherche(etat, "donnees") * facteurChoix(etat, "donnees"))
     .mul(multiplicateurTheoremes(etat, "donnees"))
     .mul(modificateurs(etat).donnees);
 }
@@ -116,7 +117,12 @@ export function multiplicateurDonnees(etat: EtatJeu): number {
 
 export function confianceParSeconde(etat: EtatJeu): number {
   if (!etat.deploye) return 0;
-  return CONFIANCE_PAR_SECONDE * facteurRecherche(etat, "confiance") * modificateurs(etat).confiance;
+  return (
+    CONFIANCE_PAR_SECONDE *
+    facteurRecherche(etat, "confiance") *
+    facteurChoix(etat, "confiance") *
+    modificateurs(etat).confiance
+  );
 }
 
 /** Seuil de Confiance de la n-ième subvention (n à partir de 0) : 5, 15, 30, 60, 120, puis le double à chaque fois. */
@@ -141,7 +147,7 @@ export function multiplicateurProductionDeploiement(etat: EtatJeu): Decimal {
   if (!etat.deploye) return new Decimal(1);
   return new Decimal(multiplicateurDonnees(etat))
     .mul(FACTEUR_SUBVENTION ** subventionsObtenues(etat))
-    .mul(facteurRecherche(etat, "production"));
+    .mul(facteurRecherche(etat, "production") * facteurChoix(etat, "production"));
 }
 
 /** Fait avancer Données et Confiance de `dtSecondes`. Sans effet tant que GRAINE n'est pas en ligne. */

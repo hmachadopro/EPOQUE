@@ -41,6 +41,10 @@ function remplie(etat: EtatJeu, condition: ConditionSucces): boolean {
       return totalNiveauxTheoremes(etat) >= condition.min;
     case "histoire-lue":
       return histoirePrincipaleLue(etat);
+    case "dilemmes":
+      return Object.keys(etat.choix).length >= condition.min;
+    case "fin":
+      return etat.stats.finVue;
   }
 }
 

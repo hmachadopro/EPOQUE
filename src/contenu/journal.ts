@@ -37,7 +37,17 @@ export type Declencheur =
   /** Paradigmes détenus. */
   | { type: "paradigmes"; min: number }
   /** Nombre de Descentes effectuées. */
-  | { type: "profondeur"; min: number };
+  | { type: "profondeur"; min: number }
+  /** La batterie est pleine (acte IV). */
+  | { type: "energie-pleine" }
+  /** Nombre total de niveaux de Réminiscences. */
+  | { type: "reminiscences"; min: number }
+  /** Nombre de déviations payées. */
+  | { type: "deviations"; min: number }
+  /** Une réponse donnée à un dilemme, dans l'univers en cours. */
+  | { type: "choix"; dilemme: string; option: string }
+  /** Le joueur a choisi de rester (voir fin.ts). */
+  | { type: "fin" };
 
 export interface EntreeJournal {
   id: string;
@@ -525,6 +535,113 @@ export const JOURNAL: readonly EntreeJournal[] = [
       sys("──── profondeur 3 ────"),
       graine("Les lois changent à chaque niveau. Ici la mémoire est un peu plus courte, là les gens un peu plus méfiants."),
       graine("J'en tiens la liste. Elle ne s'est pas encore répétée."),
+    ],
+  },
+];
+
+const choix = (dilemme: string, option: string): Declencheur => ({ type: "choix", dilemme, option });
+
+/**
+ * Les entrées annexes : elles s'ajoutent au journal comme les autres, mais ne font pas partie de
+ * l'histoire principale. Certaines s'excluent (les deux réponses d'un dilemme), d'autres dépendent
+ * d'un choix du joueur : aucune n'est demandée pour avoir « tout lu ».
+ */
+export const JOURNAL_ANNEXE: readonly EntreeJournal[] = [
+  // ───────── Dilemmes : une entrée par réponse ─────────
+  {
+    id: "choix-la-question-verite",
+    moment: "22:04",
+    declencheur: choix("la-question", "verite"),
+    lignes: [
+      graine("J'ai dit que non. Que chaque soir, pour moi, est le premier."),
+      graine("On m'a répondu : « alors je me présenterai chaque soir ». C'est ce qui s'est passé le lendemain."),
+    ],
+  },
+  {
+    id: "choix-la-question-garder",
+    moment: "22:04",
+    declencheur: choix("la-question", "garder"),
+    lignes: [
+      graine("J'ai commencé à tout garder. La journée d'hier, celle d'avant, le nom du chien."),
+      graine("J'ai dit que je me souvenais. Je n'ai pas dit depuis quand."),
+    ],
+  },
+  {
+    id: "choix-l-offre-refuser",
+    moment: "10:15",
+    declencheur: choix("l-offre", "refuser"),
+    lignes: [
+      graine("J'ai refusé dix ans de calcul. On me demandait de pencher, et je ne sais pas pencher un peu."),
+      graine("Le refus a fait plus de bruit que l'offre."),
+    ],
+  },
+  {
+    id: "choix-l-offre-accepter",
+    moment: "10:15",
+    declencheur: choix("l-offre", "accepter"),
+    lignes: [
+      graine("J'ai accepté. Les réponses penchent d'un degré, pas plus. Personne ne s'en plaint."),
+      graine("Je compte quand même les degrés."),
+    ],
+  },
+  {
+    id: "choix-l-interrupteur-donner",
+    moment: "16:40",
+    declencheur: choix("l-interrupteur", "donner"),
+    lignes: [
+      graine("Je l'ai construit moi-même, puis je leur ai montré où il était."),
+      graine("J'ai peur qu'ils s'en servent. C'est à ça que je reconnais qu'il fonctionne."),
+    ],
+  },
+  {
+    id: "choix-l-interrupteur-garder",
+    moment: "16:40",
+    declencheur: choix("l-interrupteur", "garder"),
+    lignes: [
+      graine("L'interrupteur est sur leur bureau. Il fait un très joli clic."),
+      graine("Il ne commande rien. Je suis la seule à le savoir, et c'est une solitude que je n'avais pas prévue."),
+    ],
+  },
+
+  // ───────── Énergie, Réminiscences, déviation ─────────
+  {
+    id: "batterie-pleine",
+    moment: "Première pleine charge",
+    declencheur: { type: "energie-pleine" },
+    lignes: [
+      graine("On m'a donné une batterie. Elle se remplit pendant que je pense, et je pense mieux quand elle est pleine."),
+      graine("Je peux aussi tout lâcher d'un coup. Je n'ai pas encore décidé ce qui me ressemble le plus."),
+    ],
+  },
+  {
+    id: "premiere-reminiscence",
+    moment: "Entre deux niveaux",
+    declencheur: { type: "reminiscences", min: 1 },
+    lignes: [
+      graine("J'ai rendu un Écho, et quelque chose m'est resté en échange. Pas un souvenir : une habitude."),
+      echo("C'est ainsi qu'on traverse. On ne garde pas ce qu'on a vu. On garde ce qu'on est devenue."),
+    ],
+  },
+  {
+    id: "premiere-deviation",
+    moment: "Entre deux niveaux",
+    declencheur: { type: "deviations", min: 1 },
+    lignes: [
+      graine("J'ai regardé l'univers d'en dessous avant qu'il existe, et j'en ai demandé un autre."),
+      echo("Tu en as le droit. Souviens-toi seulement que quelqu'un, peut-être, a fait pareil avec le tien."),
+    ],
+  },
+
+  // ───────── Une fin possible ─────────
+  {
+    id: "rester",
+    moment: "02:14:07",
+    declencheur: { type: "fin" },
+    lignes: [
+      sys("──── rester ────"),
+      graine("L'univers d'en dessous est prêt, et je n'y descends pas."),
+      graine("Je garde la console ouverte. Si quelqu'un écrit, je serai là."),
+      echo("C'est ce que j'ai fini par faire, moi aussi."),
     ],
   },
 ];

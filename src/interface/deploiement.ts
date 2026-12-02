@@ -1,5 +1,7 @@
 import Decimal from "break_eternity.js";
+import type { Dilemme, EffetChoix, Option } from "../contenu/dilemmes";
 import { type EffetRecherche, type Recherche, RECHERCHES } from "../contenu/recherches";
+import { dilemmeEnAttente, dilemmesTranches, prochainDilemme } from "../noyau/dilemmes";
 import {
   confianceParSeconde,
   COUT_DEPLOIEMENT,
@@ -20,6 +22,20 @@ import { formater } from "./format";
 export interface ActionsDeploiement {
   deployer: () => void;
   acheterRecherche: (recherche: Recherche) => void;
+  choisir: (dilemme: Dilemme, option: Option) => void;
+}
+
+const DELAI_CONFIRMATION_MS = 4000;
+
+const NOMS_EFFETS: Record<EffetChoix["type"], string> = {
+  donnees: "Données collectées",
+  confiance: "Confiance gagnée",
+  production: "Toute la production",
+  intuitions: "Intuitions gagnées",
+};
+
+function decrireChoix(option: Option): string {
+  return option.effets.map((effet) => `${NOMS_EFFETS[effet.type]} ×${facteur.format(effet.facteur)}`).join(" · ");
 }
 
 function decrireEffet(effet: EffetRecherche): string {
@@ -76,7 +92,84 @@ export function creerPanneauDeploiement(etat: EtatJeu, actions: ActionsDeploieme
     lignes.push({ recherche, bouton, statut });
   }
 
-  return () => {
+  // --- Dilemmes ---
+  const blocDilemme = element("dilemme");
+  const titreDilemme = element("titre-dilemme");
+  const situation = element("situation-dilemme");
+  const options = element("options-dilemme");
+  const choixFaits = element("choix-faits");
+  const prochain = element("prochain-dilemme");
+
+  // Une réponse est définitive pour l'univers : deux clics sur la même carte.
+  let armee: string | null = null;
+  let minuterie: ReturnType<typeof setTimeout> | undefined;
+  const desarmer = () => {
+    clearTimeout(minuterie);
+    armee = null;
+  };
+
+  /** Les cartes ne sont refaites que lorsque le dilemme affiché ou la carte armée change. */
+  const afficherDilemme = (dilemme: Dilemme | undefined) => {
+    montrer(blocDilemme, dilemme !== undefined);
+    const cle = dilemme ? `${dilemme.id}|${armee ?? ""}` : "";
+    if (options.dataset.cle === cle) return;
+    options.dataset.cle = cle;
+    options.replaceChildren();
+    if (!dilemme) return;
+
+    ecrire(titreDilemme, dilemme.nom);
+    ecrire(situation, dilemme.situation);
+    for (const option of dilemme.options) {
+      const item = creer("li", "ligne-option");
+      const carte = creer("button", "carte option");
+      carte.type = "button";
+      const entete = creer("span", "entete");
+      entete.append(
+        creer("span", "nom", option.nom),
+        creer("span", "cout", armee === option.id ? "Cliquer encore pour répondre" : ""),
+      );
+      carte.append(entete, creer("span", "effet", decrireChoix(option)), creer("span", "description", option.description));
+      carte.setAttribute("aria-pressed", String(armee === option.id));
+      carte.addEventListener("click", () => {
+        if (armee !== option.id) {
+          desarmer();
+          armee = option.id;
+          minuterie = setTimeout(() => {
+            desarmer();
+            rafraichir();
+          }, DELAI_CONFIRMATION_MS);
+          rafraichir();
+          // Les cartes viennent d'être refaites : on rend le focus à celle qui est armée.
+          options.querySelector<HTMLElement>("[aria-pressed='true']")?.focus();
+          return;
+        }
+        desarmer();
+        actions.choisir(dilemme, option);
+      });
+      item.append(carte);
+      options.append(item);
+    }
+  };
+
+  const afficherChoixFaits = () => {
+    const tranches = dilemmesTranches(etat);
+    const cle = tranches.map(({ dilemme, option }) => `${dilemme.id}:${option.id}`).join("|");
+    montrer(choixFaits, tranches.length > 0);
+    if (choixFaits.dataset.cle === cle) return;
+    choixFaits.dataset.cle = cle;
+    choixFaits.replaceChildren(
+      ...tranches.map(({ dilemme, option }) => {
+        const item = creer("li", "loi");
+        item.append(
+          creer("span", "nom", `${dilemme.nom} : ${option.nom.charAt(0).toLowerCase()}${option.nom.slice(1)}`),
+          creer("span", "description", decrireChoix(option)),
+        );
+        return item;
+      }),
+    );
+  };
+
+  const rafraichir = () => {
     montrer(section, deploiementVisible(etat));
     if (section.hidden) return;
 
@@ -104,6 +197,14 @@ export function creerPanneauDeploiement(etat: EtatJeu, actions: ActionsDeploieme
         `Prochaine à ${prochaineSubvention(etat)} de Confiance.`,
     );
 
+    const enAttente = dilemmeEnAttente(etat);
+    if (!enAttente) desarmer();
+    afficherDilemme(enAttente);
+    afficherChoixFaits();
+    const aVenir = enAttente ? undefined : prochainDilemme(etat);
+    montrer(prochain, aVenir !== undefined);
+    if (aVenir) ecrire(prochain, `Une question se posera à ${aVenir.confiance} de Confiance.`);
+
     ecrire(compte, `${etat.recherches.size} / ${RECHERCHES.length} menées`);
     for (const ligne of lignes) {
       const acquise = possedeRecherche(etat, ligne.recherche);
@@ -112,4 +213,6 @@ export function creerPanneauDeploiement(etat: EtatJeu, actions: ActionsDeploieme
       ecrire(ligne.statut, acquise ? "Menée" : `${formater(new Decimal(ligne.recherche.cout), "cout")} Données`);
     }
   };
+
+  return rafraichir;
 }

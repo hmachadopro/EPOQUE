@@ -1,4 +1,5 @@
-import { type Declencheur, type EntreeJournal, JOURNAL } from "../contenu/journal";
+import { type Declencheur, type EntreeJournal, JOURNAL, JOURNAL_ANNEXE } from "../contenu/journal";
+import { energiePleine } from "./energie";
 import { type EtatJeu, quantite } from "./etat";
 import { entreeUnivers, lireIdUnivers, momentsArrives } from "./journalUnivers";
 import { totalNiveauxTheoremes } from "./theoremes";
@@ -35,6 +36,16 @@ export function declencheurRempli(etat: EtatJeu, declencheur: Declencheur): bool
       return etat.paradigmes.gte(declencheur.min);
     case "profondeur":
       return etat.profondeur >= declencheur.min;
+    case "energie-pleine":
+      return energiePleine(etat);
+    case "reminiscences":
+      return Object.values(etat.reminiscences).reduce((total, niveau) => total + niveau, 0) >= declencheur.min;
+    case "deviations":
+      return Object.values(etat.deviations).reduce((total, tirages) => total + tirages, 0) >= declencheur.min;
+    case "choix":
+      return etat.choix[declencheur.dilemme] === declencheur.option;
+    case "fin":
+      return etat.stats.finVue;
   }
 }
 
@@ -53,6 +64,10 @@ export function debloquerJournal(etat: EtatJeu): EntreeJournal[] {
 
   // L'histoire principale, écrite à la main.
   for (const entree of JOURNAL) {
+    if (!vues.has(entree.id) && declencheurRempli(etat, entree.declencheur)) ajouter(entree);
+  }
+  // Les entrées annexes : réponses aux dilemmes, Énergie, Réminiscences, fin.
+  for (const entree of JOURNAL_ANNEXE) {
     if (!vues.has(entree.id) && declencheurRempli(etat, entree.declencheur)) ajouter(entree);
   }
   // Puis les sept moments de l'univers en cours, à partir de la Profondeur 1.
@@ -75,7 +90,7 @@ function entreesVues(etat: EtatJeu): Set<string> {
   return cacheVues.ensemble;
 }
 
-const parId = new Map(JOURNAL.map((entree) => [entree.id, entree]));
+const parId = new Map([...JOURNAL, ...JOURNAL_ANNEXE].map((entree) => [entree.id, entree]));
 
 /** Vrai si toutes les entrées de l'histoire principale ont été lues. */
 export function histoirePrincipaleLue(etat: EtatJeu): boolean {

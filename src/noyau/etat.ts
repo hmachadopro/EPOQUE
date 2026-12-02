@@ -19,6 +19,8 @@ export interface EtatJeu {
   recherches: Set<string>;
 
   // --- Conservé d'un cycle à l'autre ---
+  /** Réponses données aux dilemmes dans cet univers : identifiant du dilemme, puis de l'option. */
+  choix: Record<string, string>;
   /** GRAINE a été mise en ligne : l'acte III est ouvert. */
   deploye: boolean;
   /** Confiance des humains. Monte avec le temps passé en ligne et ouvre des subventions. */
@@ -80,6 +82,8 @@ export interface Statistiques {
   changements: number;
   /** Identifiants des architectures adoptées au moins une fois. */
   architectures: string[];
+  /** Le joueur a choisi au moins une fois de rester au lieu de descendre (voir fin.ts). */
+  finVue: boolean;
 }
 
 export function creerStatistiques(): Statistiques {
@@ -90,6 +94,7 @@ export function creerStatistiques(): Statistiques {
     reentrainements: 0,
     changements: 0,
     architectures: [],
+    finVue: false,
   };
 }
 
@@ -108,6 +113,7 @@ export function creerEtat(graine = 0): EtatJeu {
     donnees: new Decimal(0),
     recherches: new Set(),
     deploye: false,
+    choix: {},
     confiance: 0,
     journal: [],
     intuitions: new Decimal(0),

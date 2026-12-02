@@ -1,6 +1,7 @@
 import Decimal from "break_eternity.js";
 import { AMELIORATIONS } from "../contenu/ameliorations";
 import { ARCHITECTURES } from "../contenu/architectures";
+import { DILEMMES } from "../contenu/dilemmes";
 import { generateurParId } from "../contenu/generateurs";
 import { SUCCES } from "../contenu/succes";
 import { THEOREMES } from "../contenu/theoremes";
@@ -17,7 +18,7 @@ import { idJournalValide } from "../noyau/journal";
  * Version du schéma de sauvegarde. À chaque changement de forme :
  * incrémenter, puis ajouter dans MIGRATIONS la fonction qui convertit l'ancienne version.
  */
-export const VERSION = 10;
+export const VERSION = 11;
 
 export interface Sauvegarde {
   version: number;
@@ -48,6 +49,7 @@ export interface Sauvegarde {
   /** Clés : Profondeur de l'univers dévié. */
   deviations: Record<string, number>;
   energie: number;
+  choix: Record<string, string>;
   stats: {
     tempsDeJeu: number;
     clics: number;
@@ -55,6 +57,7 @@ export interface Sauvegarde {
     reentrainements: number;
     changements: number;
     architectures: string[];
+    finVue: boolean;
   };
   succes: string[];
   automates: Record<string, boolean>;
@@ -104,6 +107,16 @@ const MIGRATIONS: Migrations = {
   }),
   // v9 → v10 (version 1.3.0) : Réminiscences et déviations payées en Échos, Énergie de l'acte IV.
   9: (ancienne) => ({ ...ancienne, reminiscences: {}, deviations: {}, energie: 0 }),
+  // v10 → v11 (version 1.4.0) : réponses aux dilemmes, et fin facultative. Les dilemmes dont la Confiance
+  // est déjà atteinte se présenteront l'un après l'autre.
+  10: (ancienne) => ({
+    ...ancienne,
+    choix: {},
+    stats:
+      typeof ancienne.stats === "object" && ancienne.stats !== null
+        ? { ...(ancienne.stats as Brut), finVue: false }
+        : ancienne.stats,
+  }),
 };
 
 /** Les graines tiennent sur 31 bits. */
@@ -160,6 +173,7 @@ export function serialiser(etat: EtatJeu, maintenant: number): Sauvegarde {
     reminiscences: { ...etat.reminiscences },
     deviations: { ...etat.deviations },
     energie: etat.energie,
+    choix: { ...etat.choix },
     stats: {
       tempsDeJeu: etat.stats.tempsDeJeu,
       clics: etat.stats.clics,
@@ -167,6 +181,7 @@ export function serialiser(etat: EtatJeu, maintenant: number): Sauvegarde {
       reentrainements: etat.stats.reentrainements,
       changements: etat.stats.changements,
       architectures: [...etat.stats.architectures],
+      finVue: etat.stats.finVue,
     },
     succes: [...etat.succes],
     automates: { ...etat.automates },
@@ -335,6 +350,18 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
 
   etat.energie = Math.min(lireDuree(brut.energie, "energie"), CAPACITE_ENERGIE);
 
+  const choix = brut.choix;
+  if (typeof choix !== "object" || choix === null || Array.isArray(choix)) {
+    throw new SauvegardeInvalide("Champ « choix » incorrect.");
+  }
+  // Un dilemme ou une réponse retirés du jeu sont ignorés : la question se reposera.
+  for (const dilemme of DILEMMES) {
+    const reponse = (choix as Brut)[dilemme.id];
+    if (reponse === undefined) continue;
+    if (typeof reponse !== "string") throw new SauvegardeInvalide(`Réponse à « ${dilemme.nom} » incorrecte.`);
+    if (dilemme.options.some((option) => option.id === reponse)) etat.choix[dilemme.id] = reponse;
+  }
+
   const stats = brut.stats;
   if (typeof stats !== "object" || stats === null || Array.isArray(stats)) {
     throw new SauvegardeInvalide("Champ « stats » incorrect.");
@@ -347,6 +374,8 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
   etat.stats.changements = lireEntier(s.changements, "stats.changements");
   const adoptees = lireListe(s.architectures, "stats.architectures");
   etat.stats.architectures = ARCHITECTURES.map((a) => a.id).filter((id) => adoptees.includes(id));
+  if (typeof s.finVue !== "boolean") throw new SauvegardeInvalide("Champ « stats.finVue » incorrect.");
+  etat.stats.finVue = s.finVue;
 
   const obtenus = lireListe(brut.succes, "succes");
   for (const succes of SUCCES) {

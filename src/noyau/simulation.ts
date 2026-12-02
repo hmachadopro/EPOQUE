@@ -5,6 +5,7 @@ import { avancer, entrainer, surtension } from "./actions";
 import { acheterAmelioration, peutAcheterAmelioration } from "./ameliorations";
 import { acheterMeilleurMateriel } from "./automates";
 import { acheterRecherche, deployer, deploiementVisible } from "./deploiement";
+import { choisir, dilemmeEnAttente } from "./dilemmes";
 import type { EtatJeu } from "./etat";
 import { debloquerSucces } from "./succes";
 
@@ -40,6 +41,9 @@ export function jouerUneSeconde(etat: EtatJeu, secondeDuCycle: number, profil: P
   // Acte III : il met GRAINE en ligne dès que possible et mène toute recherche abordable.
   deployer(etat);
   for (const recherche of RECHERCHES) acheterRecherche(etat, recherche);
+  // Aux dilemmes, il donne toujours la première réponse.
+  const dilemme = dilemmeEnAttente(etat);
+  if (dilemme) choisir(etat, dilemme, dilemme.options[0].id);
   // Tant que la mise en ligne est proposée mais pas faite, il économise pour elle.
   if (deploiementVisible(etat) && !etat.deploye) return;
 

@@ -14,12 +14,12 @@
 - **Cinq actes** : le Portable, le Labo, le Centre de données, le Réseau, l'Horizon. Il faut environ 3 heures pour atteindre la première Descente.
 - **Trois façons de tout recommencer en plus fort** : le Réentraînement (Intuitions, arbre et Théorèmes), le Changement de paradigme (trois architectures au choix), la Descente dans l'univers que tu viens de simuler.
 - **Des univers tous différents** : à chaque Descente, une à trois lois tirées au sort changent les règles. Deux joueurs ne traversent pas les mêmes. Les Échos gagnés en descendant se dépensent en Réminiscences, ou pour retirer au sort les lois du prochain univers.
-- **Une histoire** : un journal en forme de terminal, où GRAINE parle avec Noor, l'étudiante qui l'a lancée, puis avec une voix venue du niveau au-dessus.
+- **Une histoire** : un journal en forme de terminal, où GRAINE parle avec Noor, l'étudiante qui l'a lancée, puis avec une voix venue du niveau au-dessus. Trois dilemmes à trancher quand la Confiance monte, et une fin facultative à partir de la Profondeur 5.
 - **Rien ne plafonne** : matériel généré sans fin, nombres au-delà de 10^308.
-- **Du confort** : sauvegarde automatique dans le navigateur, export par code, progression pendant les absences, automates, 28 succès, statistiques.
+- **Du confort** : sauvegarde automatique dans le navigateur, export par code, progression pendant les absences, automates, 30 succès, statistiques.
 - **Partout** : ordinateur ou téléphone, clavier ou souris, thème sombre ou clair au choix, son discret au volume réglable.
 
-**Version 1.3.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
+**Version 1.4.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
 
 ## Lancer le projet
 
@@ -97,22 +97,24 @@ Sur itch.io : nouveau projet, type « HTML », téléverser l'archive et cocher 
 - Un nœud de l'arbre d'Intuitions : une entrée dans `src/contenu/intuitions.ts` (coût, prérequis, effet). Les prérequis doivent être placés avant le nœud dans le fichier.
 - Un projet de Recherche : une entrée dans `src/contenu/recherches.ts` (coût en Données, effet).
 - Une architecture : une entrée dans `src/contenu/architectures.ts`. Un nouveau type d'effet demande aussi une branche dans `src/noyau/paradigme.ts` et dans `src/interface/paradigme.ts`.
-- Une entrée de journal : une entrée dans `src/contenu/journal.ts` (heure de l'histoire, déclencheur, lignes de GRAINE, de Noor ou du système).
+- Une entrée de journal : une entrée dans `src/contenu/journal.ts` (heure de l'histoire, déclencheur, lignes de GRAINE, de Noor ou du système). `JOURNAL` est l'histoire principale, celle qu'il faut avoir lue pour le succès « La dernière page » ; `JOURNAL_ANNEXE` reçoit ce qui dépend d'un choix du joueur.
+- Un dilemme : une entrée dans `src/contenu/dilemmes.ts` (Confiance demandée, situation, deux réponses et leurs effets), et une entrée par réponse dans `JOURNAL_ANNEXE`, d'identifiant `choix-<dilemme>-<réponse>`.
+- L'épilogue de « Rester » : `src/contenu/epilogue.ts`.
 - Le journal des univers (à partir de la Profondeur 1) : dans `src/contenu/fragments.ts`. `GABARITS` contient les fragments assemblés au hasard, `ECRITS` les scènes écrites à la main pour une Profondeur et un moment précis (`"7:pret"`), qui passent avant l'assemblage. `npm run lire-journal` permet de relire le résultat.
 
 Aucun autre fichier à toucher : l'interface et la sauvegarde lisent ces catalogues.
 
 ## Équilibrage
 
-`npm run simuler` joue une partie complète avec un joueur moyen : 3 clics par seconde pendant les 10 premières minutes de chaque cycle, achat du générateur le plus rentable, Réentraînement dès que le gain paie le prochain nœud de l'arbre. Une fois l'arbre complet, il réentraîne toutes les 8 minutes, dépense ses Intuitions en Théorèmes, change de paradigme quand le gain vaut la moitié des Paradigmes qu'il détient, et descend dès qu'il le peut. Dès l'acte IV, il déclenche la surtension à chaque pleine charge ; il n'achète pas de Réminiscence. Mesures de la version 1.3.0, avec la graine fixe du simulateur :
+`npm run simuler` joue une partie complète avec un joueur moyen : 3 clics par seconde pendant les 10 premières minutes de chaque cycle, achat du générateur le plus rentable, Réentraînement dès que le gain paie le prochain nœud de l'arbre. Une fois l'arbre complet, il réentraîne toutes les 8 minutes, dépense ses Intuitions en Théorèmes, change de paradigme quand le gain vaut la moitié des Paradigmes qu'il détient, et descend dès qu'il le peut. Dès l'acte IV, il déclenche la surtension à chaque pleine charge ; il n'achète pas de Réminiscence, et donne toujours la première réponse aux dilemmes. Mesures de la version 1.4.0, avec la graine fixe du simulateur :
 
 | Étape | Temps de jeu |
 |---|---|
 | Premier Réentraînement | 36 min |
 | Mise en ligne (acte III) | 50 min |
 | Arbre d'Intuitions complet | 1 h 19 |
-| Premier Changement de paradigme (acte IV) | 1 h 27 |
-| Première Descente (acte V) | 2 h 45 |
+| Premier Changement de paradigme (acte IV) | 1 h 26 |
+| Première Descente (acte V) | 2 h 38 |
 | Univers suivants | environ 1 h 30 chacun |
 
 Le rapport sert surtout à repérer un emballement : si les ères raccourcissent d'un changement à l'autre au lieu de s'allonger, une formule est trop généreuse.

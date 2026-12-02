@@ -42,6 +42,7 @@ function etatExemple() {
     reentrainements: 250,
     changements: 31,
     architectures: ["attention", "diffusion"],
+    finVue: false,
   };
   etat.succes = new Set(["cent-pas", "d-accord"]);
   etat.automates = { materiel: true, arbre: false };

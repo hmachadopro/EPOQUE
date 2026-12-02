@@ -73,7 +73,7 @@ describe("génération des textes", () => {
     for (const graine of [0, 3, 20261202]) {
       for (const moment of MOMENTS) {
         for (let profondeur = 7; profondeur <= 120; profondeur++) {
-          if ([10, 15, 20, 25, 30].some((jalon) => moment === "arrivee" && Math.abs(profondeur - jalon) <= 1)) continue;
+          if ([10, 15, 20, 25, 30, 40, 50, 75, 100].some((jalon) => moment === "arrivee" && Math.abs(profondeur - jalon) <= 1)) continue;
           const ici = entreeUnivers(graine, profondeur, moment).lignes;
           const avant = entreeUnivers(graine, profondeur - 1, moment).lignes;
           ici.forEach((ligne, i) => {

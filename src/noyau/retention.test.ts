@@ -136,6 +136,8 @@ describe("succès", () => {
     etat.journal = JOURNAL.map((entree) => entree.id);
     etat.stats.clics = 10_000;
     etat.materiel.portable = 100;
+    etat.choix = { "la-question": "verite", "l-offre": "refuser", "l-interrupteur": "donner" };
+    etat.stats.finVue = true;
     debloquerSucces(etat);
     const manquants = SUCCES.filter((s) => !etat.succes.has(s.id)).map((s) => s.id);
     expect(manquants).toEqual([]);

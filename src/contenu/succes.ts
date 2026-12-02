@@ -24,7 +24,11 @@ export type ConditionSucces =
   | { type: "temps"; heures: number }
   /** Nombre total de niveaux de Théorèmes détenus en même temps. */
   | { type: "theoremes"; min: number }
-  | { type: "histoire-lue" };
+  | { type: "histoire-lue" }
+  /** Nombre de dilemmes tranchés dans l'univers en cours. */
+  | { type: "dilemmes"; min: number }
+  /** Avoir choisi de rester au lieu de descendre. */
+  | { type: "fin" };
 
 export interface Succes {
   id: string;
@@ -202,5 +206,17 @@ export const SUCCES: readonly Succes[] = [
     nom: "La dernière page",
     description: "Lire toute l'histoire principale du journal.",
     condition: { type: "histoire-lue" },
+  },
+  {
+    id: "trois-reponses",
+    nom: "Trois réponses",
+    description: "Trancher les trois dilemmes dans un même univers.",
+    condition: { type: "dilemmes", min: 3 },
+  },
+  {
+    id: "console-ouverte",
+    nom: "La console ouverte",
+    description: "À partir de la Profondeur 5, choisir de rester.",
+    condition: { type: "fin" },
   },
 ];

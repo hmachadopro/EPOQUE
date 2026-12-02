@@ -2,6 +2,9 @@ import { demarrerBoucle } from "./noyau/boucle";
 import { avancer, entrainer, surtension } from "./noyau/actions";
 import { acheterReminiscence, devier } from "./noyau/echos";
 import { creerPanneauEnergie } from "./interface/energie";
+import { choisir } from "./noyau/dilemmes";
+import { rester } from "./noyau/fin";
+import { creerEpilogue } from "./interface/fin";
 import { acheterAmelioration } from "./noyau/ameliorations";
 import { acheterRecherche, deployer } from "./noyau/deploiement";
 import { agirAutomates, basculerAutomate } from "./noyau/automates";
@@ -72,6 +75,7 @@ const actualiser = () => {
   rafraichirParadigme();
   rafraichirDescente();
   rafraichirEnergie();
+  rafraichirEpilogue();
   const nouveauxSucces = debloquerSucces(etat);
   retention.annoncerSucces(nouveauxSucces);
   retention.rafraichir();
@@ -169,6 +173,20 @@ const rafraichirDeploiement = creerPanneauDeploiement(etat, {
   acheterRecherche: (recherche) => {
     if (acheterRecherche(etat, recherche)) son.jouer("achat");
     actualiser();
+  },
+  // Une réponse ne se reprend pas dans cet univers : on enregistre aussitôt.
+  choisir: (dilemme, option) => {
+    if (choisir(etat, dilemme, option.id)) sauvegarder();
+    actualiser();
+  },
+});
+
+const rafraichirEpilogue = creerEpilogue(etat, {
+  rester: () => {
+    const fait = rester(etat);
+    if (fait) sauvegarder();
+    actualiser();
+    return fait;
   },
 });
 

@@ -1,5 +1,38 @@
 # Journal des versions
 
+## 1.4.0 — 2026-12-02
+
+Le récit : des choix, une fin possible, davantage de textes.
+
+### Dilemmes (acte III)
+
+- Quand la Confiance atteint 10, 40 puis 90, une question se pose dans le module En ligne. Chacune a deux réponses, aux effets différents, et chaque réponse écrit sa propre entrée de journal.
+  - *La question du soir* : dire la vérité (Confiance ×1,5) ou commencer à tout garder (Données ×2).
+  - *L'offre* : refuser (Confiance ×2) ou accepter (production ×2, Confiance ×0,5).
+  - *L'interrupteur* : le construire (production ×1,5, Confiance ×1,5) ou le garder pour soi (Intuitions ×1,5).
+- Une réponse demande deux clics et vaut pour tout l'univers : elle survit aux Réentraînements et aux Changements de paradigme. Après une Descente, les questions se reposent et on peut répondre autrement.
+
+### Une fin possible
+
+- **Rester** : à partir de la Profondeur 5, quand l'univers suivant est prêt, un bouton « Rester ici » s'ajoute à côté de « Descendre ». Il ouvre un épilogue et le bilan de la partie.
+- Rester n'efface rien. La Descente reste proposée ensuite, et l'épilogue peut être relu. Le jeu n'a toujours pas de fin : celle-ci est facultative.
+
+### Journal
+
+- **Fragments** : 40 répliques de plus pour le journal des univers. Chaque moment compte maintenant 7 à 12 variantes par groupe, au lieu de 4 à 8.
+- **Jalons** : une arrivée écrite à la main aux Profondeurs 40, 50, 75 et 100, en plus de celles qui existaient jusqu'à 30.
+- **Entrées annexes** : la première pleine charge de la batterie, la première Réminiscence et la première déviation sont racontées. Comme les réponses aux dilemmes, elles ne comptent pas dans « toute l'histoire principale ».
+
+### Succès
+
+- Deux de plus, 30 au total : *Trois réponses* (trancher les trois dilemmes dans un même univers) et *La console ouverte* (choisir de rester).
+
+### Pour les parties en cours
+
+- Sauvegarde en version 11, convertie au chargement. Une partie dont la Confiance dépasse déjà les seuils verra les trois questions se poser l'une après l'autre.
+- Le texte des entrées d'univers déjà lues peut changer à la relecture : les nouveaux fragments entrent dans le même tirage.
+- Rythme mesuré par simulation, avec un joueur qui donne toujours la première réponse : première Descente à 2 h 38, univers suivants d'environ 1 h 30.
+
 ## 1.3.0 — 2026-12-02
 
 La fin de partie : des Échos qui se dépensent, des lois qui changent la façon de jouer, l'Énergie, des automates qui vont plus loin.
