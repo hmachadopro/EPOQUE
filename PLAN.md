@@ -234,6 +234,8 @@ Le jeu a gagné un système à chaque version. Le but : que chaque mécanique re
 
 **Après les lots, et seulement après** : faire jouer 3 à 5 personnes réelles et noter où elles décrochent ; puis retravailler les dilemmes (des conséquences dans le récit plutôt qu'un multiplicateur à calculer).
 
+**Test avec de vraies personnes : kit prêt le 2026-12-03, test à mener.** Protocole, grille d'observation et questions dans [TEST-JOUEURS.md](TEST-JOUEURS.md). `npm run lire-sauvegarde -- fichier.txt` lit le fichier d'un testeur : où il en est, ce qu'il aurait pu faire, et son rythme face au joueur simulé.
+
 **Bilan visé** : 6 ressources au lieu de 7, 6 lois au lieu de 15, 4 automates au lieu de 5, 6 onglets au lieu de 7, une boutique d'Intuitions au lieu de deux. Première Descente toujours entre 2 h 30 et 3 h simulées.
 
 ### Ce qui reste ouvert

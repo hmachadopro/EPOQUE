@@ -1,5 +1,13 @@
 # Journal des versions
 
+## Non publié
+
+### Outils
+
+- **Kit de test avec de vraies personnes** : protocole, grille et questions dans TEST-JOUEURS.md.
+- `npm run lire-sauvegarde -- fichier.txt` lit la sauvegarde d'un testeur, dit où en est sa partie et ce qu'il aurait pu faire, et compare son rythme à celui du joueur simulé.
+- Le joueur simulé vit dans `outils/partie.ts`, partagé par les deux outils. La sortie de `npm run simuler` ne change pas.
+
 ## 1.9.1 — 2026-12-03
 
 ### Corrigé

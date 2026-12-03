@@ -43,6 +43,7 @@ Le jeu s'ouvre sur `http://localhost:5173`.
 | `npm run preview` | Sert le build de `dist/` en local, pour le vérifier avant publication |
 | `npm run simuler` | Joue une partie complète sans interface et imprime son déroulé |
 | `npm run lire-journal` | Imprime le journal de plusieurs univers, pour relire les textes générés |
+| `npm run lire-sauvegarde -- fichier.txt` | Lit la sauvegarde d'un testeur : où il en est, ce qu'il aurait pu faire, son rythme face au joueur simulé (voir TEST-JOUEURS.md) |
 
 ## Publier
 

@@ -11,3 +11,6 @@ Thumbs.db
 .claude/settings.local.json
 .vscode/
 .idea/
+
+# Sauvegardes et notes brutes des tests avec de vraies personnes (voir TEST-JOUEURS.md)
+test-joueurs/
