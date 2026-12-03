@@ -101,8 +101,7 @@ export function donneesParSeconde(etat: EtatJeu): Decimal {
   }
   return base
     .mul(facteurRecherche(etat, "donnees") * facteurChoix(etat, "donnees"))
-    .mul(multiplicateurTheoremes(etat, "donnees"))
-    .mul(modificateurs(etat).donnees);
+    .mul(multiplicateurTheoremes(etat, "donnees"));
 }
 
 /**
@@ -120,8 +119,7 @@ export function confianceParSeconde(etat: EtatJeu): number {
   return (
     CONFIANCE_PAR_SECONDE *
     facteurRecherche(etat, "confiance") *
-    facteurChoix(etat, "confiance") *
-    modificateurs(etat).confiance
+    facteurChoix(etat, "confiance")
   );
 }
 

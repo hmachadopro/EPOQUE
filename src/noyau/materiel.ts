@@ -15,25 +15,20 @@ export const CROISSANCE_COUT = 1.15;
 
 // --- Coûts ---
 
-// Les fonctions de coût prennent la partie en dernier argument, facultatif : les lois de son univers
-// peuvent changer le prix de base et la croissance. Sans partie, ce sont les prix de la Profondeur 0.
-
-/** Croissance du prix d'un exemplaire au suivant dans l'univers de `etat`. */
-export function croissanceCout(etat?: EtatJeu): number {
-  return CROISSANCE_COUT + (etat ? modificateurs(etat).croissanceCout : 0);
-}
+// Les fonctions de coût prennent la partie en dernier argument, facultatif : une loi de son univers
+// peut changer le prix de base. Sans partie, ce sont les prix de la Profondeur 0.
 
 /** Coût du prochain exemplaire quand on en possède déjà `possedes`. */
 export function coutSuivant(gen: Generateur, possedes: number, etat?: EtatJeu): Decimal {
   const base = new Decimal(gen.coutBase).mul(etat ? modificateurs(etat).coutMateriel : 1);
-  return base.mul(Decimal.pow(croissanceCout(etat), possedes));
+  return base.mul(Decimal.pow(CROISSANCE_COUT, possedes));
 }
 
 /** Coût de `n` exemplaires d'un coup (somme d'une suite géométrique). */
 export function coutLot(gen: Generateur, possedes: number, n: number, etat?: EtatJeu): Decimal {
   // Cas à part : la formule générale ajoute une erreur d'arrondi qui refuserait un achat au prix exact.
   if (n === 1) return coutSuivant(gen, possedes, etat);
-  const croissance = croissanceCout(etat);
+  const croissance = CROISSANCE_COUT;
   return coutSuivant(gen, possedes, etat)
     .mul(Decimal.pow(croissance, n).sub(1))
     .div(croissance - 1);
@@ -43,7 +38,7 @@ export function coutLot(gen: Generateur, possedes: number, n: number, etat?: Eta
 export function maxAchetable(gen: Generateur, possedes: number, calcul: Decimal, etat?: EtatJeu): number {
   const premier = coutSuivant(gen, possedes, etat);
   if (calcul.lt(premier)) return 0;
-  const croissance = croissanceCout(etat);
+  const croissance = CROISSANCE_COUT;
   const estimation = calcul
     .mul(croissance - 1)
     .div(premier)
@@ -123,7 +118,7 @@ export function productionUnitaire(etat: EtatJeu, gen: Generateur): Decimal {
     .mul(multiplicateurTheoremes(etat, "production"))
     // Acte V : Échos et lois de l'univers.
     .mul(multiplicateurEchos(etat))
-    .mul(lois.production * (gen.exigeDeploiement ? lois.horsPlanete : 1) * facteurCycle(etat))
+    .mul(lois.production * facteurCycle(etat))
     .mul(multiplicateurSucces(etat));
 }
 

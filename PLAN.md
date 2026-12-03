@@ -216,14 +216,14 @@ Chaque jalon dure 1 à 3 h et se termine par quelque chose qui tourne.
 
 - [x] **Récit (v1.4.0).** Trois dilemmes liés à la Confiance, à deux réponses chacun. Une fin facultative, « Rester », à partir de la Profondeur 5. 40 fragments de plus, arrivées écrites aux Profondeurs 40, 50, 75 et 100, entrées de journal pour l'Énergie, les Réminiscences et la déviation.
 
-### Dégraissage (proposé le 2026-12-02, lot 1 fait)
+### Dégraissage (proposé le 2026-12-02, lots 1 et 2 faits)
 
 Le jeu a gagné un système à chaque version. Le but : que chaque mécanique restante change la façon de jouer ou fasse avancer le récit. Règle pendant le dégraissage : **aucun nouveau système**. Chaque lot est une version publiée seule, avec `npm run simuler` avant et après.
 
 | Lot | Version | Ce qui part | Ce qui le remplace | Sauvegarde |
 |---|---|---|---|---|
 | 1 ✓ | 1.7.0 | Énergie, surtension, automate Disjoncteur, entrée annexe « batterie-pleine » | Rien : la première Descente passe de 2 h 38 à 2 h 40 simulées, sans compensation. | v12 : champs d'énergie ignorés au chargement |
-| 2 | 1.8.0 | 9 lois sur 15, celles qui ne changent qu'un chiffre | 6 lois gardées. Une seule loi par univers jusqu'à la Profondeur 4, deux ensuite (au lieu de 1 à 3). | Pas de nouveau champ. Les lois des univers en cours sont retirées : à annoncer. |
+| 2 ✓ | 1.8.0 | 9 lois sur 15, celles qui ne changent qu'un chiffre | 6 lois gardées. Une seule loi par univers jusqu'à la Profondeur 4, deux ensuite (au lieu de 1 à 3). | Pas de nouveau champ. Les lois des univers en cours sont retirées : à annoncer. |
 | 3 | 1.9.0 | Le panneau Théorèmes à part | Les 3 Théorèmes deviennent les derniers nœuds de l'arbre, répétables, au même coût | Niveaux repris tels quels |
 | 4 | 1.9.0 | L'onglet Stats | Les statistiques sous les succès, dans un onglet « Bilan » : 6 onglets au lieu de 7 | Aucune |
 

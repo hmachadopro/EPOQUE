@@ -131,7 +131,7 @@ export function creerPanneauPrestige(etat: EtatJeu, actions: ActionsPrestige): (
   const rafraichir = () => {
     const gain = intuitionsAGagner(etat);
     const dejaPrestige = etat.reentrainements > 0 || etat.intuitionsTotales.gt(0);
-    montrer(section, dejaPrestige || etat.calculTotal.gte(seuilReentrainement(etat) * PART_ANNONCE));
+    montrer(section, dejaPrestige || etat.calculTotal.gte(seuilReentrainement() * PART_ANNONCE));
     if (section.hidden) return;
 
     const possible = gain.gte(1);

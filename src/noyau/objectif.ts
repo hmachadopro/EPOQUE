@@ -46,7 +46,7 @@ function candidats(etat: EtatJeu): Candidat[] {
     liste.push({ libelle: gen.nom, manque: manque(coutSuivant(gen, 0, etat), etat.calcul) });
   }
   // La prochaine Intuition, une fois le Réentraînement en vue. Elle se compte en Calcul cumulé.
-  const enVue = etat.reentrainements > 0 || etat.calculTotal.gte(seuilReentrainement(etat) * PART_REENTRAINEMENT);
+  const enVue = etat.reentrainements > 0 || etat.calculTotal.gte(seuilReentrainement() * PART_REENTRAINEMENT);
   if (enVue) {
     const gain = intuitionsAGagner(etat);
     liste.push({

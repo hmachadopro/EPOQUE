@@ -29,6 +29,7 @@ import { jouerUneSeconde } from "../src/noyau/simulation";
 //   HEURES=200          durée de jeu maximale (40 par défaut)
 //   REMINISCENCES=1     le joueur dépense ses Échos en Réminiscences après chaque Descente
 //   RESUME=1            n'imprime que les Descentes
+//   GRAINE=123          graine de la partie, qui décide des lois de chaque univers (20261202 par défaut)
 declare const process: { env: Record<string, string | undefined> };
 const DUREE_MAX = Number(process.env.HEURES ?? 40) * 3600;
 const CYCLE_SANS_ARBRE_S = 8 * 60;
@@ -45,7 +46,7 @@ function duree(secondes: number): string {
 }
 
 // Graine fixe : le rapport est le même d'une exécution à l'autre.
-const etat = creerEtat(20261202);
+const etat = creerEtat(Number(process.env.GRAINE ?? 20261202));
 const lignes: string[] = [];
 const noter = (t: number, texte: string) => {
   const ligne = `${duree(t)}  ${texte}`;

@@ -17,14 +17,14 @@ const PLAFOND_HORS_LIGNE_BASE_S = 8 * 3600;
 
 // --- Réentraînement ---
 
-/** Calcul cumulé demandé pour la première Intuition dans l'univers de `etat` (une loi peut le relever). */
-export function seuilReentrainement(etat: EtatJeu): number {
-  return SEUIL_REENTRAINEMENT * modificateurs(etat).seuilReentrainement;
+/** Calcul cumulé demandé pour la première Intuition. */
+export function seuilReentrainement(): number {
+  return SEUIL_REENTRAINEMENT;
 }
 
-/** Bonus sur les Intuitions gagnées : Recherche (Distillation), architecture (Diffusion), loi de l'univers. */
+/** Bonus sur les Intuitions gagnées : Recherche (Distillation), architecture (Diffusion). */
 function bonusIntuitions(etat: EtatJeu): Decimal {
-  return multiplicateurIntuitionsParadigme(etat).mul(multiplicateurIntuitions(etat) * modificateurs(etat).intuitions);
+  return multiplicateurIntuitionsParadigme(etat).mul(multiplicateurIntuitions(etat));
 }
 
 /**
@@ -32,13 +32,13 @@ function bonusIntuitions(etat: EtatJeu): Decimal {
  * Le bonus de Recherche est perdu avec le cycle : il compte pour ce Réentraînement-ci.
  */
 export function intuitionsAGagner(etat: EtatJeu): Decimal {
-  return etat.calculTotal.div(seuilReentrainement(etat)).sqrt().mul(bonusIntuitions(etat)).floor();
+  return etat.calculTotal.div(seuilReentrainement()).sqrt().mul(bonusIntuitions(etat)).floor();
 }
 
 /** Calcul cumulé à atteindre pour gagner une Intuition de plus. */
 export function calculPourProchaineIntuition(etat: EtatJeu): Decimal {
   const racine = intuitionsAGagner(etat).add(1).div(bonusIntuitions(etat));
-  return racine.mul(racine).mul(seuilReentrainement(etat));
+  return racine.mul(racine).mul(seuilReentrainement());
 }
 
 export function peutReentrainer(etat: EtatJeu): boolean {

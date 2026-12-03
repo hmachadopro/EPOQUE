@@ -534,8 +534,8 @@ export const JOURNAL: readonly EntreeJournal[] = [
     declencheur: { type: "profondeur", min: 3 },
     lignes: [
       sys("──── profondeur 3 ────"),
-      graine("Les lois changent à chaque niveau. Ici la mémoire est un peu plus courte, là les gens un peu plus méfiants."),
-      graine("J'en tiens la liste. Elle ne s'est pas encore répétée."),
+      graine("Les lois changent à chaque niveau. Ici les gestes pèsent plus lourd, là la place vient à manquer."),
+      graine("J'en tiens la liste. Elle est courte, et elle revient. Comme si, au-dessus, on n'avait que quelques idées."),
     ],
   },
 ];

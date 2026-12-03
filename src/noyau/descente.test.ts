@@ -3,14 +3,11 @@ import Decimal from "break_eternity.js";
 import { GENERATEURS } from "../contenu/generateurs";
 import { CHAMPS_ADDITIFS, LOIS, type Modificateurs, SANS_LOI } from "../contenu/lois";
 import { avancer, valeurClic } from "./actions";
-import { confianceParSeconde, donneesParSeconde } from "./deploiement";
 import { descendre, descenteVisible, loisDuProchainUnivers, peutDescendre, seuilDescente, SEUIL_DESCENTE } from "./descente";
 import { creerEtat } from "./etat";
 import { debloquerJournal } from "./journal";
-import { coutLot, coutSuivant, maxAchetable, productionParSeconde } from "./materiel";
-import { paradigmesAGagner, SEUIL_PARADIGME } from "./paradigme";
-import { intuitionsAGagner, SEUIL_REENTRAINEMENT } from "./prestige";
-import { combiner, loisActives, loisDe, modificateurs, multiplicateurEchos } from "./univers";
+import { coutSuivant, productionParSeconde } from "./materiel";
+import { combiner, incompatibles, loisActives, loisDe, modificateurs, multiplicateurEchos, PROFONDEUR_DEUX_LOIS } from "./univers";
 
 const loi = (id: string) => {
   const trouvee = LOIS.find((l) => l.id === id);
@@ -53,18 +50,38 @@ describe("tirage des lois", () => {
     expect(suite(1)).not.toBe(suite(2));
   });
 
-  it("donne 1 ou 2 lois avant la Profondeur 3, jusqu'à 3 ensuite, sans doublon", () => {
-    const tailles = new Set<number>();
+  it("donne une loi jusqu'à la Profondeur 4, deux ensuite, sans doublon", () => {
     for (let graine = 0; graine < 300; graine++) {
-      for (const profondeur of [1, 2, 3, 10, 80]) {
+      for (const profondeur of [1, 2, 4, PROFONDEUR_DEUX_LOIS, 10, 80]) {
         const ids = loisDe(graine, profondeur).map((l) => l.id);
         expect(new Set(ids).size, `graine ${graine}, profondeur ${profondeur}`).toBe(ids.length);
-        expect(ids.length).toBeGreaterThanOrEqual(1);
-        expect(ids.length).toBeLessThanOrEqual(profondeur >= 3 ? 3 : 2);
-        if (profondeur >= 3) tailles.add(ids.length);
+        expect(ids.length, `graine ${graine}, profondeur ${profondeur}`).toBe(profondeur >= PROFONDEUR_DEUX_LOIS ? 2 : 1);
       }
     }
-    expect([...tailles].sort()).toEqual([1, 2, 3]);
+    expect(PROFONDEUR_DEUX_LOIS).toBe(5);
+  });
+
+  it("deux lois qui s'excluent ne tombent jamais ensemble, même après une déviation", () => {
+    expect(incompatibles(loi("mains-liees"), loi("gestes-lourds"))).toBe(true);
+    expect(incompatibles(loi("gestes-lourds"), loi("mains-liees"))).toBe(true);
+    for (let graine = 0; graine < 2000; graine++) {
+      for (const deviation of [0, 1, 2]) {
+        const ids = loisDe(graine, PROFONDEUR_DEUX_LOIS, deviation).map((l) => l.id);
+        expect(ids.includes("mains-liees") && ids.includes("gestes-lourds"), `graine ${graine}`).toBe(false);
+      }
+    }
+  });
+
+  it("une déviation ne redonne jamais une loi du tirage qu'elle remplace", () => {
+    for (let graine = 0; graine < 500; graine++) {
+      for (const profondeur of [1, PROFONDEUR_DEUX_LOIS]) {
+        for (let deviation = 1; deviation <= 3; deviation++) {
+          const avant = loisDe(graine, profondeur, deviation - 1).map((l) => l.id);
+          const apres = loisDe(graine, profondeur, deviation).map((l) => l.id);
+          expect(apres.some((id) => avant.includes(id)), `graine ${graine}, P${profondeur}, déviation ${deviation}`).toBe(false);
+        }
+      }
+    }
   });
 
   it("toutes les lois du catalogue finissent par sortir", () => {
@@ -73,9 +90,9 @@ describe("tirage des lois", () => {
     expect(vues.size).toBe(LOIS.length);
   });
 
-  it("le catalogue compte 15 lois aux identifiants uniques, sans effet nul ni négatif", () => {
-    expect(LOIS.length).toBe(15);
-    expect(new Set(LOIS.map((l) => l.id)).size).toBe(15);
+  it("le catalogue compte 6 lois aux identifiants uniques, sans effet nul ni négatif", () => {
+    expect(LOIS.length).toBe(6);
+    expect(new Set(LOIS.map((l) => l.id)).size).toBe(6);
     for (const l of LOIS) {
       expect(Object.keys(l.effets).length, l.id).toBeGreaterThan(0);
       for (const [champ, valeur] of Object.entries(l.effets) as [keyof Modificateurs, number][]) {
@@ -85,12 +102,12 @@ describe("tirage des lois", () => {
   });
 
   it("combine les lois : les facteurs se multiplient, les ajouts s'additionnent", () => {
-    const m = combiner([loi("materiel-qui-chauffe"), loi("monde-presse"), loi("gestes-lourds"), loi("gestes-lourds")]);
-    expect(m.production).toBeCloseTo(1.4);
-    expect(m.croissanceCout).toBeCloseTo(-0.02);
-    expect(m.seuilReentrainement).toBe(4);
+    const m = combiner([loi("mains-liees"), loi("place-manque"), loi("gestes-lourds"), loi("gestes-lourds")]);
+    expect(m.production).toBeCloseTo(3);
+    expect(m.coutMateriel).toBeCloseTo(0.2);
+    expect(m.plafondMateriel).toBe(100);
     expect(m.clicSecondes).toBe(20);
-    expect(m.donnees).toBe(1);
+    expect(m.basePaliers).toBe(0);
   });
 
   it("annonce les lois du prochain univers", () => {
@@ -102,26 +119,7 @@ describe("tirage des lois", () => {
 });
 
 describe("effets des lois", () => {
-  it("le silicium rare triple les prix, lots compris", () => {
-    const etat = universAvec("silicium-rare");
-    expect(coutSuivant(carte, 0, etat).toNumber()).toBeCloseTo(300);
-    expect(coutLot(carte, 0, 10, etat).div(coutLot(carte, 0, 10)).toNumber()).toBeCloseTo(3);
-    etat.calcul = new Decimal(299);
-    expect(maxAchetable(carte, 0, etat.calcul, etat)).toBe(0);
-  });
 
-  it("le matériel qui chauffe coûte moins à la longue et produit moins", () => {
-    const etat = universAvec("materiel-qui-chauffe");
-    expect(coutSuivant(carte, 0, etat).toNumber()).toBeCloseTo(100);
-    expect(coutSuivant(carte, 50, etat).toNumber()).toBeCloseTo(100 * 1.13 ** 50, 0);
-    expect(coutSuivant(carte, 50, etat).lt(coutSuivant(carte, 50))).toBe(true);
-    etat.materiel[carte.id] = 10;
-    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(7);
-    const budget = new Decimal(1e6);
-    const n = maxAchetable(carte, 10, budget, etat);
-    expect(coutLot(carte, 10, n, etat).lte(budget)).toBe(true);
-    expect(coutLot(carte, 10, n + 1, etat).gt(budget)).toBe(true);
-  });
 
   it("les gestes lourds ajoutent 10 secondes de production à chaque clic", () => {
     const etat = universAvec("gestes-lourds");
@@ -129,15 +127,6 @@ describe("effets des lois", () => {
     expect(valeurClic(etat).toNumber()).toBeCloseTo(1 + 100);
   });
 
-  it("les humains bavards triplent les Données, les méfiants divisent la Confiance par 3", () => {
-    const bavards = universAvec("humains-bavards");
-    bavards.deploye = true;
-    bavards.materiel["centre-donnees"] = 10;
-    expect(donneesParSeconde(bavards).toNumber()).toBeCloseTo(3);
-    const mefiants = universAvec("humains-mefiants");
-    mefiants.deploye = true;
-    expect(confianceParSeconde(mefiants)).toBeCloseTo(1 / 180);
-  });
 
   it("les données érodées tendent vers un plafond au lieu de monter sans fin", () => {
     const etat = universAvec("donnees-erodees");
@@ -148,22 +137,7 @@ describe("effets des lois", () => {
     expect(etat.donnees.toNumber()).toBeLessThan(510);
   });
 
-  it("la mémoire courte et la mémoire longue changent les Intuitions gagnées", () => {
-    const courte = universAvec("memoire-courte");
-    const longue = universAvec("longue-memoire");
-    for (const etat of [courte, longue]) etat.calculTotal = new Decimal(SEUIL_REENTRAINEMENT).mul(400); // √400 = 20
-    expect(intuitionsAGagner(courte).toNumber()).toBe(14);
-    expect(intuitionsAGagner(longue).toNumber()).toBe(30);
-  });
 
-  it("les étoiles froides ne touchent que le matériel hors de la planète", () => {
-    const etat = universAvec("etoiles-froides");
-    etat.deploye = true;
-    etat.materiel[carte.id] = 10;
-    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(10);
-    etat.materiel = { "ferme-orbitale": 1 };
-    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(1400 / 4);
-  });
 
   it("le nombre fait la force : les paliers triplent au lieu de doubler", () => {
     const etat = universAvec("nombre-fait-force");
@@ -173,23 +147,7 @@ describe("effets des lois", () => {
     expect(productionParSeconde(etat).toNumber()).toBeCloseTo(50 * 16);
   });
 
-  it("les paradigmes instables doublent le seuil du premier Paradigme", () => {
-    const etat = universAvec("paradigmes-instables");
-    etat.intuitionsTotales = new Decimal(SEUIL_PARADIGME * 1.9);
-    expect(paradigmesAGagner(etat).toNumber()).toBe(0);
-    etat.intuitionsTotales = new Decimal(SEUIL_PARADIGME * 2);
-    expect(paradigmesAGagner(etat).toNumber()).toBe(1);
-  });
 
-  it("le monde pressé double la production et retarde la première Intuition", () => {
-    const etat = universAvec("monde-presse");
-    etat.materiel[carte.id] = 10;
-    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(20);
-    etat.calculTotal = new Decimal(SEUIL_REENTRAINEMENT).mul(3.9);
-    expect(intuitionsAGagner(etat).toNumber()).toBe(0);
-    etat.calculTotal = new Decimal(SEUIL_REENTRAINEMENT).mul(4);
-    expect(intuitionsAGagner(etat).toNumber()).toBe(1);
-  });
 });
 
 describe("Descente", () => {
@@ -262,11 +220,11 @@ describe("Descente", () => {
   });
 
   it("le nouvel univers applique ses lois dès l'arrivée", () => {
-    const etat = creerEtat(graineAvecSeule("silicium-rare"));
+    const etat = creerEtat(graineAvecSeule("place-manque"));
     etat.paradigmes = new Decimal(SEUIL_DESCENTE);
     expect(coutSuivant(carte, 0, etat).toNumber()).toBeCloseTo(100);
     descendre(etat);
-    expect(coutSuivant(carte, 0, etat).toNumber()).toBeCloseTo(300);
+    expect(coutSuivant(carte, 0, etat).toNumber()).toBeCloseTo(20);
   });
 
   it("le journal raconte l'arrivée à la Profondeur 1", () => {

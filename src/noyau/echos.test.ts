@@ -130,8 +130,8 @@ describe("déviation", () => {
       expect(ids(loisActives(etat)), `graine ${graine}`).toBe(ici);
       if (ids(loisDuProchainUnivers(etat)) !== annoncees) changees++;
     }
-    // Un nouveau tirage peut retomber sur les mêmes lois, mais c'est rare.
-    expect(changees).toBeGreaterThan(30);
+    // Le nouveau tirage écarte les lois annoncées : l'Écho dépensé change toujours quelque chose.
+    expect(changees).toBe(40);
   });
 
   it("on arrive bien dans l'univers annoncé après la déviation", () => {

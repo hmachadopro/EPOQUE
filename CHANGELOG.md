@@ -1,5 +1,28 @@
 # Journal des versions
 
+## 1.8.0 — 2026-12-03
+
+Moins, mais mieux : deuxième lot du dégraissage.
+
+### Lois des univers
+
+- **Six lois au lieu de quinze.** Restent celles qui changent une habitude de jeu : *Les mains sont liées*, *Les débuts sont vifs*, *La place manque*, *Les gestes pèsent*, *Le nombre fait la force* et *Les données s'érodent*.
+- Retirées, parce qu'elles ne faisaient que bouger un chiffre : *Le matériel chauffe*, *Le silicium est rare*, *Les humains se méfient*, *Les humains parlent beaucoup*, *La mémoire est courte*, *La mémoire est longue*, *Les étoiles sont froides*, *Les paradigmes tiennent mal* et *Le monde est pressé*.
+- **Une loi par univers** jusqu'à la Profondeur 4, **deux** à partir de la Profondeur 5 (au lieu de une à trois). Chaque loi se remarque.
+- *Les mains sont liées* et *Les gestes pèsent* ne tombent plus ensemble : la première annulait la seconde.
+
+### Déviation
+
+- Retirer au sort les lois du prochain univers donne maintenant toujours d'autres lois. Avant, le nouveau tirage pouvait redonner les mêmes, et l'Écho était dépensé pour rien.
+
+### Rythme
+
+- Mesuré par simulation, un univers par loi : de 59 min (*Les gestes pèsent*) à 1 h 50 (*Les données s'érodent*). Aucune loi ne bloque la partie. Première Descente inchangée (2 h 40).
+
+### Pour les parties en cours
+
+- **Les lois sont tirées à nouveau** : une partie déjà descendue voit changer les lois de son univers en cours et de ceux à venir, comme à la 1.3.0. Rien d'autre ne change, la sauvegarde reste en version 12.
+
 ## 1.7.0 — 2026-12-02
 
 Moins, mais mieux : premier lot du dégraissage.

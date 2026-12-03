@@ -1,7 +1,6 @@
 import Decimal from "break_eternity.js";
 import { type Architecture, ARCHITECTURES } from "../contenu/architectures";
 import type { EtatJeu } from "./etat";
-import { modificateurs } from "./univers";
 
 /**
  * Acte IV : le Changement de paradigme, deuxième prestige.
@@ -33,24 +32,24 @@ export function architectureActive(etat: EtatJeu): Architecture | undefined {
  * laissait les Paradigmes s'emballer d'ère en ère.
  */
 export function paradigmesAGagner(etat: EtatJeu): Decimal {
-  const seuil = seuilParadigme(etat);
+  const seuil = seuilParadigme();
   if (etat.intuitionsTotales.lt(seuil)) return new Decimal(0);
   // Le petit décalage absorbe l'erreur d'arrondi du logarithme sur les puissances de 2 exactes.
   return etat.intuitionsTotales.div(seuil).log(2).add(1e-9).floor().add(1);
 }
 
-/** Intuitions demandées pour le premier Paradigme dans l'univers de `etat` (une loi peut les relever). */
-export function seuilParadigme(etat: EtatJeu): number {
-  return SEUIL_PARADIGME * modificateurs(etat).seuilParadigme;
+/** Intuitions demandées pour le premier Paradigme. */
+export function seuilParadigme(): number {
+  return SEUIL_PARADIGME;
 }
 
 /** Intuitions de l'ère à atteindre pour gagner un Paradigme de plus. */
 export function intuitionsPourProchainParadigme(etat: EtatJeu): Decimal {
-  return Decimal.pow(2, paradigmesAGagner(etat)).mul(seuilParadigme(etat)).round();
+  return Decimal.pow(2, paradigmesAGagner(etat)).mul(seuilParadigme()).round();
 }
 
 export function paradigmeVisible(etat: EtatJeu): boolean {
-  return etat.changements > 0 || etat.intuitionsTotales.gte(seuilParadigme(etat) * PART_ANNONCE);
+  return etat.changements > 0 || etat.intuitionsTotales.gte(seuilParadigme() * PART_ANNONCE);
 }
 
 export function peutChangerDeParadigme(etat: EtatJeu): boolean {

@@ -13,13 +13,13 @@
 
 - **Cinq actes** : le Portable, le Labo, le Centre de données, le Réseau, l'Horizon. Il faut environ 3 heures pour atteindre la première Descente.
 - **Trois façons de tout recommencer en plus fort** : le Réentraînement (Intuitions, arbre et Théorèmes), le Changement de paradigme (trois architectures au choix), la Descente dans l'univers que tu viens de simuler.
-- **Des univers tous différents** : à chaque Descente, une à trois lois tirées au sort changent les règles. Deux joueurs ne traversent pas les mêmes. Les Échos gagnés en descendant se dépensent en Réminiscences, ou pour retirer au sort les lois du prochain univers.
+- **Des univers tous différents** : à chaque Descente, une loi tirée au sort parmi six change la façon de jouer (deux lois à partir de la Profondeur 5). Deux joueurs ne traversent pas les mêmes. Les Échos gagnés en descendant se dépensent en Réminiscences, ou pour retirer au sort les lois du prochain univers.
 - **Une histoire** : un journal en forme de terminal, où GRAINE parle avec Noor, l'étudiante qui l'a lancée, puis avec une voix venue du niveau au-dessus. Trois dilemmes à trancher quand la Confiance monte, et une fin facultative à partir de la Profondeur 5.
 - **Rien ne plafonne** : matériel généré sans fin, nombres au-delà de 10^308.
 - **Du confort** : boutons « Tout acheter » (touche A pour le matériel), sauvegarde automatique dans le navigateur, export par code ou par fichier, installation sur l'écran d'accueil et jeu sans réseau, progression pendant les absences, automates, 30 succès, statistiques.
 - **Partout** : ordinateur ou téléphone, clavier ou souris, thème sombre ou clair au choix, son discret au volume réglable.
 
-**Version 1.7.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
+**Version 1.8.0.** Le cahier des charges et les jalons sont dans [PLAN.md](PLAN.md), les changements de chaque version dans [CHANGELOG.md](CHANGELOG.md). Le reste de cette page s'adresse à qui veut modifier le jeu.
 
 ## Lancer le projet
 
@@ -116,10 +116,8 @@ Aucun autre fichier à toucher : l'interface et la sauvegarde lisent ces catalog
 | Premier Changement de paradigme (acte IV) | 1 h 26 |
 | Première Descente (acte V) | 2 h 40 |
 | Univers 2 à 4 | environ 1 h 30 chacun |
-| Univers 5 et 6 | environ 1 h 38 chacun (mesure de la 1.5.0, avec l'Énergie) |
-| Univers 7 (trois lois dures) | 2 h 41 (mesure de la 1.5.0, avec l'Énergie) |
 
-La simulation s'arrête par défaut à la Profondeur 4. Pour aller plus loin, quatre variables d'environnement : `PROFONDEUR` (Profondeur à atteindre), `HEURES` (durée de jeu maximale, 40 par défaut), `REMINISCENCES=1` (le joueur dépense ses Échos après chaque Descente) et `RESUME=1` (n'imprime que les Descentes, au fil de l'eau). Compter une minute de calcul pour les 7 premières heures de jeu, et nettement plus ensuite. La mesure avec Réminiscences n'a pas encore été faite.
+La simulation s'arrête par défaut à la Profondeur 4. Pour aller plus loin, cinq variables d'environnement : `PROFONDEUR` (Profondeur à atteindre), `HEURES` (durée de jeu maximale, 40 par défaut), `REMINISCENCES=1` (le joueur dépense ses Échos après chaque Descente), `RESUME=1` (n'imprime que les Descentes, au fil de l'eau) et `GRAINE` (graine de la partie, qui décide des lois de chaque univers, 20261202 par défaut). Compter une minute de calcul pour les 7 premières heures de jeu, et nettement plus ensuite. La mesure avec Réminiscences n'a pas encore été faite.
 
 Le rapport sert surtout à repérer un emballement : si les ères raccourcissent d'un changement à l'autre au lieu de s'allonger, une formule est trop généreuse.
 

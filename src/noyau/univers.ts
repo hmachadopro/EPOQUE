@@ -26,25 +26,35 @@ export function graineUnivers(graine: number, profondeur: number): number {
   return (Math.imul(graine | 0, 0x9e3779b1) ^ Math.imul(profondeur + 1, 0x85ebca6b)) >>> 0;
 }
 
+/** À partir de cette Profondeur, chaque univers a deux lois au lieu d'une. */
+export const PROFONDEUR_DEUX_LOIS = 5;
+
 /**
- * Les lois de l'univers de Profondeur `profondeur` : aucune à la Profondeur 0, une ou deux ensuite,
- * et jusqu'à trois à partir de la Profondeur 3. Jamais deux fois la même dans un univers.
- * `deviation` compte les fois où le joueur a payé un Écho pour retirer ces lois : chaque valeur donne un autre tirage.
+ * Les lois de l'univers de Profondeur `profondeur` : aucune à la Profondeur 0, une seule jusqu'à
+ * la Profondeur 4, deux à partir de la Profondeur 5. Jamais deux fois la même dans un univers,
+ * ni deux lois qui s'excluent (voir `exclut`).
+ * `deviation` compte les fois où le joueur a payé un Écho pour retirer ces lois : chaque tirage écarte
+ * les lois du tirage précédent, pour que l'Écho dépensé change toujours quelque chose.
  */
 export function loisDe(graine: number, profondeur: number, deviation = 0): Loi[] {
   if (profondeur <= 0) return [];
   const hasard = aleatoire((graineUnivers(graine, profondeur) ^ Math.imul(deviation, 0x27d4eb2f)) >>> 0);
-  let nombre = 1;
-  if (hasard() < 0.5) nombre++;
-  if (profondeur >= 3 && hasard() < 0.5) nombre++;
+  const nombre = profondeur >= PROFONDEUR_DEUX_LOIS ? 2 : 1;
 
-  const restantes = [...LOIS];
+  const precedentes = deviation > 0 ? loisDe(graine, profondeur, deviation - 1).map((loi) => loi.id) : [];
+  let restantes = LOIS.filter((loi) => !precedentes.includes(loi.id));
   const tirees: Loi[] = [];
   for (let i = 0; i < nombre && restantes.length > 0; i++) {
     const [loi] = restantes.splice(Math.floor(hasard() * restantes.length), 1);
     tirees.push(loi);
+    restantes = restantes.filter((autre) => !incompatibles(loi, autre));
   }
   return tirees;
+}
+
+/** Vrai si les deux lois ne peuvent pas tomber dans le même univers. */
+export function incompatibles(a: Loi, b: Loi): boolean {
+  return (a.exclut ?? []).includes(b.id) || (b.exclut ?? []).includes(a.id);
 }
 
 /** Combine les effets de plusieurs lois : les facteurs se multiplient, les ajouts s'additionnent. */
