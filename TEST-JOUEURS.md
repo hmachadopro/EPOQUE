@@ -113,7 +113,7 @@ Personne ne chronomètre : cocher ce que dit l'outil du § 4, et demander au tes
 | 15 | Premier dilemme (Confiance 10) | 1:00:12 | | As-tu choisi selon l'histoire ou selon les chiffres ? Qu'as-tu compris de « une réponse par univers » ? |
 | 16 | Premier automate (Intendante, au 5e Réentraînement) | 1:14:04 | | L'as-tu vu (onglet Amélio.) ? Allumé ? |
 | 17 | Le panneau **Changement de paradigme** apparaît | 1:17:58 | | Savais-tu quoi faire pour atteindre 40 Intuitions dans l'ère ? |
-| 18 | Les **Théorèmes** apparaissent sous l'arbre | 1:17:58 | | Les as-tu vus ? Achetés ? Aucune pastille ne les signale. |
+| 18 | Les **Théorèmes** apparaissent sous l'arbre | 1:17:58 | | Les as-tu vus ? Achetés ? |
 | 19 | Premier Changement de paradigme | 1:25:58 | | As-tu choisi l'architecture ou laissé celle par défaut ? |
 | 20 | Première Descente | 2:40:04 | | Qu'as-tu pensé perdre et garder ? As-tu dépensé ton Écho ? |
 
@@ -143,7 +143,6 @@ Ce sont des **hypothèses**, tirées d'une lecture du jeu et du simulateur. L'ob
 **Premier Réentraînement (21 à 50 min)**
 - Le panneau apparaît 15 minutes avant d'être utilisable, et il dit ce qu'on perd sans dire ce qu'on gagne. L'arbre reste caché jusque-là.
 - La confirmation en deux clics change seulement le texte du bouton pendant 4 s : clic unique sans suite, ou double-clic par réflexe.
-- Juste après, la ligne « Prochain » affiche « une première Intuition dans 35 j 17 h ». Le libellé et la durée sont faux à ce moment.
 - Le deuxième cycle rejoue le premier pendant environ 14 min sans nouveau texte.
 
 **Mise en ligne et dilemmes (47 min à 1 h 30)**
@@ -154,7 +153,7 @@ Ce sont des **hypothèses**, tirées d'une lecture du jeu et du simulateur. L'ob
 
 **Au-delà (pour les testeurs qui continuent seuls)**
 - Les automates sont débloqués mais éteints, dans l'onglet Amélio. et non Prestige.
-- Les Théorèmes n'allument aucune pastille.
+- Les Théorèmes sont signalés par une pastille seulement tant qu'aucun n'est acheté dans l'ère : les rachète-t-il après chaque Changement de paradigme ?
 - La première Descente apporte cinq mots nouveaux d'un coup : Écho, Réminiscence, loi, Profondeur, déviation.
 - La dernière ère avant chaque Descente, sans texte ni nouveau Paradigme, s'allonge : 24, 32, 32, puis 40 minutes.
 

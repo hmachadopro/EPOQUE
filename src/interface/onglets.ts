@@ -23,6 +23,8 @@ const ATTENTION: Record<string, string> = {
   prestige:
     "#reentrainer:not([aria-disabled='true']), #changer-paradigme:not([aria-disabled='true']), " +
     "#descendre:not([aria-disabled='true']), #liste-arbre .carte:not(.acquis):not(.theoreme):not([aria-disabled='true']), " +
+    // Un Théorème est répétable : la pastille ne le signale que tant qu'aucun n'a été acheté dans l'ère.
+    "#liste-arbre .carte.theoreme.a-decouvrir:not([aria-disabled='true']), " +
     "#liste-reminiscences .carte:not(.acquis):not([aria-disabled='true'])",
 };
 

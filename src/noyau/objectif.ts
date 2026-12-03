@@ -5,7 +5,7 @@ import { meilleurMateriel } from "./automates";
 import { generateursEnJeu } from "./catalogue";
 import { type EtatJeu, quantite } from "./etat";
 import { coutSuivant, estVisible, productionParSeconde } from "./materiel";
-import { calculPourProchaineIntuition, intuitionsAGagner, seuilReentrainement } from "./prestige";
+import { calculPourProchaineIntuition, intuitionsAGagner } from "./prestige";
 
 /**
  * Le prochain objectif : ce que le joueur peut viser de plus proche.
@@ -22,8 +22,8 @@ export interface Objectif {
   manque: Decimal;
 }
 
-/** Le Réentraînement devient un objectif affiché quand le cycle a fait ce chemin vers le seuil. */
-const PART_REENTRAINEMENT = 0.1;
+/** La prochaine Intuition devient l'objectif affiché quand le cycle a fait ce chemin vers elle. */
+const PART_INTUITION = 0.1;
 
 interface Candidat {
   libelle: string;
@@ -45,13 +45,20 @@ function candidats(etat: EtatJeu): Candidat[] {
     if (quantite(etat, gen.id) > 0 || !estVisible(etat, gen)) continue;
     liste.push({ libelle: gen.nom, manque: manque(coutSuivant(gen, 0, etat), etat.calcul) });
   }
-  // La prochaine Intuition, une fois le Réentraînement en vue. Elle se compte en Calcul cumulé.
-  const enVue = etat.reentrainements > 0 || etat.calculTotal.gte(seuilReentrainement() * PART_REENTRAINEMENT);
-  if (enVue) {
+  // La prochaine Intuition, une fois en vue dans ce cycle. Elle se compte en Calcul cumulé.
+  // Au début d'un cycle, elle est encore loin : la viser afficherait des jours d'attente.
+  // Au-delà de 1e40 environ, la cible n'est plus distincte du Calcul cumulé (précision des grands
+  // nombres) : elle paraîtrait prête en permanence et cacherait tout le reste. On l'écarte alors.
+  const cible = calculPourProchaineIntuition(etat);
+  if (cible.gt(etat.calculTotal) && etat.calculTotal.gte(cible.mul(PART_INTUITION))) {
     const gain = intuitionsAGagner(etat);
     liste.push({
-      libelle: gain.gte(1) ? "une Intuition de plus" : "une première Intuition",
-      manque: manque(calculPourProchaineIntuition(etat), etat.calculTotal),
+      libelle: gain.gte(1)
+        ? "une Intuition de plus"
+        : etat.reentrainements === 0
+          ? "une première Intuition"
+          : "l'Intuition de ce cycle",
+      manque: manque(cible, etat.calculTotal),
     });
   }
   return liste;

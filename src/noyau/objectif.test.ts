@@ -70,6 +70,28 @@ describe("prochain objectif", () => {
     expect(prochainObjectif(etat)?.libelle).toBe("une Intuition de plus");
   });
 
+  it("au début d'un cycle suivant, ne vise pas encore l'Intuition, trop loin", () => {
+    // Juste après un Réentraînement : rien à acheter de neuf, et l'Intuition demande encore tout le cycle.
+    const etat = creerEtat();
+    etat.reentrainements = 1;
+    etat.calculTotal = new Decimal(0);
+    expect(prochainObjectif(etat)).toBeNull();
+    etat.materiel = { portable: 1 };
+    etat.calculTotal = new Decimal(5);
+    expect(prochainObjectif(etat)?.libelle).not.toContain("Intuition");
+  });
+
+  it("parle de l'Intuition de ce cycle, et non de la première, après un Réentraînement", () => {
+    const etat = creerEtat();
+    etat.reentrainements = 2;
+    etat.materiel = { portable: 1, "carte-graphique": 1, "baie-serveurs": 1, "cluster-labo": 1, "centre-donnees": 100 };
+    etat.ameliorations = new Set(AMELIORATIONS.map((a) => a.id));
+    etat.calculTotal = new Decimal(SEUIL_REENTRAINEMENT).mul(0.5);
+    expect(prochainObjectif(etat)?.libelle).toBe("l'Intuition de ce cycle");
+    etat.calculTotal = new Decimal(SEUIL_REENTRAINEMENT).mul(0.05);
+    expect(prochainObjectif(etat)?.libelle).not.toContain("Intuition");
+  });
+
   it("se rabat sur le matériel le plus rentable quand il n'y a rien de neuf", () => {
     const etat = creerEtat();
     // Tout le matériel de départ possédé, aucune amélioration proposée, Réentraînement pas en vue.
@@ -79,6 +101,16 @@ describe("prochain objectif", () => {
     expect(objectif).not.toBeNull();
     expect(objectif?.pret).toBe(false);
     expect(objectif?.secondes).toBeGreaterThan(0);
+  });
+
+  it("ne prend pas l'Intuition pour prête quand les grands nombres perdent leur précision", () => {
+    const etat = creerEtat();
+    etat.reentrainements = 1;
+    etat.materiel = { portable: 1 };
+    etat.calcul = new Decimal(0);
+    etat.calculTotal = new Decimal("1.3e100");
+    const objectif = prochainObjectif(etat);
+    expect(objectif?.libelle).not.toContain("Intuition");
   });
 
   it("reste calculable avec des nombres au-delà de 10^308", () => {

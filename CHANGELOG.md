@@ -1,6 +1,12 @@
 # Journal des versions
 
-## Non publié
+## 1.9.2 — 2026-12-03
+
+### Corrigé
+
+- Au début de chaque cycle après le premier, la ligne « Prochain » annonçait « une première Intuition dans 35 j 17 h ». Elle ne vise maintenant l'Intuition qu'une fois le cycle assez avancé (10 % du chemin, comme au premier cycle), et parle de « l'Intuition de ce cycle », comme le panneau Réentraînement. En fin de partie, quand les très grands nombres perdent leur précision, elle ne s'affiche plus « à portée » en permanence.
+- Les Théorèmes n'allumaient jamais la pastille de l'onglet Prestige : on pouvait ne jamais les découvrir. La pastille les signale maintenant, tant qu'aucun n'a été acheté dans l'ère.
+- Le bouton de déviation s'appelait « Retirer ces lois », puis « Retirer ces lois au sort ». Il s'appelle maintenant « Tirer d'autres lois (1 Écho) », ce qu'il fait.
 
 ### Outils
 

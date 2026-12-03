@@ -7,6 +7,7 @@ import {
   niveauTheoreme,
   peutAcheterTheoreme,
   theoremesVisibles,
+  totalNiveauxTheoremes,
 } from "../noyau/theoremes";
 import {
   calculPourProchaineIntuition,
@@ -148,7 +149,7 @@ export function creerPanneauPrestige(etat: EtatJeu, actions: ActionsPrestige): (
     ecrire(
       explication,
       `Efface le Calcul, le matériel et les améliorations. Le journal, les Intuitions et l'arbre restent. ` +
-        `${possible ? "Intuition suivante" : "Première Intuition"} à ${formater(calculPourProchaineIntuition(etat), "cout")} Calcul cumulé ` +
+        `${possible ? "Intuition suivante" : etat.reentrainements === 0 ? "Première Intuition" : "Intuition de ce cycle"} à ${formater(calculPourProchaineIntuition(etat), "cout")} Calcul cumulé ` +
         `(tu en es à ${formater(etat.calculTotal)}).`,
     );
 
@@ -173,7 +174,10 @@ export function creerPanneauPrestige(etat: EtatJeu, actions: ActionsPrestige): (
     const theoremes = theoremesVisibles(etat);
     for (const ligne of lignesTheoremes) montrer(ligne.item, theoremes);
     if (!theoremes) return;
+    // Tant qu'aucun Théorème n'est acheté dans l'ère, l'onglet Prestige les signale (voir onglets.ts).
+    const aDecouvrir = totalNiveauxTheoremes(etat) === 0;
     for (const ligne of lignesTheoremes) {
+      ligne.carte.classList.toggle("a-decouvrir", aDecouvrir);
       const niveau = niveauTheoreme(etat, ligne.theoreme);
       const prix = coutTheoreme(etat, ligne.theoreme);
       ecrire(ligne.cout, pluriel(formater(prix, "cout"), prix.lt(2)));

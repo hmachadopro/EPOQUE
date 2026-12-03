@@ -19,7 +19,7 @@ import { formater } from "./format";
 
 export interface ActionsDescente {
   descendre: () => void;
-  /** Retire les lois du prochain univers contre un Écho. */
+  /** Tire d'autres lois pour le prochain univers, contre un Écho. */
   devier: () => void;
   acheterReminiscence: (reminiscence: Reminiscence) => void;
 }
@@ -150,7 +150,7 @@ export function creerPanneauDescente(etat: EtatJeu, actions: ActionsDescente): (
       boutonDevier,
       confirmationDeviation !== undefined
         ? `Cliquer encore pour dépenser ${echos(COUT_DEVIATION)}`
-        : `Retirer ces lois au sort (${echos(COUT_DEVIATION)})`,
+        : `Tirer d'autres lois (${echos(COUT_DEVIATION)})`,
     );
 
     montrer(zoneReminiscences, etat.echos > 0);

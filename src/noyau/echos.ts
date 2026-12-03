@@ -4,7 +4,7 @@ import type { EtatJeu } from "./etat";
 /**
  * Dépenser ses Échos. Deux usages :
  * - les Réminiscences, des améliorations qui suivent le joueur d'univers en univers ;
- * - la déviation, qui retire les lois du prochain univers avant d'y descendre.
+ * - la déviation, qui tire d'autres lois pour le prochain univers avant d'y descendre.
  * Le nombre d'Échos dépensés n'est pas stocké : il se recompte à partir de ce qui a été acheté.
  */
 
@@ -27,7 +27,7 @@ function coutCumule(reminiscence: Reminiscence, niveau: number): number {
   return reminiscence.coutBase * niveau + (reminiscence.haussePrix * niveau * (niveau - 1)) / 2;
 }
 
-/** Nombre de fois où les lois de l'univers de cette Profondeur ont été retirées. */
+/** Nombre de fois où les lois de l'univers de cette Profondeur ont été tirées à nouveau. */
 export function deviationDe(etat: EtatJeu, profondeur: number): number {
   return etat.deviations[profondeur] ?? 0;
 }
@@ -96,7 +96,7 @@ export function peutDevier(etat: EtatJeu): boolean {
   return echosDisponibles(etat) >= COUT_DEVIATION;
 }
 
-/** Retire les lois du prochain univers, contre un Écho. Les lois de l'univers en cours ne bougent pas. */
+/** Tire d'autres lois pour le prochain univers, contre un Écho. Les lois de l'univers en cours ne bougent pas. */
 export function devier(etat: EtatJeu): boolean {
   if (!peutDevier(etat)) return false;
   const suivante = etat.profondeur + 1;
