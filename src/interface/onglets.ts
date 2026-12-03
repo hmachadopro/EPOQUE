@@ -22,13 +22,17 @@ const ATTENTION: Record<string, string> = {
     "#options-dilemme .carte",
   prestige:
     "#reentrainer:not([aria-disabled='true']), #changer-paradigme:not([aria-disabled='true']), " +
-    "#descendre:not([aria-disabled='true']), #liste-arbre .carte:not(.acquis):not([aria-disabled='true']), " +
+    "#descendre:not([aria-disabled='true']), #liste-arbre .carte:not(.acquis):not(.theoreme):not([aria-disabled='true']), " +
     "#liste-reminiscences .carte:not(.acquis):not([aria-disabled='true'])",
 };
 
+/** Onglets fusionnés depuis : l'ancien nom mène au nouveau (version 1.9.0, Stats rangées dans Bilan). */
+const ANCIENS_ONGLETS: Record<string, string> = { stats: "succes" };
+
 function lireChoix(): string {
   try {
-    return localStorage.getItem(CLE) ?? ONGLET_PAR_DEFAUT;
+    const lu = localStorage.getItem(CLE) ?? ONGLET_PAR_DEFAUT;
+    return ANCIENS_ONGLETS[lu] ?? lu;
   } catch {
     return ONGLET_PAR_DEFAUT;
   }

@@ -177,13 +177,6 @@
               <span id="solde-intuitions" class="compte"></span>
             </div>
             <ul id="liste-arbre" class="liste" aria-labelledby="titre-arbre"></ul>
-            <div id="zone-theoremes" hidden>
-              <div class="entete-section">
-                <h3 id="titre-theoremes">Théorèmes</h3>
-                <span class="compte">sans niveau maximal</span>
-              </div>
-              <ul id="liste-theoremes" class="liste" aria-labelledby="titre-theoremes"></ul>
-            </div>
           </div>
         </section>
 
@@ -229,19 +222,19 @@
           </div>
         </section>
 
+        <section id="statistiques" data-onglet="succes" aria-labelledby="titre-statistiques">
+          <div class="entete-section">
+            <h2 id="titre-statistiques">Statistiques</h2>
+          </div>
+          <dl id="liste-statistiques" class="statistiques"></dl>
+        </section>
+
         <section id="succes" data-onglet="succes" aria-labelledby="titre-succes">
           <div class="entete-section">
             <h2 id="titre-succes">Succès</h2>
             <span id="compte-succes" class="compte"></span>
           </div>
           <ul id="liste-succes" class="grille-succes"></ul>
-        </section>
-
-        <section id="statistiques" data-onglet="stats" aria-labelledby="titre-statistiques">
-          <div class="entete-section">
-            <h2 id="titre-statistiques">Statistiques</h2>
-          </div>
-          <dl id="liste-statistiques" class="statistiques"></dl>
         </section>
 
         <section id="parametres" data-onglet="parametres" aria-labelledby="titre-parametres">
@@ -353,21 +346,11 @@
         <span class="libelle">Prestige</span>
         <span class="pastille" hidden></span>
       </button>
-      <button type="button" class="onglet" data-onglet="succes" aria-label="Succès">
+      <button type="button" class="onglet" data-onglet="succes" aria-label="Bilan : succès et statistiques">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />
         </svg>
-        <span class="libelle">Succès</span>
-        <span class="pastille" hidden></span>
-      </button>
-      <button type="button" class="onglet" data-onglet="stats" aria-label="Statistiques">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3.5 20.5h17" />
-          <rect x="5.5" y="12" width="3" height="8.5" />
-          <rect x="10.5" y="5" width="3" height="15.5" />
-          <rect x="15.5" y="9" width="3" height="11.5" />
-        </svg>
-        <span class="libelle">Stats</span>
+        <span class="libelle">Bilan</span>
         <span class="pastille" hidden></span>
       </button>
       <button type="button" class="onglet" data-onglet="parametres" aria-label="Paramètres et sauvegarde">

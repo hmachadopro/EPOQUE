@@ -265,7 +265,7 @@ main {
   font-weight: 700;
 }
 
-/* Téléphone : sept onglets doivent tenir dans la largeur, libellés entiers. */
+/* Téléphone : six onglets doivent tenir dans la largeur, libellés entiers. */
 @media (max-width: 30rem) {
   .barre-modules {
     gap: 0;
@@ -1012,8 +1012,7 @@ input[type="range"] {
   cursor: not-allowed;
 }
 
-#zone-arbre,
-#zone-theoremes {
+#zone-arbre {
   margin-top: var(--e5);
 }
 

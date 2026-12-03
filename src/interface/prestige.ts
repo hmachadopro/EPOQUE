@@ -109,11 +109,11 @@ export function creerPanneauPrestige(etat: EtatJeu, actions: ActionsPrestige): (
     liste.append(item);
   }
 
-  // --- Théorèmes : améliorations répétables, une fois l'arbre complet ---
-  const zoneTheoremes = element("zone-theoremes");
+  // --- Théorèmes : les derniers nœuds de l'arbre, répétables, qui apparaissent une fois l'arbre complet ---
   const lignesTheoremes = THEOREMES.map((theoreme) => {
-    const item = creer("li", "ligne-theoreme");
-    const carte = creer("button", "carte theoreme");
+    const item = creer("li", "ligne-noeud");
+    item.hidden = true;
+    const carte = creer("button", "carte noeud theoreme");
     carte.type = "button";
     carte.addEventListener("click", () => actions.acheterTheoreme(theoreme));
 
@@ -123,8 +123,8 @@ export function creerPanneauPrestige(etat: EtatJeu, actions: ActionsPrestige): (
     const effet = creer("span", "effet");
     carte.append(entete, effet, creer("span", "description", theoreme.description));
     item.append(carte);
-    element("liste-theoremes").append(item);
-    return { theoreme, carte, cout, effet };
+    liste.append(item);
+    return { theoreme, item, carte, cout, effet };
   });
   const CIBLES = { production: "Toute la production", clic: "Clic", donnees: "Données collectées" } as const;
 
@@ -170,15 +170,16 @@ export function creerPanneauPrestige(etat: EtatJeu, actions: ActionsPrestige): (
       );
     }
 
-    montrer(zoneTheoremes, theoremesVisibles(etat));
-    if (zoneTheoremes.hidden) return;
+    const theoremes = theoremesVisibles(etat);
+    for (const ligne of lignesTheoremes) montrer(ligne.item, theoremes);
+    if (!theoremes) return;
     for (const ligne of lignesTheoremes) {
       const niveau = niveauTheoreme(etat, ligne.theoreme);
       const prix = coutTheoreme(etat, ligne.theoreme);
       ecrire(ligne.cout, pluriel(formater(prix, "cout"), prix.lt(2)));
       ecrire(
         ligne.effet,
-        `${CIBLES[ligne.theoreme.effet.type]} ×${facteur.format(ligne.theoreme.effet.facteur)} par niveau · ` +
+        `Répétable : ${CIBLES[ligne.theoreme.effet.type].toLowerCase()} ×${facteur.format(ligne.theoreme.effet.facteur)} par niveau · ` +
           `niveau ${niveau}, soit ×${formater(effetTheoreme(etat, ligne.theoreme), "debit")}`,
       );
       desactiver(ligne.carte, !peutAcheterTheoreme(etat, ligne.theoreme));

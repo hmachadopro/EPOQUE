@@ -1,5 +1,19 @@
 # Journal des versions
 
+## 1.9.0 — 2026-12-03
+
+Moins, mais mieux : derniers lots du dégraissage.
+
+### Interface
+
+- **Les Théorèmes sont les derniers nœuds de l'arbre d'Intuitions.** Ils apparaissent au bout de la liste une fois l'arbre complet, marqués « Répétable », au lieu d'une section à part. Il n'y a plus qu'un seul endroit où dépenser ses Intuitions. Coûts, effets et niveaux ne changent pas.
+- **Un onglet Bilan** remplace les onglets Succès et Stats : les statistiques en haut, les succès en dessous. La barre passe de 7 à 6 onglets (5 tant que la mise en ligne n'est pas débloquée).
+- Un appareil qui avait laissé l'onglet Stats ouvert rouvre sur le Bilan.
+
+### Pour les parties en cours
+
+- Rien à convertir : la sauvegarde reste en version 12.
+
 ## 1.8.0 — 2026-12-03
 
 Moins, mais mieux : deuxième lot du dégraissage.
