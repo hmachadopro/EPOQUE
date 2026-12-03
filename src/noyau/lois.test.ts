@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import Decimal from "break_eternity.js";
 import { GENERATEURS } from "../contenu/generateurs";
 import { LOIS } from "../contenu/lois";
-import { avancer, entrainer, valeurClic } from "./actions";
+import { avancer, clicLie, entrainer, valeurClic } from "./actions";
 import { meilleurMateriel } from "./automates";
 import { creerEtat, quantite } from "./etat";
 import { acheter, coutSuivant, facteurCycle, peutAcheter, placeRestante, productionParSeconde } from "./materiel";
@@ -33,10 +33,13 @@ describe("lois qui changent la façon de jouer", () => {
   it("les mains sont liées : le clic lance la machine, puis ne rapporte plus rien", () => {
     const etat = universAvec("mains-liees");
     expect(valeurClic(etat).toNumber()).toBe(1);
+    expect(clicLie(etat)).toBe(false);
     for (let i = 0; i < 15; i++) entrainer(etat);
     expect(etat.calcul.toNumber()).toBe(15);
     expect(acheter(etat, portable)).toBe(true);
     expect(valeurClic(etat).toNumber()).toBe(0);
+    expect(clicLie(etat)).toBe(true);
+    expect(clicLie(creerEtat())).toBe(false);
     entrainer(etat);
     expect(etat.calcul.toNumber()).toBe(0);
     expect(etat.stats.clics).toBe(16);

@@ -11,10 +11,14 @@ import { modificateurs } from "./univers";
 const PAS_LONG_S = 10;
 const PAS_MAX = 200;
 
+/** Loi « les mains sont liées » : le clic ne sert qu'à lancer la machine, il ne rapporte plus rien ensuite. */
+export function clicLie(etat: EtatJeu): boolean {
+  return modificateurs(etat).mainsLiees > 0 && productionParSeconde(etat).gt(0);
+}
+
 /** Calcul gagné par clic : une base multipliée, plus une part de la production par seconde. */
 export function valeurClic(etat: EtatJeu): Decimal {
-  // Loi « les mains sont liées » : le clic ne sert qu'à lancer la machine.
-  if (modificateurs(etat).mainsLiees > 0 && productionParSeconde(etat).gt(0)) return new Decimal(0);
+  if (clicLie(etat)) return new Decimal(0);
   const base = new Decimal(multiplicateurClic(etat) * multiplicateurClicPrestige(etat)).mul(
     multiplicateurTheoremes(etat, "clic"),
   );

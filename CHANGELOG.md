@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.9.1 — 2026-12-03
+
+### Corrigé
+
+- Dans un univers où **les mains sont liées**, le bouton affichait « +0 par clic » et conseillait toujours de le maintenir, sans dire pourquoi. Il explique maintenant la loi : cliquer ne rapporte rien ici, et en échange toute la production est triplée.
+
 ## 1.9.0 — 2026-12-03
 
 Moins, mais mieux : derniers lots du dégraissage.

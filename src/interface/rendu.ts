@@ -2,7 +2,7 @@ import Decimal from "break_eternity.js";
 import { AMELIORATIONS, type Amelioration, type Effet } from "../contenu/ameliorations";
 import { type Generateur, generateurParId } from "../contenu/generateurs";
 import { generateursEnJeu } from "../noyau/catalogue";
-import { perte, valeurClic } from "../noyau/actions";
+import { clicLie, perte, valeurClic } from "../noyau/actions";
 import { estDisponible, peutAcheterAmelioration } from "../noyau/ameliorations";
 import { ameliorationAbordable, materielAbordable } from "../noyau/automates";
 import { type EtatJeu, quantite } from "../noyau/etat";
@@ -124,6 +124,7 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
   const parSeconde = element("par-seconde");
   const affichagePerte = element("perte");
   const gainClic = element("gain-clic");
+  const astuceClic = element("astuce-clic");
   const sectionMateriel = element("materiel");
   const sectionAmeliorations = element("ameliorations");
   const compteAmeliorations = element("compte-ameliorations");
@@ -266,7 +267,13 @@ export function creerRendu(etat: EtatJeu, actions: Actions): () => void {
     ecrire(parSeconde, formater(production, "debit"));
     montrer(ligneDebit, production.gt(0));
     ecrire(affichagePerte, perte(etat).toFixed(4));
-    ecrire(gainClic, `+${formater(valeurClic(etat), "debit")} par clic`);
+    // Une loi peut retirer toute valeur au clic : on le dit, au lieu d'afficher « +0 » sans explication.
+    const lie = clicLie(etat);
+    ecrire(
+      gainClic,
+      lie ? "Les mains sont liées : ici, cliquer ne rapporte rien." : `+${formater(valeurClic(etat), "debit")} par clic`,
+    );
+    ecrire(astuceClic, lie ? "En échange, toute la production est triplée." : "Maintiens pour enchaîner (ou Espace).");
 
     const objectif = prochainObjectif(etat);
     montrer(ligneObjectif, objectif !== null);
