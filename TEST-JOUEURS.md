@@ -52,7 +52,7 @@ En 45 minutes, le joueur simulé voit apparaître l'onglet Prestige (21 min) et 
 - **Android (Chrome)** : le fichier va dans **Téléchargements** (app Fichiers). L'envoyer par mail ou par message.
 - **Solution de secours** : dans **Param.**, bouton **Exporter**, puis copier le code de la zone de texte et l'envoyer par message. L'observateur colle ce code dans un fichier `.txt` : l'outil du § 4 le lit de la même façon.
 
-**Pour aller plus loin (facultatif) :** proposer au testeur de continuer seul pendant quelques jours, puis d'envoyer son fichier. Cela couvre la mise en ligne, le Changement de paradigme (vers 1 h 30 de jeu chez le simulateur) et la première Descente (vers 2 h 40), hors de portée d'une séance.
+**Pour aller plus loin (facultatif) :** proposer au testeur de continuer seul pendant quelques jours, puis d'envoyer son fichier. Cela couvre la mise en ligne, le Changement de paradigme (vers 1 h 20 de jeu chez le simulateur) et la première Descente (vers 2 h 25), hors de portée d'une séance.
 - La navigation privée efface la partie à la fermeture, **sans prévenir**. Avant de fermer, le testeur enregistre son fichier (étape 2 ci-dessus).
 - Il continue ensuite sur **son** appareil, dans une fenêtre **normale**, toujours le même navigateur : **Param.**, « Charger un fichier », puis il choisit le fichier de la séance.
 - À la fin, il envoie le nouveau fichier, et on lui pose les questions de la partie B de la grille.
@@ -111,11 +111,11 @@ Personne ne chronomètre : cocher ce que dit l'outil du § 4, et demander au tes
 |---|---|---|---|---|
 | 14 | **Mise en ligne** de GRAINE | 50:12 | | As-tu compris les Données, la Confiance, les subventions ? |
 | 15 | Premier dilemme (Confiance 10) | 1:00:12 | | As-tu choisi selon l'histoire ou selon les chiffres ? Qu'as-tu compris de « une réponse par univers » ? |
-| 16 | Premier automate (Intendante, au 5e Réentraînement) | 1:14:04 | | L'as-tu vu (onglet Amélio.) ? Allumé ? |
-| 17 | Le panneau **Changement de paradigme** apparaît | 1:17:58 | | Savais-tu quoi faire pour atteindre 40 Intuitions dans l'ère ? |
-| 18 | Les **Théorèmes** apparaissent sous l'arbre | 1:17:58 | | Les as-tu vus ? Achetés ? |
-| 19 | Premier Changement de paradigme | 1:25:58 | | As-tu choisi l'architecture ou laissé celle par défaut ? |
-| 20 | Première Descente | 2:40:04 | | Qu'as-tu pensé perdre et garder ? As-tu dépensé ton Écho ? |
+| 16 | Premier automate (Intendante, au 2e Réentraînement, allumée d'office) | 50:45 | | As-tu vu l'annonce ? As-tu compris qu'elle achète à ta place ? |
+| 17 | Le panneau **Changement de paradigme** apparaît | 1:12:09 | | Savais-tu quoi faire pour atteindre 40 Intuitions dans l'ère ? |
+| 18 | Les **Théorèmes** apparaissent sous l'arbre | 1:12:09 | | Les as-tu vus ? Achetés ? |
+| 19 | Premier Changement de paradigme | 1:20:09 | | As-tu choisi l'architecture ou laissé celle par défaut ? |
+| 20 | Première Descente | 2:24:09 | | Qu'as-tu pensé perdre et garder ? As-tu dépensé ton Écho ? |
 
 ## 6. Questions de fin (10 minutes)
 
@@ -146,14 +146,14 @@ Ce sont des **hypothèses**, tirées d'une lecture du jeu et du simulateur. L'ob
 - Le deuxième cycle rejoue le premier pendant environ 14 min sans nouveau texte.
 
 **Mise en ligne et dilemmes (47 min à 1 h 30)**
-- Trois ressources arrivent ensemble (Données, Confiance, subventions). Les Données repartent de zéro à chaque Réentraînement et ne s'accumulent vraiment qu'environ 30 minutes après la mise en ligne.
-- Les Recherches disparaissent à chaque Réentraînement, sans que l'onglet En ligne le dise.
+- Trois ressources arrivent ensemble (Données, Confiance, subventions). Depuis la 2.0.0, Données et Recherches durent toute l'ère : comprend-il qu'elles repartent de zéro au Changement de paradigme ?
 - Le premier dilemme parle d'« univers » avant que la notion existe.
 - Le panneau Paradigme ne dit pas qu'il faut des cycles plus longs pour gagner assez d'Intuitions.
 
 **Au-delà (pour les testeurs qui continuent seuls)**
-- Les automates sont débloqués mais éteints, dans l'onglet Amélio. et non Prestige.
-- Les Théorèmes sont signalés par une pastille seulement tant qu'aucun n'est acheté dans l'ère : les rachète-t-il après chaque Changement de paradigme ?
+- Les automates d'achat s'allument d'eux-mêmes ; la Réentraîneuse et l'Aiguilleuse attendent qu'on les allume (« À allumer »), dans l'onglet Amélio. et non Repartir. L'annonce suffit-elle pour les trouver ?
+- Les boutons de réinitialisation attendent une minute par cycle et deux par ère (« Réentraîner dans N s ») : est-ce vécu comme une gêne ?
+- Les Théorèmes sont signalés par une pastille seulement tant qu'aucun n'est acheté dans l'ère : les rachète-t-il après chaque Changement de paradigme, ou laisse-t-il faire l'Intendante et « Tout dépenser » ?
 - La première Descente apporte cinq mots nouveaux d'un coup : Écho, Réminiscence, loi, Profondeur, déviation.
 - La dernière ère avant chaque Descente, sans texte ni nouveau Paradigme, s'allonge : 24, 32, 32, puis 40 minutes.
 

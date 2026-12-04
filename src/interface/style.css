@@ -569,6 +569,13 @@ h3 {
   border-color: var(--accent);
 }
 
+/* Un bouton d'en-tête de section, à côté d'un compteur. */
+.secondaire.petit {
+  min-height: 2.25rem;
+  padding: 0 var(--e3);
+  font-size: var(--t-petit);
+}
+
 .secondaire:active {
   transform: translateY(1px);
 }

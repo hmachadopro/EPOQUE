@@ -10,7 +10,7 @@ import { loisDe } from "./univers";
 
 const [portable, carte] = GENERATEURS;
 
-/** Une partie à la Profondeur 1, dans un univers qui n'a que la loi `id`. */
+/** Une partie à la Profondeur 1, dans un univers qui n'a que la loi `id`. La Profondeur 1 triple la production. */
 function universAvec(id: string) {
   for (let graine = 1; graine < 200_000; graine++) {
     const lois = loisDe(graine, 1);
@@ -43,10 +43,10 @@ describe("lois qui changent la façon de jouer", () => {
     entrainer(etat);
     expect(etat.calcul.toNumber()).toBe(0);
     expect(etat.stats.clics).toBe(16);
-    // En échange, la production est triplée.
+    // En échange, la production est triplée (et la Profondeur 1 triple encore).
     const ordinaire = creerEtat();
     ordinaire.materiel.portable = 1;
-    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(productionParSeconde(ordinaire).toNumber() * 3);
+    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(productionParSeconde(ordinaire).toNumber() * 3 * 3);
   });
 
   it("les débuts sont vifs : ×4 pendant cinq minutes, ÷2 ensuite, et le Réentraînement relance", () => {
@@ -54,7 +54,7 @@ describe("lois qui changent la façon de jouer", () => {
     etat.materiel["carte-graphique"] = 10;
     const ordinaire = creerEtat();
     ordinaire.materiel["carte-graphique"] = 10;
-    const base = productionParSeconde(ordinaire).toNumber();
+    const base = productionParSeconde(ordinaire).toNumber() * 3; // la Profondeur 1 triple
 
     expect(facteurCycle(etat)).toBe(4);
     expect(productionParSeconde(etat).toNumber()).toBeCloseTo(base * 4);

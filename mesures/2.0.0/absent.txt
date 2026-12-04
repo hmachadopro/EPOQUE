@@ -1,0 +1,8 @@
+Jusqu'à la Profondeur 2, 120 h au plus, 3 graine(s) à partir de 20261202, ratio 1, part 0.5.
+
+── absent : 5 min toutes les 8 h, 1 clic/s, onglet fermé entre deux visites (38 s de calcul)
+
+── Synthèse (médiane [du plus court au plus long] sur les graines)
+profil  1er Réentraînement           1er paradigme                Réentraîneuse                univers P0                   dont présence             resets à la main  plus longue panne   univers P1                 
+------  ---------------------------  ---------------------------  ---------------------------  ---------------------------  ------------------------  ----------------  ------------------  ---------------------------
+absent  16 h 00 [16 h 00 à 16 h 00]  40 h 05 [40 h 05 à 40 h 05]  48 h 02 [48 h 02 à 48 h 02]  64 h 00 [64 h 00 à 64 h 00]  40 min [40 min à 40 min]  15 [15 à 15]      14 s [14 s à 14 s]  32 h 02 [32 h 02 à 40 h 04]

@@ -18,6 +18,8 @@ export interface PanneauRetention {
 }
 
 const DUREE_ANNONCE_MS = 5000;
+/** Une annonce d'automate se lit en entier : elle dit où l'allumer ou l'éteindre. */
+const DUREE_ANNONCE_AUTOMATE_MS = 9000;
 
 /** Prépare les panneaux Automates, Succès et Statistiques. */
 export function creerPanneauRetention(etat: EtatJeu, actions: ActionsRetention): PanneauRetention {
@@ -64,27 +66,42 @@ export function creerPanneauRetention(etat: EtatJeu, actions: ActionsRetention):
   const statChangements = ligneStat("Changements de paradigme");
   const statDescentes = ligneStat("Descentes");
 
-  // --- Annonce de succès ---
+  // --- Annonces (succès, nouvel automate) ---
   const annonce = element("annonce-succes");
   let minuterie: ReturnType<typeof setTimeout> | undefined;
-  const annoncerSucces = (nouveaux: readonly Succes[]) => {
-    if (nouveaux.length === 0) return;
-    // Au-delà de trois (une ancienne partie qui rattrape tout d'un coup), on ne donne que le nombre.
-    annonce.textContent =
-      nouveaux.length === 1
-        ? `Succès : ${nouveaux[0].nom}`
-        : nouveaux.length <= 3
-          ? `${nouveaux.length} succès : ${nouveaux.map((succes) => succes.nom).join(", ")}`
-          : `${nouveaux.length} succès obtenus`;
+  const annoncer = (texte: string, dureeMs: number) => {
+    annonce.textContent = texte;
     annonce.hidden = false;
     clearTimeout(minuterie);
     minuterie = setTimeout(() => {
       annonce.hidden = true;
-    }, DUREE_ANNONCE_MS);
+    }, dureeMs);
+  };
+  const annoncerSucces = (nouveaux: readonly Succes[]) => {
+    if (nouveaux.length === 0) return;
+    // Au-delà de trois (une ancienne partie qui rattrape tout d'un coup), on ne donne que le nombre.
+    annoncer(
+      nouveaux.length === 1
+        ? `Succès : ${nouveaux[0].nom}`
+        : nouveaux.length <= 3
+          ? `${nouveaux.length} succès : ${nouveaux.map((succes) => succes.nom).join(", ")}`
+          : `${nouveaux.length} succès obtenus`,
+      DUREE_ANNONCE_MS,
+    );
+  };
+
+  // Les automates déjà obtenus au chargement ne s'annoncent pas. Plusieurs d'un coup (une sauvegarde
+  // importée) non plus : l'annonce sert à dire « celui-ci vient d'arriver, il est dans Améliorations ».
+  const automatesConnus = new Set(AUTOMATES.filter((automate) => automate.debloque(etat)).map((automate) => automate.id));
+  const annoncerNouveauxAutomates = () => {
+    const nouveaux = AUTOMATES.filter((automate) => automate.debloque(etat) && !automatesConnus.has(automate.id));
+    for (const automate of nouveaux) automatesConnus.add(automate.id);
+    if (nouveaux.length === 1) annoncer(`${nouveaux[0].annonce} (onglet Améliorations)`, DUREE_ANNONCE_AUTOMATE_MS);
   };
 
   const rafraichir = () => {
     // Les automates apparaissent quand le premier est débloqué ; les suivants montrent leur condition.
+    annoncerNouveauxAutomates();
     const unDebloque = AUTOMATES.some((automate) => automate.debloque(etat));
     montrer(sectionAutomates, unDebloque);
     if (unDebloque) {
@@ -94,7 +111,12 @@ export function creerPanneauRetention(etat: EtatJeu, actions: ActionsRetention):
         const actif = automateActif(etat, ligne.automate);
         ligne.carte.setAttribute("aria-pressed", String(actif));
         ligne.carte.setAttribute("aria-disabled", String(!debloque));
-        ecrire(ligne.etatAutomate, !debloque ? "Verrouillé" : actif ? "Allumé" : "Éteint");
+        // Un automate qui réinitialise attend que le joueur l'allume : on le dit, plutôt qu'« Éteint ».
+        const jamaisRegle = etat.automates[ligne.automate.id] === undefined;
+        ecrire(
+          ligne.etatAutomate,
+          !debloque ? "Verrouillé" : actif ? "Allumé" : jamaisRegle ? "À allumer" : "Éteint",
+        );
         ecrire(ligne.detail, debloque ? ligne.automate.description : `Pour l'obtenir : ${ligne.automate.condition}`);
       }
     }

@@ -20,6 +20,7 @@ import { creerEtat } from "./etat";
 import { debloquerJournal } from "./journal";
 import { productionParSeconde } from "./materiel";
 import { intuitionsAGagner, reentrainer, SEUIL_REENTRAINEMENT } from "./prestige";
+import { pret } from "./pourTests";
 
 const recherche = (id: string) => {
   const trouvee = RECHERCHES.find((r) => r.id === id);
@@ -207,15 +208,15 @@ describe("Confiance et subventions", () => {
 });
 
 describe("Réentraînement en acte III", () => {
-  it("efface Données et Recherche, garde le déploiement et la Confiance", () => {
+  it("garde Données, Recherches, le déploiement et la Confiance", () => {
     const etat = enLigne();
     etat.calculTotal = new Decimal(SEUIL_REENTRAINEMENT).mul(4);
     etat.donnees = new Decimal(5_000);
     etat.confiance = 42;
     etat.recherches.add("nettoyage-des-donnees");
-    expect(reentrainer(etat)).toBe(true);
-    expect(etat.donnees.eq(0)).toBe(true);
-    expect(etat.recherches.size).toBe(0);
+    expect(reentrainer(pret(etat))).toBe(true);
+    expect(etat.donnees.eq(5_000)).toBe(true);
+    expect([...etat.recherches]).toEqual(["nettoyage-des-donnees"]);
     expect(etat.deploye).toBe(true);
     expect(etat.confiance).toBe(42);
   });

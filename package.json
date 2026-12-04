@@ -1,7 +1,7 @@
 {
   "name": "epoques",
   "private": true,
-  "version": "1.9.2",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,8 @@
     "test": "vitest run",
     "lire-journal": "vite build --ssr outils/lire-journal.ts --outDir .simulation --logLevel warn && node .simulation/lire-journal.js",
     "simuler": "vite build --ssr outils/simuler.ts --outDir .simulation --logLevel warn && node .simulation/simuler.js",
+    "mesurer": "vite build --ssr outils/mesurer.ts --outDir .simulation --logLevel warn && node .simulation/mesurer.js",
+    "references": "vite build --ssr outils/references.ts --outDir .simulation/references --logLevel warn && node .simulation/references/references.js",
     "lire-sauvegarde": "vite build --ssr outils/lire-sauvegarde.ts --outDir .simulation --logLevel warn && node .simulation/lire-sauvegarde.js"
   },
   "dependencies": {

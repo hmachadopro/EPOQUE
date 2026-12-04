@@ -40,6 +40,23 @@ export function acheterTheoreme(etat: EtatJeu, theoreme: Theoreme): boolean {
   return true;
 }
 
+/** Achats au plus pour un « Tout dépenser » : largement assez, sans jamais figer la page. */
+const ACHATS_MAX = 2000;
+
+/**
+ * Dépense les Intuitions en Théorèmes : Convergence (la production) tant qu'elle est payable, puis les autres.
+ * Sans regret : le Changement de paradigme compte les Intuitions gagnées, pas celles qui restent.
+ * Retourne le nombre de niveaux achetés.
+ */
+export function acheterTheoremes(etat: EtatJeu): number {
+  const parPriorite = [...THEOREMES].sort(
+    (a, b) => Number(b.effet.type === "production") - Number(a.effet.type === "production"),
+  );
+  let achats = 0;
+  while (achats < ACHATS_MAX && parPriorite.some((theoreme) => acheterTheoreme(etat, theoreme))) achats++;
+  return achats;
+}
+
 /** Effet actuel d'un Théorème : facteur^niveau. */
 export function effetTheoreme(etat: EtatJeu, theoreme: Theoreme): Decimal {
   return Decimal.pow(theoreme.effet.facteur, niveauTheoreme(etat, theoreme));

@@ -33,4 +33,10 @@ export function desactiver(bouton: HTMLElement, inactif: boolean): void {
   }
 }
 
+/** « a », « a et b », « a, b et c ». */
+export function enumerer(noms: readonly string[]): string {
+  if (noms.length < 2) return noms.join("");
+  return `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}`;
+}
+
 export const facteur = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });

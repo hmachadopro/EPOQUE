@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import Decimal from "break_eternity.js";
 import { REMINISCENCES } from "../contenu/reminiscences";
 import { deserialiser, migrer, SauvegardeInvalide, serialiser, VERSION } from "../sauvegarde/sauvegarde";
-import { AUTOMATES, basculerAutomate } from "./automates";
+import { automateActif, AUTOMATES, basculerAutomate } from "./automates";
 import { descendre, loisDuProchainUnivers, seuilDescente } from "./descente";
 import {
   acheterReminiscence,
@@ -12,7 +12,7 @@ import {
   devier,
   echosDepenses,
   echosDisponibles,
-  facteurEcho,
+  facteurProfondeur,
   peutAcheterReminiscence,
   peutDevier,
   reminiscenceComplete,
@@ -21,7 +21,7 @@ import { creerEtat } from "./etat";
 import { appliquerHorsLigne } from "./horsligne";
 import { entreeJournal } from "./journal";
 import { entreeUnivers } from "./journalUnivers";
-import { loisActives, loisDe, multiplicateurEchos } from "./univers";
+import { loisActives, loisDe, multiplicateurProfondeur } from "./univers";
 
 const reminiscence = (id: string) => {
   const trouvee = REMINISCENCES.find((r) => r.id === id);
@@ -50,13 +50,13 @@ describe("Réminiscences", () => {
 
   it("se paient en Échos, sans retirer leur bonus de production", () => {
     const etat = avecEchos(3);
-    const avant = multiplicateurEchos(etat).toNumber();
+    const avant = multiplicateurProfondeur(etat).toNumber();
     expect(echosDisponibles(etat)).toBe(3);
     expect(acheterReminiscence(etat, reminiscence("veille"))).toBe(true);
     expect(echosDepenses(etat)).toBe(2);
     expect(echosDisponibles(etat)).toBe(1);
     expect(etat.echos).toBe(3);
-    expect(multiplicateurEchos(etat).toNumber()).toBeCloseTo(avant);
+    expect(multiplicateurProfondeur(etat).toNumber()).toBeCloseTo(avant);
     // Il reste un Écho : pas de quoi reprendre une Veille, assez pour l'Héritage.
     expect(acheterReminiscence(etat, reminiscence("heritage"))).toBe(true);
     expect(echosDisponibles(etat)).toBe(0);
@@ -76,12 +76,12 @@ describe("Réminiscences", () => {
     const etat = avecEchos(6);
     const long = reminiscence("echo-long");
     expect([0, 1, 2].map((niveau) => coutReminiscence(long, niveau))).toEqual([1, 2, 3]);
-    expect(facteurEcho(etat)).toBe(3);
+    expect(facteurProfondeur(etat)).toBe(3);
     acheterReminiscence(etat, long);
     acheterReminiscence(etat, long);
     expect(echosDepenses(etat)).toBe(3);
-    expect(facteurEcho(etat)).toBe(4);
-    expect(multiplicateurEchos(etat).toNumber()).toBeCloseTo(4 ** 6);
+    expect(facteurProfondeur(etat)).toBe(4);
+    expect(multiplicateurProfondeur(etat).toNumber()).toBeCloseTo(4 ** 6);
     acheterReminiscence(etat, long);
     expect(echosDepenses(etat)).toBe(6);
     expect(reminiscenceComplete(etat, long)).toBe(false);
@@ -174,8 +174,9 @@ describe("Veille : les automates pendant l'absence", () => {
   function partieAvecAcheteuse(veille: boolean) {
     const etat = avecEchos(2);
     if (veille) acheterReminiscence(etat, reminiscence("veille"));
-    etat.stats.changements = 1;
-    basculerAutomate(etat, acheteuse);
+    // Trois Réentraînements : l'Acheteuse est obtenue, et allumée d'elle-même.
+    etat.stats.reentrainements = 3;
+    expect(automateActif(etat, acheteuse)).toBe(true);
     etat.materiel.portable = 1;
     etat.calcul = new Decimal(15);
     etat.calculTotal = new Decimal(15);
@@ -205,11 +206,11 @@ describe("Veille : les automates pendant l'absence", () => {
 
   it("le bilan compte les Réentraînements faits par la Réentraîneuse", () => {
     const etat = partieAvecAcheteuse(true);
-    etat.stats.changements = 3;
+    etat.stats.changements = 2;
     basculerAutomate(etat, AUTOMATES.find((automate) => automate.id === "reentrainement")!);
     const bilan = appliquerHorsLigne(etat, 8 * 3600);
     expect(bilan.reentrainements).toBeGreaterThanOrEqual(1);
-    expect(etat.stats.reentrainements).toBe(bilan.reentrainements);
+    expect(etat.stats.reentrainements).toBe(3 + bilan.reentrainements); // 3 avant l'absence
     // Le gain reste positif alors que le cumul du cycle est reparti de zéro.
     expect(bilan.gain.gt(0)).toBe(true);
   });

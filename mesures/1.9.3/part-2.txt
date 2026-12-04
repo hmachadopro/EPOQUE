@@ -1,0 +1,19 @@
+Jusqu'à la Profondeur 1, 60 h au plus, 1 graine(s) à partir de 20261202, ratio 1, part 2.
+
+── acharne : toujours là, 3 clics/s pendant les 10 premières minutes de chaque cycle (1649 s de calcul)
+graine    univers        durée    prêt après  présence  visites  clics   réentr. main  réentr. auto  paradigmes  prod. nulle  plus longue panne  plus long cycle  visites vides
+--------  -------------  -------  ----------  --------  -------  ------  ------------  ------------  ----------  -----------  -----------------  ---------------  -------------
+20261202  P0 (en cours)  60 h 00  —           60 h 00   —        115554  40            168           5           12 s         4 s                4 h 02           —            
+   graine 20261202 : arrêtée à 60 h 00 min 00 s, Profondeur 0
+
+── debutant : 3 min par heure sur téléphone, 1 clic/s, onglet fermé entre deux visites (282 s de calcul)
+graine    univers        durée    prêt après  présence  visites  clics  réentr. main  réentr. auto  paradigmes  prod. nulle  plus longue panne  plus long cycle  visites vides
+--------  -------------  -------  ----------  --------  -------  -----  ------------  ------------  ----------  -----------  -----------------  ---------------  -------------
+20261202  P0 (en cours)  60 h 00  —           3 h 00    60       4800   29            115           5           20 s         14 s               3 h 00           50           
+   graine 20261202 : arrêtée à 60 h 00 min 00 s, Profondeur 0
+
+── Synthèse (médiane [du plus court au plus long] sur les graines)
+profil    1er Réentraînement  1er paradigme  Réentraîneuse  univers P0  dont présence  resets à la main  plus longue panne
+--------  ------------------  -------------  -------------  ----------  -------------  ----------------  -----------------
+acharne   36 min              1 h 25         1 h 51         jamais      jamais         jamais            jamais           
+debutant  3 h 00              9 h 01         12 h 02        jamais      jamais         jamais            jamais           

@@ -1,0 +1,20 @@
+Jusqu'à la Profondeur 2, 120 h au plus, 5 graine(s) à partir de 20261202, ratio 1, part 0.5.
+
+── debutant : 3 min par heure sur téléphone, 1 clic/s, onglet fermé entre deux visites (215 s de calcul)
+graine    univers  durée    prêt après  présence  visites  clics  réentr. main  réentr. auto  paradigmes  prod. nulle  plus longue panne  plus long cycle  visites vides
+--------  -------  -------  ----------  --------  -------  -----  ------------  ------------  ----------  -----------  -----------------  ---------------  -------------
+20261202  P0       16 h 02  16 h 02     50 min    17       2220   35            80            11          20 s         14 s               3 h 00           5            
+20261202  P1       9 h 58   9 h 58      28 min    10       541    27            88            11          0 s          0 s                1 h 58           3            
+20261203  P0       16 h 02  16 h 02     50 min    17       2220   35            80            11          20 s         14 s               3 h 00           5            
+20261203  P1       6 h 00   6 h 00      18 min    6        360    26            101           12          0 s          0 s                59 min           1            
+20261204  P0       16 h 02  16 h 02     50 min    17       2220   35            80            11          20 s         14 s               3 h 00           5            
+20261204  P1       5 h 59   5 h 59      17 min    6        349    18            105           11          0 s          0 s                59 min           1            
+20261205  P0       16 h 02  16 h 02     50 min    17       2220   35            80            11          20 s         14 s               3 h 00           5            
+20261205  P1       6 h 00   6 h 00      18 min    6        360    26            101           12          0 s          0 s                59 min           1            
+20261206  P0       16 h 02  16 h 02     50 min    17       2220   35            80            11          20 s         14 s               3 h 00           5            
+20261206  P1       5 h 59   5 h 59      17 min    6        349    18            105           11          0 s          0 s                59 min           1            
+
+── Synthèse (médiane [du plus court au plus long] sur les graines)
+profil    1er Réentraînement        1er paradigme             Réentraîneuse                univers P0                   dont présence             resets à la main  plus longue panne   univers P1              
+--------  ------------------------  ------------------------  ---------------------------  ---------------------------  ------------------------  ----------------  ------------------  ------------------------
+debutant  3 h 00 [3 h 00 à 3 h 00]  9 h 01 [9 h 01 à 9 h 01]  12 h 02 [12 h 02 à 12 h 02]  16 h 02 [16 h 02 à 16 h 02]  50 min [50 min à 50 min]  47 [47 à 47]      14 s [14 s à 14 s]  6 h 00 [5 h 59 à 9 h 58]

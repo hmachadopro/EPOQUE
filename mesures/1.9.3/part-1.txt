@@ -1,0 +1,17 @@
+Jusqu'à la Profondeur 1, 60 h au plus, 1 graine(s) à partir de 20261202, ratio 1, part 1.
+
+── acharne : toujours là, 3 clics/s pendant les 10 premières minutes de chaque cycle (106 s de calcul)
+graine    univers  durée   prêt après  présence  visites  clics  réentr. main  réentr. auto  paradigmes  prod. nulle  plus longue panne  plus long cycle  visites vides
+--------  -------  ------  ----------  --------  -------  -----  ------------  ------------  ----------  -----------  -----------------  ---------------  -------------
+20261202  P0       2 h 08  2 h 08      2 h 08    —        17475  41            94            8           12 s         4 s                36 min           —            
+
+── debutant : 3 min par heure sur téléphone, 1 clic/s, onglet fermé entre deux visites (61 s de calcul)
+graine    univers  durée    prêt après  présence  visites  clics  réentr. main  réentr. auto  paradigmes  prod. nulle  plus longue panne  plus long cycle  visites vides
+--------  -------  -------  ----------  --------  -------  -----  ------------  ------------  ----------  -----------  -----------------  ---------------  -------------
+20261202  P0       15 h 03  15 h 03     48 min    16       2160   31            81            8           20 s         14 s               3 h 00           5            
+
+── Synthèse (médiane [du plus court au plus long] sur les graines)
+profil    1er Réentraînement  1er paradigme  Réentraîneuse  univers P0  dont présence  resets à la main  plus longue panne
+--------  ------------------  -------------  -------------  ----------  -------------  ----------------  -----------------
+acharne   36 min              1 h 25         1 h 52         2 h 08      2 h 08         50                4 s              
+debutant  3 h 00              9 h 01         12 h 02        15 h 03     48 min         40                14 s             

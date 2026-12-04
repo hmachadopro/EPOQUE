@@ -1,0 +1,20 @@
+Jusqu'à la Profondeur 2, 480 h au plus, 5 graine(s) à partir de 20261202, ratio 1, part 0.5.
+
+── absent : 5 min toutes les 8 h, 1 clic/s, onglet fermé entre deux visites (231 s de calcul)
+graine    univers  durée    prêt après  présence  visites  clics  réentr. main  réentr. auto  paradigmes  prod. nulle  plus longue panne  plus long cycle  visites vides
+--------  -------  -------  ----------  --------  -------  -----  ------------  ------------  ----------  -----------  -----------------  ---------------  -------------
+20261202  P0       56 h 04  56 h 04     39 min    8        2160   36            63            7           19 s         14 s               16 h 00          2            
+20261202  P1       39 h 58  39 h 58     23 min    5        300    27            109           11          0 s          0 s                15 h 56          1            
+20261203  P0       56 h 04  56 h 04     39 min    8        2160   36            63            7           19 s         14 s               16 h 00          2            
+20261203  P1       31 h 57  31 h 57     17 min    4        240    17            92            10          0 s          0 s                7 h 57           1            
+20261204  P0       56 h 04  56 h 04     39 min    8        2160   36            63            7           19 s         14 s               16 h 00          2            
+20261204  P1       31 h 59  31 h 59     19 min    4        240    21            98            11          0 s          0 s                7 h 59           1            
+20261205  P0       56 h 04  56 h 04     39 min    8        2160   36            63            7           19 s         14 s               16 h 00          2            
+20261205  P1       31 h 57  31 h 57     17 min    4        240    17            92            10          0 s          0 s                7 h 57           1            
+20261206  P0       56 h 04  56 h 04     39 min    8        2160   36            63            7           19 s         14 s               16 h 00          2            
+20261206  P1       31 h 59  31 h 59     19 min    4        240    21            98            11          0 s          0 s                7 h 59           1            
+
+── Synthèse (médiane [du plus court au plus long] sur les graines)
+profil  1er Réentraînement           1er paradigme                Réentraîneuse                univers P0                   dont présence             resets à la main  plus longue panne   univers P1                 
+------  ---------------------------  ---------------------------  ---------------------------  ---------------------------  ------------------------  ----------------  ------------------  ---------------------------
+absent  16 h 00 [16 h 00 à 16 h 00]  48 h 00 [48 h 00 à 48 h 00]  56 h 00 [56 h 00 à 56 h 00]  56 h 04 [56 h 04 à 56 h 04]  39 min [39 min à 39 min]  44 [44 à 44]      14 s [14 s à 14 s]  31 h 59 [31 h 57 à 39 h 58]

@@ -47,7 +47,7 @@ function decrireEffet(effet: EffetRecherche): string {
     case "production":
       return `Toute la production ×${facteur.format(effet.facteur)}`;
     case "intuitions":
-      return `Intuitions du prochain Réentraînement ×${facteur.format(effet.facteur)}`;
+      return `Intuitions de chaque Réentraînement ×${facteur.format(effet.facteur)} jusqu'au Changement de paradigme`;
   }
 }
 

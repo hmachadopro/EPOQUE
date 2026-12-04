@@ -13,6 +13,7 @@ import {
   reentrainer,
   SEUIL_REENTRAINEMENT,
 } from "./prestige";
+import { pret } from "./pourTests";
 
 const noeud = (id: string) => {
   const trouve = ARBRE.find((n) => n.id === id);
@@ -63,15 +64,16 @@ describe("réentraînement", () => {
     etat.calculTotal = new Decimal(SEUIL_REENTRAINEMENT).mul(0.5);
     etat.materiel = { portable: 3 };
     expect(peutReentrainer(etat)).toBe(false);
-    expect(reentrainer(etat)).toBe(false);
+    expect(reentrainer(pret(etat))).toBe(false);
     expect(etat.materiel).toEqual({ portable: 3 });
     expect(etat.reentrainements).toBe(0);
   });
 
   it("efface le cycle et garde le journal", () => {
     const etat = cycleAvance();
-    expect(reentrainer(etat)).toBe(true);
-    expect(etat.calcul.eq(0)).toBe(true);
+    expect(reentrainer(pret(etat))).toBe(true);
+    // Il reste de quoi payer le premier Portable, hors du Calcul produit dans le cycle.
+    expect(etat.calcul.eq(15)).toBe(true);
     expect(etat.calculTotal.eq(0)).toBe(true);
     expect(etat.materiel).toEqual({});
     expect(etat.ameliorations.size).toBe(0);
@@ -81,11 +83,11 @@ describe("réentraînement", () => {
 
   it("crédite les Intuitions gagnées et les cumule d'un cycle à l'autre", () => {
     const etat = cycleAvance(); // 9,5 × seuil → 3
-    reentrainer(etat);
+    reentrainer(pret(etat));
     expect(etat.intuitions.toNumber()).toBe(3);
     expect(etat.intuitionsTotales.toNumber()).toBe(3);
     etat.calculTotal = new Decimal(SEUIL_REENTRAINEMENT).mul(4);
-    reentrainer(etat);
+    reentrainer(pret(etat));
     expect(etat.intuitions.toNumber()).toBe(5);
     expect(etat.intuitionsTotales.toNumber()).toBe(5);
     expect(etat.reentrainements).toBe(2);
@@ -93,10 +95,10 @@ describe("réentraînement", () => {
 
   it("garde l'arbre acquis", () => {
     const etat = cycleAvance();
-    reentrainer(etat);
+    reentrainer(pret(etat));
     acheterNoeud(etat, noeud("memoire-des-gestes"));
     etat.calculTotal = new Decimal(SEUIL_REENTRAINEMENT);
-    reentrainer(etat);
+    reentrainer(pret(etat));
     expect(etat.arbre.has("memoire-des-gestes")).toBe(true);
   });
 });
@@ -183,7 +185,7 @@ describe("effets de l'arbre", () => {
   it("Bagages offre du Calcul au début du cycle, sans compter dans le cumul", () => {
     const etat = cycleAvance();
     etat.arbre.add("bagages");
-    reentrainer(etat);
+    reentrainer(pret(etat));
     expect(etat.calcul.toNumber()).toBe(1_000);
     expect(etat.calculTotal.eq(0)).toBe(true);
   });

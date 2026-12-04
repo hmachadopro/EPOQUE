@@ -1,0 +1,16 @@
+Jusqu'à la Profondeur 5, 60 h au plus, 3 graine(s) à partir de 20261202, départ fabriqué à la Profondeur 3, avec Réminiscences, ratio 1, part 0.5.
+
+── acharne : toujours là, 3 clics/s pendant les 10 premières minutes de chaque cycle (567 s de calcul)
+graine    univers  durée   prêt après  présence  visites  clics  réentr. main  réentr. auto  paradigmes  prod. nulle  plus longue panne  plus long cycle  visites vides
+--------  -------  ------  ----------  --------  -------  -----  ------------  ------------  ----------  -----------  -----------------  ---------------  -------------
+20261202  P3       24 min  24 min      24 min    —        4284   36            155           13          0 s          0 s                2 min            —            
+20261202  P4       14 min  14 min      14 min    —        2496   23            138           12          0 s          0 s                22 s             —            
+20261203  P3       19 min  19 min      19 min    —        3501   34            149           12          0 s          0 s                45 s             —            
+20261203  P4       6 min   6 min       6 min     —        1131   15            113           11          0 s          0 s                10 s             —            
+20261204  P3       14 min  14 min      14 min    —        2595   26            138           12          0 s          0 s                34 s             —            
+20261204  P4       10 min  10 min      10 min    —        1812   19            128           12          0 s          0 s                16 s             —            
+
+── Synthèse (médiane [du plus court au plus long] sur les graines)
+profil   1er Réentraînement   1er paradigme          Réentraîneuse    univers P3                dont présence             resets à la main  plus longue panne  univers P4             
+-------  -------------------  ---------------------  ---------------  ------------------------  ------------------------  ----------------  -----------------  -----------------------
+acharne  45 s [34 s à 2 min]  3 min [2 min à 6 min]  1 s [1 s à 1 s]  19 min [14 min à 24 min]  19 min [14 min à 24 min]  47 [39 à 50]      0 s [0 s à 0 s]    10 min [6 min à 14 min]

@@ -2,11 +2,14 @@ import { type Architecture, ARCHITECTURES, type EffetArchitecture } from "../con
 import type { EtatJeu } from "../noyau/etat";
 import {
   architectureActive,
+  attenteParadigme,
   intuitionsPourProchainParadigme,
   paradigmesAGagner,
   paradigmeVisible,
+  peutChangerDeParadigme,
 } from "../noyau/paradigme";
-import { creer, desactiver, ecrire, element, facteur, montrer } from "./dom";
+import { perdus } from "../noyau/resets";
+import { creer, desactiver, ecrire, element, enumerer, facteur, montrer } from "./dom";
 import { formater } from "./format";
 
 export interface ActionsParadigme {
@@ -107,7 +110,9 @@ export function creerPanneauParadigme(etat: EtatJeu, actions: ActionsParadigme):
     if (section.hidden) return;
 
     const gain = paradigmesAGagner(etat);
-    const possible = gain.gte(1);
+    const possible = peutChangerDeParadigme(etat);
+    // Assez d'Intuitions, mais l'ère n'a pas encore deux minutes : le bouton dit combien attendre.
+    const attente = gain.gte(1) ? attenteParadigme(etat) : 0;
     if (!possible) desarmer();
     const retenue = ARCHITECTURES.find((architecture) => architecture.id === choix()) ?? ARCHITECTURES[0];
 
@@ -115,7 +120,9 @@ export function creerPanneauParadigme(etat: EtatJeu, actions: ActionsParadigme):
     desactiver(bouton, !possible);
     ecrire(
       bouton,
-      !possible
+      attente > 0
+        ? `Changer de paradigme dans ${attente} s`
+        : !possible
         ? "Changer de paradigme"
         : confirmation !== undefined
           ? `Cliquer encore pour tout effacer et adopter « ${retenue.nom} »`
@@ -123,9 +130,12 @@ export function creerPanneauParadigme(etat: EtatJeu, actions: ActionsParadigme):
     );
     ecrire(
       explication,
-      `Efface tout : le cycle en cours, les Intuitions et l'arbre. Restent le journal, la mise en ligne et la Confiance. ` +
+      // La liste vient de la table vérifiée par resets.test.ts : elle ne peut pas mentir.
+      `Perdu : ${enumerer(perdus("paradigme", etat))}. ` +
+        `Gagné : ${gain.gte(1) ? `+${pluriel(formater(gain), gain.lt(2))}` : "des Paradigmes"} et l'architecture choisie. ` +
+        `Tout le reste est gardé, l'arbre d'Intuitions compris. Une ère dure au moins deux minutes. ` +
         `Chaque Paradigme ajoute +100 % de production, et renforce l'architecture que tu adoptes. ` +
-        `${possible ? "Paradigme suivant" : "Premier Paradigme"} à ${formater(intuitionsPourProchainParadigme(etat), "cout")} ` +
+        `${gain.gte(1) ? "Paradigme suivant" : "Premier Paradigme"} à ${formater(intuitionsPourProchainParadigme(etat), "cout")} ` +
         `Intuitions gagnées dans l'ère (tu en es à ${formater(etat.intuitionsTotales)}).`,
     );
 

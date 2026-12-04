@@ -42,6 +42,8 @@ Le jeu s'ouvre sur `http://localhost:5173`.
 | `npm run build` | Vérification des types puis build dans `dist/` |
 | `npm run preview` | Sert le build de `dist/` en local, pour le vérifier avant publication |
 | `npm run simuler` | Joue une partie complète sans interface et imprime son déroulé |
+| `npm run mesurer -- --profil=passif` | Mesure le rythme par profil de joueur (toujours là, par visites, onglet fermé) sur plusieurs graines |
+| `npm run references` | Refabrique les sauvegardes de référence de `src/sauvegarde/references/` (à ne pas relancer après un changement de règle) |
 | `npm run lire-journal` | Imprime le journal de plusieurs univers, pour relire les textes générés |
 | `npm run lire-sauvegarde -- fichier.txt` | Lit la sauvegarde d'un testeur : où il en est, ce qu'il aurait pu faire, son rythme face au joueur simulé (voir TEST-JOUEURS.md) |
 
@@ -122,7 +124,23 @@ La simulation s'arrête par défaut à la Profondeur 4. Pour aller plus loin, ci
 
 Le rapport sert surtout à repérer un emballement : si les ères raccourcissent d'un changement à l'autre au lieu de s'allonger, une formule est trop généreuse.
 
-`src/noyau/equilibrage.test.ts` sert de garde-fou dans `npm test` : le premier Réentraînement doit arriver entre 25 et 45 minutes, et le deuxième cycle doit être nettement plus court. Si ces tests cassent après un changement de coût, c'est le rythme du jeu qui a bougé.
+### Par profil de joueur
+
+`npm run mesurer` joue la même partie avec un joueur qui n'est pas toujours là. Pendant une visite, il joue comme le joueur moyen et allume les automates qu'il obtient ; hors visite, seuls les automates agissent (onglet ouvert) ou seul le gain hors-ligne compte (onglet fermé). Arbre complet, il réentraîne avec la règle de la Réentraîneuse. Mesures de la version 2.0.0, sans Réminiscence, gardées dans `mesures/2.0.0/` (celles de la 1.9.3 restent dans `mesures/1.9.3/`) :
+
+| Profil | Premier Réentraînement | Première Descente | dont temps devant le jeu | Réinitialisations à la main | Univers suivant |
+|---|---|---|---|---|---|
+| `acharne` : toujours là | 36 min | 1 h 40 | 1 h 40 | 22 | 16 à 33 min selon les lois |
+| `regulier` : 3 min toutes les 15 min une fois l'Acheteuse obtenue | 36 min | 2 h 00 | 1 h 12 | 13 | 43 min |
+| `passif` : 5 min toutes les 15 min, puis 3 min par heure | 1 h 05 | 5 h 15 | 54 min | 13 | 1 h à 2 h |
+| `debutant` : 3 min par heure, onglet fermé | 3 h 00 | 12 h 02 | 38 min | 14 | 7 h à 9 h |
+| `absent` : 5 min toutes les 8 h, onglet fermé | 16 h | 64 h | 40 min | 15 | 32 h à 40 h |
+
+Après la première Descente, plus aucune réinitialisation ne se fait à la main : la Réentraîneuse et l'Aiguilleuse s'en chargent. Plus profond (départ fabriqué, avec Réminiscences, joueur toujours là), un univers dure environ 20 minutes aux Profondeurs 4 et 5, 26 à 28 minutes aux Profondeurs 9 et 10 : c'est surtout la durée minimale d'une ère (deux minutes) qui la fixe. À la Profondeur 19, le seuil reprend la main : environ 1 h par univers.
+
+Options : `--profil`, `--heures`, `--profondeur`, `--graines`, `--graine`, `--depart` (commencer à une Profondeur donnée), `--reminiscences`, `--ratio` et `--part` (comparer deux règles de prestige), `--detail`. Elles sont décrites en tête de `outils/mesurer.ts`. Cinq graines qui se suivent ne donnent que deux ou trois univers différents : les lois se tirent parmi peu de combinaisons aux premières Profondeurs.
+
+`outils/profils.test.ts` garde deux de ces chiffres dans `npm test` (première Descente du joueur toujours présent entre 1 h 20 et 2 h 30). `src/noyau/equilibrage.test.ts` sert aussi de garde-fou : le premier Réentraînement doit arriver entre 25 et 45 minutes, et le deuxième cycle doit être nettement plus court. Si ces tests cassent après un changement de coût, c'est le rythme du jeu qui a bougé.
 
 ## Sauvegarde
 

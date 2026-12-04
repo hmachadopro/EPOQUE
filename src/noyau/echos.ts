@@ -2,14 +2,15 @@ import { type EffetReminiscence, type Reminiscence, REMINISCENCES } from "../con
 import type { EtatJeu } from "./etat";
 
 /**
- * Dépenser ses Échos. Deux usages :
+ * Dépenser ses Échos, la monnaie des Descentes. C'est la Profondeur, pas l'Écho, qui multiplie la production :
+ * un Écho dépensé est parti. Deux usages :
  * - les Réminiscences, des améliorations qui suivent le joueur d'univers en univers ;
  * - la déviation, qui tire d'autres lois pour le prochain univers avant d'y descendre.
  * Le nombre d'Échos dépensés n'est pas stocké : il se recompte à partir de ce qui a été acheté.
  */
 
-/** Chaque Écho multiplie la production par ce facteur, avant Réminiscence. */
-export const FACTEUR_ECHO = 3;
+/** Chaque Profondeur multiplie la production par ce facteur, avant Réminiscence. */
+export const FACTEUR_PROFONDEUR = 3;
 /** Prix d'une déviation, en Échos. */
 export const COUT_DEVIATION = 1;
 
@@ -69,9 +70,9 @@ function niveauEffet(etat: EtatJeu, type: EffetReminiscence["type"]): number {
   return niveau;
 }
 
-/** Ce par quoi chaque Écho multiplie la production. */
-export function facteurEcho(etat: EtatJeu): number {
-  let facteur = FACTEUR_ECHO;
+/** Ce par quoi chaque Profondeur multiplie la production. */
+export function facteurProfondeur(etat: EtatJeu): number {
+  let facteur = FACTEUR_PROFONDEUR;
   for (const reminiscence of REMINISCENCES) {
     if (reminiscence.effet.type === "facteur-echo") {
       facteur += reminiscence.effet.parNiveau * niveauReminiscence(etat, reminiscence);

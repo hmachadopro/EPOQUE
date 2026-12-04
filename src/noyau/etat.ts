@@ -5,7 +5,7 @@ import Decimal from "break_eternity.js";
  * les règles du jeu (production, achats, clic, prestige) vivent dans les fichiers voisins.
  */
 export interface EtatJeu {
-  // --- Remis à zéro à chaque Réentraînement ---
+  // --- Remis à zéro à chaque Réentraînement : le cycle ---
   calcul: Decimal;
   /** Calcul cumulé depuis le début du cycle (sert aux déblocages et au prestige). */
   calculTotal: Decimal;
@@ -13,10 +13,6 @@ export interface EtatJeu {
   materiel: Record<string, number>;
   /** Identifiants des améliorations achetées. */
   ameliorations: Set<string>;
-  /** Données collectées auprès des utilisateurs (acte III), dépensées en Recherche. */
-  donnees: Decimal;
-  /** Identifiants des projets de Recherche menés pendant ce cycle. */
-  recherches: Set<string>;
 
   // --- Conservé d'un cycle à l'autre ---
   /** Réponses données aux dilemmes dans cet univers : identifiant du dilemme, puis de l'option. */
@@ -31,30 +27,36 @@ export interface EtatJeu {
   intuitions: Decimal;
   /** Intuitions gagnées depuis le début de l'ère (le dernier Changement de paradigme), dépensées ou non. */
   intuitionsTotales: Decimal;
-  /** Identifiants des nœuds achetés dans l'arbre d'Intuitions. */
-  arbre: Set<string>;
   /** Niveau atteint par Théorème (améliorations répétables payées en Intuitions). */
   theoremes: Record<string, number>;
   /** Nombre de Réentraînements effectués depuis le début de la partie. */
   reentrainements: number;
   /** Temps de jeu écoulé dans le cycle en cours, en secondes (absences comprises). */
   dureeCycle: number;
+  /** Données collectées auprès des utilisateurs (acte III), dépensées en Recherche. Durent toute l'ère. */
+  donnees: Decimal;
+  /** Identifiants des projets de Recherche menés pendant cette ère. */
+  recherches: Set<string>;
 
-  // --- Conservé d'une ère à l'autre (acte IV) : un Changement de paradigme efface tout ce qui précède,
-  //     sauf le journal, la mise en ligne, la Confiance et le compte des Réentraînements ---
+  // --- Conservé d'une ère à l'autre (acte IV) : un Changement de paradigme efface le cycle, les Intuitions,
+  //     les Théorèmes, les Données et les Recherches ; l'arbre, la mise en ligne et la Confiance restent ---
   /** Paradigmes accumulés. */
   paradigmes: Decimal;
   /** Identifiant de l'architecture active, ou `null` avant le premier Changement de paradigme. */
   architecture: string | null;
   /** Nombre de Changements de paradigme effectués. */
   changements: number;
+  /** Temps de jeu écoulé dans l'ère en cours, en secondes (absences comprises). */
+  dureeEre: number;
+  /** Identifiants des nœuds achetés dans l'arbre d'Intuitions : chacun se paie une seule fois par partie. */
+  arbre: Set<string>;
 
-  // --- Conservé d'un univers à l'autre (acte V) : une Descente efface tout le reste, sauf le journal ---
+  // --- Conservé d'un univers à l'autre (acte V) : une Descente efface tout le reste ---
   /** Graine de la partie : avec la Profondeur, elle décide des lois de chaque univers. */
   graine: number;
   /** Nombre de Descentes effectuées : 0 pour l'univers de départ. */
   profondeur: number;
-  /** Échos reçus, un par Descente. Chacun multiplie la production, dépensé ou non. */
+  /** Échos reçus aux Descentes, de 1 à 4 chacune. Une monnaie : c'est la Profondeur qui multiplie la production. */
   echos: number;
   /** Niveau atteint par Réminiscence (améliorations payées en Échos). */
   reminiscences: Record<string, number>;
@@ -82,6 +84,8 @@ export interface Statistiques {
   architectures: string[];
   /** Le joueur a choisi au moins une fois de rester au lieu de descendre (voir fin.ts). */
   finVue: boolean;
+  /** La dernière architecture adoptée, même dans un univers quitté : l'Aiguilleuse la reprend. */
+  derniereArchitecture: string | null;
 }
 
 export function creerStatistiques(): Statistiques {
@@ -93,6 +97,7 @@ export function creerStatistiques(): Statistiques {
     changements: 0,
     architectures: [],
     finVue: false,
+    derniereArchitecture: null,
   };
 }
 
@@ -123,6 +128,7 @@ export function creerEtat(graine = 0): EtatJeu {
     paradigmes: new Decimal(0),
     architecture: null,
     changements: 0,
+    dureeEre: 0,
     stats: creerStatistiques(),
     succes: new Set(),
     automates: {},

@@ -6,7 +6,7 @@ import { rester } from "./noyau/fin";
 import { creerEpilogue } from "./interface/fin";
 import { acheterAmelioration } from "./noyau/ameliorations";
 import { acheterRecherche, deployer } from "./noyau/deploiement";
-import { agirAutomates, basculerAutomate, toutAcheterAmeliorations, toutAcheterMateriel } from "./noyau/automates";
+import { agirAutomates, basculerAutomate, relancerApresReinitialisation, toutAcheterAmeliorations, toutAcheterMateriel } from "./noyau/automates";
 import { creerEtat } from "./noyau/etat";
 import { debloquerSucces } from "./noyau/succes";
 import { creerPanneauRetention } from "./interface/retention";
@@ -18,7 +18,7 @@ import { creerPanneauDeploiement } from "./interface/deploiement";
 import { changerDeParadigme } from "./noyau/paradigme";
 import { creerPanneauParadigme } from "./interface/paradigme";
 import { appliquerHorsLigne, type BilanHorsLigne } from "./noyau/horsligne";
-import { acheterNoeud, plafondHorsLigne, reentrainer } from "./noyau/prestige";
+import { acheterNoeud, depenserIntuitions, plafondHorsLigne, reentrainer } from "./noyau/prestige";
 import { creerPanneauPrestige } from "./interface/prestige";
 import { debloquerJournal } from "./noyau/journal";
 import { acheter } from "./noyau/materiel";
@@ -126,6 +126,7 @@ const retention = creerPanneauRetention(etat, {
 const rafraichirDescente = creerPanneauDescente(etat, {
   descendre: () => {
     const fait = descendre(etat);
+    if (fait) relancerApresReinitialisation(etat);
     actualiser();
     if (fait) recommencer(`profondeur ${etat.profondeur}`);
   },
@@ -149,6 +150,7 @@ const rafraichirDescente = creerPanneauDescente(etat, {
 const rafraichirParadigme = creerPanneauParadigme(etat, {
   changer: (idArchitecture) => {
     const fait = changerDeParadigme(etat, idArchitecture);
+    if (fait) relancerApresReinitialisation(etat);
     actualiser();
     if (fait) recommencer("changement de paradigme");
   },
@@ -188,6 +190,7 @@ const rafraichirPrestige = creerPanneauPrestige(etat, {
   reentrainer: () => {
     // On sauvegarde tout de suite : un Réentraînement ne doit pas se perdre sur une fermeture d'onglet.
     const fait = reentrainer(etat);
+    if (fait) relancerApresReinitialisation(etat);
     actualiser();
     if (fait) recommencer("réentraînement");
   },
@@ -197,6 +200,10 @@ const rafraichirPrestige = creerPanneauPrestige(etat, {
   },
   acheterTheoreme: (theoreme) => {
     if (acheterTheoreme(etat, theoreme)) son.jouer("achat");
+    actualiser();
+  },
+  toutDepenser: () => {
+    if (depenserIntuitions(etat) > 0) son.jouer("achat");
     actualiser();
   },
 });

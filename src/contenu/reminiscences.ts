@@ -1,11 +1,11 @@
 /**
  * Les Réminiscences : ce que GRAINE garde d'un univers à l'autre, payé en Échos.
- * Un Écho dépensé ici continue de multiplier la production : la dépense ne retire rien.
+ * Un Écho dépensé est parti : c'est la Profondeur atteinte qui multiplie la production, pas les Échos.
  * Données pures.
  */
 
 export type EffetReminiscence =
-  /** Ajout à ce par quoi chaque Écho multiplie la production (3 sans Réminiscence). */
+  /** Ajout à ce par quoi chaque Profondeur multiplie la production (3 sans Réminiscence). */
   | { type: "facteur-echo"; parNiveau: number }
   /** GRAINE est déjà en ligne en arrivant dans un univers. */
   | { type: "heritage" }
@@ -47,7 +47,7 @@ export const REMINISCENCES: readonly Reminiscence[] = [
   {
     id: "echo-long",
     nom: "Écho long",
-    description: "Chaque Écho multiplie la production par 0,5 de plus (×3,5 au premier niveau, ×4 au deuxième…).",
+    description: "Chaque Profondeur multiplie la production par 0,5 de plus (×3,5 au premier niveau, ×4 au deuxième…).",
     coutBase: 1,
     haussePrix: 1,
     niveauMax: null,

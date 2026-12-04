@@ -5,10 +5,11 @@ import { generateursEnJeu } from "./catalogue";
 import { multiplicateurProductionDeploiement } from "./deploiement";
 import { type EtatJeu, quantite } from "./etat";
 import { multiplicateurProductionParadigme } from "./paradigme";
-import { basePaliers, multiplicateurProductionPrestige } from "./prestige";
+import { basePaliers, calculDeDepart, multiplicateurProductionPrestige } from "./prestige";
+import { aDejaRecommence, calculDeRelance } from "./relance";
 import { multiplicateurSucces } from "./succes";
 import { multiplicateurTheoremes } from "./theoremes";
-import { modificateurs, multiplicateurEchos } from "./univers";
+import { modificateurs, multiplicateurProfondeur } from "./univers";
 
 /** Chaque exemplaire coûte 15 % de plus que le précédent. */
 export const CROISSANCE_COUT = 1.15;
@@ -116,8 +117,8 @@ export function productionUnitaire(etat: EtatJeu, gen: Generateur): Decimal {
     .mul(multiplicateurProductionDeploiement(etat))
     .mul(multiplicateurProductionParadigme(etat))
     .mul(multiplicateurTheoremes(etat, "production"))
-    // Acte V : Échos et lois de l'univers.
-    .mul(multiplicateurEchos(etat))
+    // Acte V : Profondeur et lois de l'univers.
+    .mul(multiplicateurProfondeur(etat))
     .mul(lois.production * facteurCycle(etat))
     .mul(multiplicateurSucces(etat));
 }
@@ -131,8 +132,11 @@ export function productionParSeconde(etat: EtatJeu): Decimal {
 }
 
 /**
- * Un générateur apparaît quand on en possède déjà, ou quand le Calcul cumulé
+ * Un générateur apparaît quand on en possède déjà, ou quand le Calcul produit dans le cycle
  * atteint la moitié de son prix : on voit la prochaine étape sans voir toute la liste.
+ * Après une réinitialisation, le Calcul laissé au départ compte aussi : sinon rien ne serait visible,
+ * donc rien d'achetable, et la production resterait à zéro. On l'ajoute au cumul plutôt que de lire
+ * le solde, qui baisse à chaque achat : une carte apparue ne disparaît jamais.
  */
 export function estVisible(etat: EtatJeu, gen: Generateur): boolean {
   // Le matériel hors de la planète attend l'acte III : personne ne met en orbite un projet de labo.
@@ -140,5 +144,6 @@ export function estVisible(etat: EtatJeu, gen: Generateur): boolean {
   if (quantite(etat, gen.id) > 0) return true;
   // Un substrat ne se montre qu'une fois le rang précédent construit.
   if (gen.precedent && quantite(etat, gen.precedent) < 1) return false;
-  return etat.calculTotal.gte(coutSuivant(gen, 0, etat).div(2));
+  const depart = aDejaRecommence(etat) ? calculDeRelance(etat, calculDeDepart(etat)) : 0;
+  return etat.calculTotal.add(depart).gte(coutSuivant(gen, 0, etat).div(2));
 }

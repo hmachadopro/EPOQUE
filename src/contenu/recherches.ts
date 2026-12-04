@@ -9,7 +9,7 @@ export type EffetRecherche =
   | { type: "confiance"; facteur: number }
   /** Multiplie toute la production de Calcul. */
   | { type: "production"; facteur: number }
-  /** Multiplie les Intuitions gagnées au prochain Réentraînement. */
+  /** Multiplie les Intuitions gagnées à chaque Réentraînement de l'ère. */
   | { type: "intuitions"; facteur: number };
 
 export interface Recherche {

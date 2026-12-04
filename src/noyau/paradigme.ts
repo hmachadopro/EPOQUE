@@ -1,10 +1,12 @@
 import Decimal from "break_eternity.js";
 import { type Architecture, ARCHITECTURES } from "../contenu/architectures";
 import type { EtatJeu } from "./etat";
+import { calculDeDepart } from "./prestige";
+import { calculDeRelance } from "./relance";
 
 /**
  * Acte IV : le Changement de paradigme, deuxième prestige.
- * On efface tout le premier prestige (Intuitions, arbre, cycle en cours) contre des Paradigmes,
+ * On efface les Intuitions, les Théorèmes, les Données et le cycle en cours contre des Paradigmes,
  * et on adopte une architecture dont l'effet grandit avec le nombre de Paradigmes.
  */
 
@@ -16,6 +18,13 @@ export const SEUIL_PARADIGME = 40;
 
 /** Le panneau s'annonce quand l'ère atteint cette part du seuil. */
 const PART_ANNONCE = 0.25;
+
+/**
+ * Durée minimale d'une ère avant de pouvoir changer de paradigme, pour le bouton comme pour l'Aiguilleuse.
+ * L'arbre étant gardé, une ère ne coûte presque plus rien à relancer : sans plancher, en changer toutes
+ * les dix secondes deviendrait la meilleure stratégie.
+ */
+export const ERE_MIN_S = 120;
 
 const parId = new Map(ARCHITECTURES.map((architecture) => [architecture.id, architecture]));
 
@@ -49,39 +58,46 @@ export function intuitionsPourProchainParadigme(etat: EtatJeu): Decimal {
 }
 
 export function paradigmeVisible(etat: EtatJeu): boolean {
-  return etat.changements > 0 || etat.intuitionsTotales.gte(seuilParadigme() * PART_ANNONCE);
+  // Les statistiques survivent à la Descente : un panneau déjà découvert ne se recache pas.
+  return etat.stats.changements > 0 || etat.intuitionsTotales.gte(seuilParadigme() * PART_ANNONCE);
+}
+
+/** Secondes d'ère qu'il faut encore attendre avant de pouvoir changer de paradigme (0 si le plancher est passé). */
+export function attenteParadigme(etat: EtatJeu): number {
+  return Math.max(0, Math.ceil(ERE_MIN_S - etat.dureeEre));
 }
 
 export function peutChangerDeParadigme(etat: EtatJeu): boolean {
-  return paradigmesAGagner(etat).gte(1);
+  return paradigmesAGagner(etat).gte(1) && attenteParadigme(etat) === 0;
 }
 
 /**
- * Efface le premier prestige et le cycle en cours, crédite les Paradigmes et adopte `idArchitecture`.
- * Restent : le journal, la mise en ligne, la Confiance et le compte des Réentraînements.
+ * Efface l'ère (Intuitions, Théorèmes, Données, Recherches, cycle en cours), crédite les Paradigmes et adopte
+ * `idArchitecture`. L'arbre reste. La table complète est dans noyau/resets.ts, vérifiée par un test.
  */
 export function changerDeParadigme(etat: EtatJeu, idArchitecture: string): boolean {
+  if (!peutChangerDeParadigme(etat) || !parId.has(idArchitecture)) return false;
   const gain = paradigmesAGagner(etat);
-  if (gain.lt(1) || !parId.has(idArchitecture)) return false;
 
   etat.paradigmes = etat.paradigmes.add(gain);
   etat.architecture = idArchitecture;
   etat.changements += 1;
   etat.stats.changements += 1;
   if (!etat.stats.architectures.includes(idArchitecture)) etat.stats.architectures.push(idArchitecture);
+  etat.stats.derniereArchitecture = idArchitecture;
 
   etat.intuitions = new Decimal(0);
   etat.intuitionsTotales = new Decimal(0);
-  etat.arbre = new Set();
   etat.theoremes = {};
 
-  etat.calcul = new Decimal(0);
+  etat.calcul = new Decimal(calculDeRelance(etat, calculDeDepart(etat)));
   etat.calculTotal = new Decimal(0);
   etat.materiel = {};
   etat.ameliorations = new Set();
   etat.donnees = new Decimal(0);
   etat.recherches = new Set();
   etat.dureeCycle = 0;
+  etat.dureeEre = 0;
   return true;
 }
 

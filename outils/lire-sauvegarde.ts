@@ -12,7 +12,7 @@ import { DILEMMES } from "../src/contenu/dilemmes";
 import { JOURNAL } from "../src/contenu/journal";
 import { RECHERCHES } from "../src/contenu/recherches";
 import { SUCCES } from "../src/contenu/succes";
-import { AUTOMATES, ameliorationAbordable, meilleurMateriel } from "../src/noyau/automates";
+import { AUTOMATES, ameliorationAbordable, automateAllume, meilleurMateriel } from "../src/noyau/automates";
 import { generateursEnJeu } from "../src/noyau/catalogue";
 import { peutDescendre } from "../src/noyau/descente";
 import { deploiementVisible } from "../src/noyau/deploiement";
@@ -87,7 +87,7 @@ function analyser(texte: string): void {
   console.log(`Succès : ${etat.succes.size} / ${SUCCES.length}`);
   const automates = AUTOMATES.filter((a) => a.debloque(etat));
   if (automates.length > 0) {
-    const etats = automates.map((a) => `${a.nom} ${etat.automates[a.id] ? "allumé" : "éteint"}`);
+    const etats = automates.map((a) => `${a.nom} ${automateAllume(etat, a) ? "allumé" : "éteint"}`);
     console.log(`Automates débloqués : ${etats.join(", ")}`);
   }
 
@@ -110,7 +110,7 @@ function analyser(texte: string): void {
   if (peutChangerDeParadigme(etat)) indices.push("Changer de paradigme.");
   if (peutDescendre(etat)) indices.push("Descendre.");
   for (const automate of automates) {
-    if (etat.automates[automate.id] === undefined) indices.push(`Allumer l'automate « ${automate.nom} » : jamais touché.`);
+    if (!automateAllume(etat, automate)) indices.push(`Allumer l'automate « ${automate.nom} » : il est éteint.`);
   }
   // Comme l'Acheteuse : on ne reproche que de ne pas avoir pris le meilleur achat quand il était payable.
   const meilleur = meilleurMateriel(etat);

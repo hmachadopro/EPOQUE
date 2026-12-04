@@ -1,6 +1,6 @@
 /**
  * L'arbre d'Intuitions : ce que GRAINE garde d'un réentraînement à l'autre.
- * Données pures. Un nœud acheté l'est pour toujours.
+ * Données pures. Un nœud acheté le reste jusqu'au prochain Changement de paradigme.
  */
 export type EffetNoeud =
   /** Multiplie toute la production. */

@@ -19,6 +19,7 @@ import {
   theoremesVisibles,
   totalNiveauxTheoremes,
 } from "./theoremes";
+import { pret } from "./pourTests";
 
 const theoreme = (id: string) => {
   const trouve = THEOREMES.find((t) => t.id === id);
@@ -217,7 +218,7 @@ describe("Théorèmes", () => {
     etat.theoremes.convergence = 3;
     expect(theoremesVisibles(etat)).toBe(true);
     etat.intuitionsTotales = new Decimal(SEUIL_PARADIGME);
-    changerDeParadigme(etat, "attention");
+    changerDeParadigme(pret(etat), "attention");
     expect(etat.theoremes).toEqual({});
     expect(theoremesVisibles(etat)).toBe(false);
   });

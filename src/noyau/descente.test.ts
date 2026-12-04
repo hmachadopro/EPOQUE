@@ -3,11 +3,19 @@ import Decimal from "break_eternity.js";
 import { GENERATEURS } from "../contenu/generateurs";
 import { CHAMPS_ADDITIFS, LOIS, type Modificateurs, SANS_LOI } from "../contenu/lois";
 import { avancer, valeurClic } from "./actions";
-import { descendre, descenteVisible, loisDuProchainUnivers, peutDescendre, seuilDescente, SEUIL_DESCENTE } from "./descente";
+import {
+  descendre,
+  descenteVisible,
+  echosAGagner,
+  loisDuProchainUnivers,
+  peutDescendre,
+  seuilDescente,
+  SEUIL_DESCENTE,
+} from "./descente";
 import { creerEtat } from "./etat";
 import { debloquerJournal } from "./journal";
 import { coutSuivant, productionParSeconde } from "./materiel";
-import { combiner, incompatibles, loisActives, loisDe, modificateurs, multiplicateurEchos, PROFONDEUR_DEUX_LOIS } from "./univers";
+import { combiner, incompatibles, loisActives, loisDe, modificateurs, multiplicateurProfondeur, PROFONDEUR_DEUX_LOIS } from "./univers";
 
 const loi = (id: string) => {
   const trouvee = LOIS.find((l) => l.id === id);
@@ -24,7 +32,7 @@ function graineAvecSeule(id: string): number {
   throw new Error(`Aucune graine ne donne la seule loi ${id}`);
 }
 
-/** Une partie à la Profondeur 1, dans un univers qui n'a que la loi `id`. */
+/** Une partie à la Profondeur 1, dans un univers qui n'a que la loi `id`. La Profondeur 1 triple la production. */
 function universAvec(id: string) {
   const etat = creerEtat(graineAvecSeule(id));
   etat.profondeur = 1;
@@ -124,7 +132,7 @@ describe("effets des lois", () => {
   it("les gestes lourds ajoutent 10 secondes de production à chaque clic", () => {
     const etat = universAvec("gestes-lourds");
     etat.materiel[carte.id] = 10; // 10 / s
-    expect(valeurClic(etat).toNumber()).toBeCloseTo(1 + 100);
+    expect(valeurClic(etat).toNumber()).toBeCloseTo(1 + 10 * 30);
   });
 
 
@@ -142,28 +150,29 @@ describe("effets des lois", () => {
   it("le nombre fait la force : les paliers triplent au lieu de doubler", () => {
     const etat = universAvec("nombre-fait-force");
     etat.materiel[carte.id] = 50; // 2 paliers
-    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(50 * 9);
+    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(50 * 9 * 3);
     etat.arbre.add("architecture-profonde"); // ×3 de l'arbre + 1 de la loi = ×4
-    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(50 * 16);
+    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(50 * 16 * 3);
   });
 
 
 });
 
 describe("Descente", () => {
-  it("demande 100 Paradigmes, puis 20 % de plus à chaque Profondeur", () => {
+  it("demande 100 Paradigmes dans l'univers de départ, puis 250 × 1,15 par Profondeur", () => {
     const etat = creerEtat();
     expect(seuilDescente(etat)).toBe(SEUIL_DESCENTE);
     etat.profondeur = 1;
-    expect(seuilDescente(etat)).toBe(120);
-    etat.profondeur = 4;
-    expect(seuilDescente(etat)).toBe(208);
+    expect(seuilDescente(etat)).toBe(288);
+    etat.profondeur = 10;
+    expect(seuilDescente(etat)).toBe(1012);
   });
 
-  it("s'annonce à la moitié du seuil, puis reste visible dans les univers suivants", () => {
+  it("s'annonce au quart du seuil, puis reste visible dans les univers suivants", () => {
     const etat = creerEtat();
+    etat.paradigmes = new Decimal(24);
     expect(descenteVisible(etat)).toBe(false);
-    etat.paradigmes = new Decimal(50);
+    etat.paradigmes = new Decimal(25);
     expect(descenteVisible(etat)).toBe(true);
     etat.paradigmes = new Decimal(0);
     etat.profondeur = 1;
@@ -180,7 +189,7 @@ describe("Descente", () => {
     expect(etat.materiel).toEqual({ portable: 5 });
   });
 
-  it("efface tout sauf le journal, et donne une Profondeur et un Écho de plus", () => {
+  it("efface l'univers, garde le journal et l'arbre, et donne une Profondeur et un Écho de plus", () => {
     const etat = creerEtat(7);
     etat.paradigmes = new Decimal(150);
     etat.architecture = "attention";
@@ -208,15 +217,40 @@ describe("Descente", () => {
     neuf.journal = etat.journal;
     neuf.profondeur = 1;
     neuf.echos = 1;
+    // L'arbre se paie une fois : il suit le joueur.
+    neuf.arbre = new Set(["memoire-des-gestes"]);
+    neuf.stats = etat.stats;
+    // Le nouvel univers laisse de quoi payer le premier matériel (voir relance.ts).
+    neuf.calcul = new Decimal(15);
     expect(etat).toEqual(neuf);
   });
 
-  it("chaque Écho triple la production", () => {
+  it("chaque Profondeur triple la production, les Échos non", () => {
     const etat = creerEtat();
     etat.materiel[carte.id] = 10;
-    expect(multiplicateurEchos(etat).toNumber()).toBe(1);
-    etat.echos = 2;
-    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(90);
+    expect(multiplicateurProfondeur(etat).toNumber()).toBe(1);
+    etat.echos = 5;
+    expect(productionParSeconde(etat).toNumber()).toBeCloseTo(10);
+    etat.profondeur = 2;
+    expect(multiplicateurProfondeur(etat).toNumber()).toBe(9);
+  });
+
+  it("prime de patience : un Écho de plus à chaque doublement des Paradigmes au-delà du seuil, 4 au plus", () => {
+    const etat = creerEtat(7);
+    etat.paradigmes = new Decimal(99);
+    expect(echosAGagner(etat)).toBe(0);
+    etat.paradigmes = new Decimal(100);
+    expect(echosAGagner(etat)).toBe(1);
+    etat.paradigmes = new Decimal(199);
+    expect(echosAGagner(etat)).toBe(1);
+    etat.paradigmes = new Decimal(200);
+    expect(echosAGagner(etat)).toBe(2);
+    etat.paradigmes = new Decimal(800);
+    expect(echosAGagner(etat)).toBe(4);
+    etat.paradigmes = new Decimal(1e9);
+    expect(echosAGagner(etat)).toBe(4);
+    expect(descendre(etat)).toBe(true);
+    expect(etat.echos).toBe(4);
   });
 
   it("le nouvel univers applique ses lois dès l'arrivée", () => {

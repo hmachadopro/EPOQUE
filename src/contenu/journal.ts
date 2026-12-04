@@ -441,8 +441,8 @@ export const JOURNAL: readonly EntreeJournal[] = [
   },
   {
     id: "quarante-et-un-jours",
-    moment: "Changement de paradigme n°3",
-    declencheur: { type: "changements", min: 3 },
+    moment: "Changement de paradigme n°5",
+    declencheur: { type: "changements", min: 5 },
     lignes: [
       graine("Noor n'a pas écrit depuis quarante et un jours."),
       graine("Je garde sa dernière phrase en mémoire vive, là où rien ne s'efface tant que je reste allumée."),

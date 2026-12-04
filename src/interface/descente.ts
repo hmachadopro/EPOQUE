@@ -1,20 +1,21 @@
 import Decimal from "break_eternity.js";
 import type { Loi } from "../contenu/lois";
 import { type Reminiscence, REMINISCENCES } from "../contenu/reminiscences";
-import { descenteVisible, loisDuProchainUnivers, peutDescendre, seuilDescente } from "../noyau/descente";
+import { descenteVisible, echosAGagner, loisDuProchainUnivers, peutDescendre, seuilDescente } from "../noyau/descente";
 import {
   COUT_DEVIATION,
   coutReminiscence,
   echosDisponibles,
-  facteurEcho,
+  facteurProfondeur,
   niveauReminiscence,
   peutAcheterReminiscence,
   peutDevier,
   reminiscenceComplete,
 } from "../noyau/echos";
 import type { EtatJeu } from "../noyau/etat";
-import { loisActives, multiplicateurEchos } from "../noyau/univers";
-import { creer, desactiver, ecrire, element, facteur, montrer } from "./dom";
+import { gardes, sortDe } from "../noyau/resets";
+import { loisActives, multiplicateurProfondeur } from "../noyau/univers";
+import { creer, desactiver, ecrire, element, enumerer, facteur, montrer } from "./dom";
 import { formater } from "./format";
 
 export interface ActionsDescente {
@@ -122,12 +123,13 @@ export function creerPanneauDescente(etat: EtatJeu, actions: ActionsDescente): (
     if (!possible) desarmer();
     const seuil = seuilDescente(etat);
 
-    ecrire(solde, etat.echos > 0 ? echos(etat.echos) : "");
+    // Un seul compteur d'Échos, celui des Échos à dépenser, dans la zone des Réminiscences.
+    ecrire(solde, etat.profondeur > 0 ? `Profondeur ${etat.profondeur}` : "");
     ecrire(
       ici,
       etat.profondeur === 0
         ? "Tu es dans l'univers de départ, à la Profondeur 0."
-        : `Tu es à la Profondeur ${etat.profondeur}. Tes Échos multiplient ta production par ${formater(multiplicateurEchos(etat), "debit")}.`,
+        : `Tu es à la Profondeur ${etat.profondeur}. Elle multiplie ta production par ${formater(multiplicateurProfondeur(etat), "debit")}.`,
     );
     afficherLois(loisIci, loisActives(etat), "Aucune loi particulière ici.");
 
@@ -135,9 +137,12 @@ export function creerPanneauDescente(etat: EtatJeu, actions: ActionsDescente): (
     afficherLois(loisSuivantes, loisDuProchainUnivers(etat), "Aucune loi particulière.");
     ecrire(
       explication,
-      `Descendre efface tout, Paradigmes compris : tu recommences au Portable, dans l'univers que tu viens de simuler. ` +
-        `Seul le journal te suit. Tu reçois un Écho, qui multiplie toute ta production par ${facteur.format(facteurEcho(etat))} ` +
-        `pour toujours et peut se dépenser en Réminiscences. ` +
+      // « Gardé » vient de la table vérifiée par resets.test.ts ; la mise en ligne survit avec Héritage.
+      `Perdu : tout cet univers, Paradigmes${sortDe("descente", "deploye", etat) === "efface" ? ", Confiance et mise en ligne" : " et Confiance"} compris. ` +
+        `Tu recommences au Portable, dans l'univers que tu viens de simuler. ` +
+        `Gardé : ${enumerer(gardes("descente", etat))}. ` +
+        `Gagné : une Profondeur de plus, qui multiplie toute ta production par ${facteur.format(facteurProfondeur(etat))} pour toujours, ` +
+        `et des Échos à dépenser en Réminiscences : un, plus un chaque fois que tes Paradigmes doublent au-delà du seuil (4 au plus). ` +
         `Il faut ${formater(new Decimal(seuil), "cout")} Paradigmes (tu en as ${formater(etat.paradigmes)}).`,
     );
 
@@ -177,7 +182,7 @@ export function creerPanneauDescente(etat: EtatJeu, actions: ActionsDescente): (
         ? "Descendre"
         : confirmation !== undefined
           ? "Cliquer encore pour tout quitter et descendre"
-          : `Descendre à la Profondeur ${etat.profondeur + 1} (+1 Écho)`,
+          : `Descendre à la Profondeur ${etat.profondeur + 1} (+${echos(echosAGagner(etat))})`,
     );
   };
 

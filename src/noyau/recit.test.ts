@@ -18,6 +18,7 @@ import { changerDeParadigme } from "./paradigme";
 import { reentrainer } from "./prestige";
 import { REMINISCENCES } from "../contenu/reminiscences";
 import { debloquerSucces } from "./succes";
+import { pret } from "./pourTests";
 
 const [question, offre, interrupteur] = DILEMMES;
 
@@ -106,10 +107,10 @@ describe("dilemmes", () => {
     const etat = enLigne(100);
     choisir(etat, question, "garder");
     etat.calculTotal = new Decimal(1e12);
-    expect(reentrainer(etat)).toBe(true);
+    expect(reentrainer(pret(etat))).toBe(true);
     expect(etat.choix).toEqual({ "la-question": "garder" });
     etat.intuitionsTotales = new Decimal(1_000);
-    expect(changerDeParadigme(etat, "attention")).toBe(true);
+    expect(changerDeParadigme(pret(etat), "attention")).toBe(true);
     expect(etat.choix).toEqual({ "la-question": "garder" });
     etat.paradigmes = new Decimal(seuilDescente(etat));
     expect(descendre(etat)).toBe(true);

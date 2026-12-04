@@ -3,6 +3,7 @@ import { ARBRE } from "../contenu/intuitions";
 import { creerEtat } from "./etat";
 import { acheterNoeud, reentrainer, SEUIL_REENTRAINEMENT } from "./prestige";
 import { simuler } from "./simulation";
+import { pret } from "./pourTests";
 
 const MINUTE = 60;
 const HEURE = 3600;
@@ -22,7 +23,7 @@ describe("équilibrage", () => {
   it("le deuxième cycle est nettement plus rapide que le premier", { timeout: 30_000 }, () => {
     const etat = creerEtat();
     const premier = simuler(etat, { objectif: SEUIL_REENTRAINEMENT, dureeMax: 4 * HEURE });
-    expect(reentrainer(etat)).toBe(true);
+    expect(reentrainer(pret(etat))).toBe(true);
     expect(acheterNoeud(etat, ARBRE[0])).toBe(true); // Mémoire des gestes
     const deuxieme = simuler(etat, { objectif: SEUIL_REENTRAINEMENT, dureeMax: 4 * HEURE });
     expect(deuxieme).not.toBeNull();

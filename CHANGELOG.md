@@ -1,5 +1,89 @@
 # Journal des versions
 
+## 2.0.0 — 2026-12-04
+
+Troisième étape de la refonte du prestige (voir ANALYSE-PRESTIGE.md) : rien ne se fait deux fois. On ne rachète plus l'arbre, on ne refait plus à la main ce qu'un automate sait faire, et chaque Descente se mérite autant qu'elle rapporte. La sauvegarde passe en version 13 ; les parties en cours sont converties à l'ouverture.
+
+### Règles
+
+- **L'arbre d'Intuitions se paie une seule fois par partie.** Ni le Changement de paradigme ni la Descente ne l'effacent plus.
+- **Données et Recherches durent toute l'ère** : le Réentraînement les garde, elles repartent de zéro au Changement de paradigme. La Confiance et la mise en ligne restent comme avant.
+- **Durées minimales** : un cycle dure au moins une minute, une ère au moins deux. Le bouton l'indique (« Réentraîner dans 34 s ») et les automates s'y plient aussi. Le Réentraînement ne remet pas le compte de l'ère à zéro.
+- **La Profondeur multiplie la production (×3 par Profondeur)**, plus les Échos. Un Écho dépensé en Réminiscence ou en déviation ne coûte donc plus de production : c'est une vraie monnaie.
+- **Descente à gain variable** : un Écho, plus un chaque fois que les Paradigmes doublent au-delà du seuil, 4 au plus. Le bouton annonce le gain (« Descendre à la Profondeur 2 (+2 Échos) »).
+- **Nouveau seuil de Descente** : 100 Paradigmes pour le premier univers, puis 250 × 1,15 par Profondeur (288 à la Profondeur 1, 1 012 à la Profondeur 10), au lieu de 100 × 1,2. Le panneau s'annonce au quart du seuil au lieu de la moitié.
+- Le Changement de paradigme laisse de quoi repartir comme le Réentraînement (Bagages compris), puisque l'arbre est gardé.
+
+### Automates
+
+- **Une chaîne, où chaque étage automatise celui d'en dessous** :
+  - Intendante (améliorations, recherches, et Théorèmes après le premier Changement de paradigme) au 2e Réentraînement ;
+  - Acheteuse (matériel) au 3e ;
+  - Réentraîneuse au 2e Changement de paradigme ;
+  - **Aiguilleuse**, nouvelle, à la première Descente : elle change de paradigme dès qu'une ère rapporte un Paradigme, avec l'architecture en place ou la dernière choisie.
+- **Les automates d'achat s'allument dès qu'ils sont obtenus.** Ceux qui réinitialisent (Réentraîneuse, Aiguilleuse) attendent que le joueur les allume, et l'onglet l'indique par « À allumer ». Un automate obtenu s'annonce en bas de l'écran.
+- La Mémoire réflexe disparaît : il n'y a plus d'arbre à racheter.
+
+### Interface
+
+- **Bouton « Tout dépenser »** dans l'arbre : les éléments dans l'ordre, puis les Théorèmes, Convergence d'abord.
+- Les panneaux Réentraînement, Paradigme et Descente disent les nouvelles règles (arbre gardé, durées minimales, Profondeur qui multiplie, gain en Échos).
+- Le texte de Distillation précise que son bonus dure jusqu'au Changement de paradigme.
+- L'entrée du journal « quarante et un jours » arrive au 5e Changement de paradigme au lieu du 3e : les premiers Changements s'enchaînent plus vite.
+
+### Rythme mesuré
+
+Avec `npm run mesurer`, sans Réminiscence (`mesures/2.0.0/`), comparé à la 1.9.3 :
+
+| Profil | Premier univers | dont temps devant le jeu | Réinitialisations à la main | Univers suivant |
+|---|---|---|---|---|
+| Toujours là | 1 h 40 (2 h 12) | 1 h 40 (2 h 12) | 22 (61) | 16 à 33 min (10 min à 1 h 06) |
+| 3 min toutes les 15 min | 2 h 00 (2 h 27) | 1 h 12 (1 h 39) | 13 (36) | 43 min (31 min à 1 h 15) |
+| Passif | 5 h 15 (5 h 01) | 54 min (1 h 07) | 13 (33) | 1 h à 2 h (3 h) |
+| Débutant, onglet fermé | 12 h 02 (16 h 02) | 38 min (50 min) | 14 (47) | 7 h à 9 h (6 h à 10 h) |
+| Absent, 5 min toutes les 8 h | 64 h (56 h) | 40 min (39 min) | 15 (44) | 32 h à 40 h (32 h à 40 h) |
+
+Après la première Descente, plus aucune réinitialisation à la main. Plus profond, joueur toujours là avec Réminiscences : environ 20 min par univers aux Profondeurs 4 et 5, 26 à 28 min aux Profondeurs 9 et 10, environ 1 h à la Profondeur 19. L'absent met une visite de plus (8 h) à finir son premier univers : ses Changements de paradigme attendent ses passages.
+
+Les durées visées se règlent dans `src/noyau/descente.ts` (`SEUIL_PROFOND`, `CROISSANCE_SEUIL`) ; aux Profondeurs moyennes, c'est la durée minimale d'une ère qui fixe la durée d'un univers.
+
+### Pour les parties en cours
+
+- La sauvegarde passe en version 13. L'ère en cours prend la durée du cycle en cours, et l'Aiguilleuse retient l'architecture en place, sinon la dernière adoptée.
+- Un automate d'achat déjà obtenu mais jamais allumé reste éteint : la migration ne change pas ce que le joueur avait choisi.
+- Une partie qui a plus de 4 Échos par Descente est refusée comme trafiquée (au lieu de plus d'un).
+
+### Outils
+
+- `npm run mesurer` compte les Changements de paradigme faits par l'Aiguilleuse (« 0 + 11 auto »). Mesures de cette version dans `mesures/2.0.0/`.
+- Les sauvegardes de référence (format 12) se relisent, se réécrivent en format 13, puis se relisent sans rien perdre.
+- Tests : planchers, prime de patience, Aiguilleuse, allumage par défaut, « Tout dépenser », migration 12 → 13. `npm test` passe de 351 à 364 tests.
+
+## 1.9.3 — 2026-12-04
+
+Première étape de la refonte du prestige (voir ANALYSE-PRESTIGE.md) : le jeu dit vrai et redémarre seul. Aucune règle de gain ne change, la sauvegarde non plus.
+
+### Corrigé
+
+- **La production restait à zéro après chaque Réentraînement**, automates allumés ou non, tant qu'on n'avait pas cliqué : plus aucun matériel n'était visible, donc l'Acheteuse n'achetait rien, et une absence avec la Veille s'arrêtait au premier Réentraînement. Chaque cycle, chaque ère et chaque univers repart maintenant avec de quoi payer le premier matériel (15 Calcul, ou les 1 000 de Bagages). Ce Calcul ne compte pas comme produit : il ne rapporte aucune Intuition. Tant que rien ne produit, l'Acheteuse prend le meilleur achat payable au lieu d'économiser.
+- **Fermer le jeu juste après une réinitialisation laissait toute l'absence à production nulle** : le rachat attendait le passage suivant des automates, une seconde plus tard. Les automates allumés (Mémoire réflexe, Intendante, Acheteuse) rachètent maintenant dans l'instant, que la réinitialisation vienne du joueur ou de la Réentraîneuse. Mesuré sur le joueur à 3 minutes par heure : une heure perdue dans 2 parties sur 5 au deuxième univers, plus aucune ensuite.
+- **Les trois panneaux mentaient sur ce qu'on perd.** Le Réentraînement n'annonçait pas la perte des Données et des Recherches, le Changement de paradigme celle des Théorèmes, et la Descente affirmait « Seul le journal te suit » alors que les Échos, les Réminiscences, les automates, les succès et les statistiques suivent aussi. Les trois textes « Perdu / Gagné / Gardé » sont maintenant tirés d'une table unique (`src/noyau/resets.ts`), qu'un test confronte au code champ par champ.
+- Après une Descente, l'arbre d'Intuitions et le panneau Changement de paradigme redevenaient cachés comme pour un nouveau joueur. Ils restent visibles.
+
+### Interface
+
+- **L'arbre d'Intuitions se montre avant le premier Réentraînement** : on voit ce que la première Intuition paiera (Mémoire des gestes, production ×3) avant d'effacer son cycle. Les cinq autres éléments apparaissent après.
+- Un élément de l'arbre affiche toujours son prix, même quand un prérequis manque : « 2 Intuitions · après Doigté » au lieu de « Demande : Doigté ».
+- Résonance affiche sa valeur du moment (« Production ×2,58 en ce moment ») au lieu de sa formule. Doigté précise « Base du clic ×5 ».
+- L'onglet « Prestige » s'appelle « Repartir », le panneau « Déploiement » s'appelle « En ligne » comme son onglet, et « Calcul cumulé » devient « Calcul produit dans ce cycle ».
+- L'onglet En ligne rappelle que les Données et les Recherches repartent de zéro à chaque Réentraînement.
+
+### Outils
+
+- **`npm run mesurer`** : un joueur simulé qui ne joue que lorsqu'il est là. Cinq profils (`acharne`, `regulier`, `passif`, `debutant`, `absent`), plusieurs graines, départ possible à une Profondeur donnée, et deux réglages pour comparer des règles de prestige (`--ratio`, `--part`). Hors visite, seuls les automates agissent, avec leur vrai plafond de 50 achats par passage ; onglet fermé, seul le gain hors-ligne compte. Par univers : durée, temps de présence, réinitialisations à la main et automatiques, plus longue panne de production, visites sans décision à prendre. Le joueur de `npm run simuler` ne change pas : il reste la référence d'avant.
+- **Cinq sauvegardes de référence** en format 12 dans `src/sauvegarde/references/`, jouées avec les règles de cette version (`npm run references`) : milieu de la première ère, 60 Paradigmes, Profondeur 3 avec Héritage et Veille, Profondeur 3 avec une déviation, Profondeur 6 après avoir choisi de rester. Un test vérifie qu'elles se lisent ; il servira de témoin aux migrations à venir.
+- Deux garde-fous de rythme de plus dans `npm test` (`outils/profils.test.ts`) : le débutant à 3 minutes par heure peut réentraîner à sa quatrième visite, et la première Descente du joueur toujours présent arrive entre 1 h 45 et 2 h 45. La suite de tests passe de 2 à une vingtaine de secondes.
+
 ## 1.9.2 — 2026-12-03
 
 ### Corrigé

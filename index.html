@@ -134,7 +134,7 @@
 
         <section id="deploiement" data-onglet="enligne" aria-labelledby="titre-deploiement" hidden>
           <div class="entete-section">
-            <h2 id="titre-deploiement">Déploiement</h2>
+            <h2 id="titre-deploiement">En ligne</h2>
             <span id="solde-donnees" class="compte"></span>
           </div>
           <div id="avant-deploiement">
@@ -161,6 +161,10 @@
               <h3 id="titre-recherche">Recherche</h3>
               <span id="compte-recherches" class="compte"></span>
             </div>
+            <p class="note">
+              Les Données et les Recherches durent toute l'ère : elles repartent de zéro au Changement de paradigme.
+              La Confiance reste.
+            </p>
             <ul id="liste-recherches" class="liste" aria-labelledby="titre-recherche"></ul>
           </div>
         </section>
@@ -171,12 +175,14 @@
           </div>
           <p id="explication-reentrainement" class="note"></p>
           <button id="reentrainer" class="secondaire" type="button">Réentraîner</button>
-          <div id="zone-arbre" hidden>
+          <div id="zone-arbre">
             <div class="entete-section">
               <h3 id="titre-arbre">Arbre d'Intuitions</h3>
               <span id="solde-intuitions" class="compte"></span>
+              <button id="tout-depenser" class="secondaire petit" type="button" hidden>Tout dépenser</button>
             </div>
             <ul id="liste-arbre" class="liste" aria-labelledby="titre-arbre"></ul>
+            <p id="suite-arbre" class="note" hidden></p>
           </div>
         </section>
 
@@ -215,8 +221,8 @@
               <span id="echos-disponibles" class="compte"></span>
             </div>
             <p class="note">
-              Ce que tu gardes d'un univers à l'autre, payé en Échos. Un Écho dépensé continue de multiplier ta
-              production.
+              Ce que tu gardes d'un univers à l'autre, payé en Échos. Un Écho dépensé est parti : c'est ta Profondeur
+              qui multiplie la production.
             </p>
             <ul id="liste-reminiscences" class="liste" aria-labelledby="titre-reminiscences"></ul>
           </div>
@@ -337,13 +343,13 @@
         type="button"
         class="onglet"
         data-onglet="prestige"
-        aria-label="Prestige : réentraînement, paradigme, descente"
+        aria-label="Repartir : réentraînement, paradigme, descente"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20 12a8 8 0 1 1-2.6-5.9" />
           <path d="M20 3.5v5h-5" />
         </svg>
-        <span class="libelle">Prestige</span>
+        <span class="libelle">Repartir</span>
         <span class="pastille" hidden></span>
       </button>
       <button type="button" class="onglet" data-onglet="succes" aria-label="Bilan : succès et statistiques">

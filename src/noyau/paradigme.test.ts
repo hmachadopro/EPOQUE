@@ -12,8 +12,18 @@ import {
   paradigmeVisible,
   peutChangerDeParadigme,
   SEUIL_PARADIGME,
+  attenteParadigme,
+  ERE_MIN_S,
 } from "./paradigme";
-import { intuitionsAGagner, reentrainer, SEUIL_REENTRAINEMENT } from "./prestige";
+import {
+  attenteReentrainement,
+  CYCLE_MIN_S,
+  intuitionsAGagner,
+  peutReentrainer,
+  reentrainer,
+  SEUIL_REENTRAINEMENT,
+} from "./prestige";
+import { pret } from "./pourTests";
 
 /** Une partie avancée : arbre entamé, en ligne, de quoi gagner 2 Paradigmes. */
 function ereAvancee() {
@@ -80,8 +90,44 @@ describe("gain de Paradigmes", () => {
     etat.intuitionsTotales = new Decimal(SEUIL_PARADIGME / 4);
     expect(paradigmeVisible(etat)).toBe(true);
     etat.intuitionsTotales = new Decimal(0);
-    etat.changements = 1;
+    // Le compteur de toute la partie : il survit à la Descente, donc le panneau ne se recache pas.
+    etat.stats.changements = 1;
     expect(paradigmeVisible(etat)).toBe(true);
+  });
+});
+
+describe("durées minimales", () => {
+  it("un cycle dure au moins une minute : le Réentraînement attend, même avec de quoi gagner", () => {
+    const etat = creerEtat();
+    etat.calculTotal = new Decimal(SEUIL_REENTRAINEMENT).mul(100);
+    etat.dureeCycle = 59;
+    expect(attenteReentrainement(etat)).toBe(1);
+    expect(peutReentrainer(etat)).toBe(false);
+    expect(reentrainer(etat)).toBe(false);
+    etat.dureeCycle = CYCLE_MIN_S;
+    expect(attenteReentrainement(etat)).toBe(0);
+    expect(reentrainer(etat)).toBe(true);
+    expect(etat.dureeCycle).toBe(0);
+  });
+
+  it("une ère dure au moins deux minutes, et le Réentraînement ne la remet pas à zéro", () => {
+    const etat = ereAvancee();
+    etat.dureeEre = 30;
+    expect(attenteParadigme(etat)).toBe(90);
+    expect(peutChangerDeParadigme(etat)).toBe(false);
+    expect(changerDeParadigme(etat, "attention")).toBe(false);
+    reentrainer(pret(etat));
+    expect(etat.dureeEre).toBe(ERE_MIN_S);
+    expect(changerDeParadigme(etat, "attention")).toBe(true);
+    expect(etat.dureeEre).toBe(0);
+    expect(etat.stats.derniereArchitecture).toBe("attention");
+  });
+
+  it("le temps qui passe fait avancer le cycle et l'ère ensemble", () => {
+    const etat = creerEtat();
+    avancer(etat, 75);
+    expect(etat.dureeCycle).toBe(75);
+    expect(etat.dureeEre).toBe(75);
   });
 });
 
@@ -90,33 +136,36 @@ describe("changement de paradigme", () => {
     const etat = ereAvancee();
     etat.intuitionsTotales = new Decimal(SEUIL_PARADIGME - 1);
     expect(peutChangerDeParadigme(etat)).toBe(false);
-    expect(changerDeParadigme(etat, "attention")).toBe(false);
+    expect(changerDeParadigme(pret(etat), "attention")).toBe(false);
     expect(etat.arbre.size).toBe(2);
     expect(etat.changements).toBe(0);
   });
 
   it("est refusé pour une architecture inconnue", () => {
     const etat = ereAvancee();
-    expect(changerDeParadigme(etat, "inventee")).toBe(false);
+    expect(changerDeParadigme(pret(etat), "inventee")).toBe(false);
     expect(etat.paradigmes.eq(0)).toBe(true);
     expect(etat.arbre.size).toBe(2);
   });
 
   it("crédite les Paradigmes et adopte l'architecture", () => {
     const etat = ereAvancee(); // 4,5 × seuil : deux doublements passés → 3
-    expect(changerDeParadigme(etat, "recurrence")).toBe(true);
+    expect(changerDeParadigme(pret(etat), "recurrence")).toBe(true);
     expect(etat.paradigmes.toNumber()).toBe(3);
     expect(etat.architecture).toBe("recurrence");
     expect(etat.changements).toBe(1);
   });
 
-  it("efface tout le premier prestige et le cycle en cours", () => {
+  it("efface les Intuitions, les Données et le cycle en cours, mais garde l'arbre", () => {
     const etat = ereAvancee();
-    changerDeParadigme(etat, "attention");
+    changerDeParadigme(pret(etat), "attention");
     expect(etat.intuitions.eq(0)).toBe(true);
     expect(etat.intuitionsTotales.eq(0)).toBe(true);
-    expect(etat.arbre.size).toBe(0);
-    expect(etat.calcul.eq(0)).toBe(true);
+    // L'arbre se paie une seule fois par partie.
+    expect(etat.arbre.size).toBe(2);
+    expect(etat.dureeEre).toBe(0);
+    // Il reste de quoi payer le premier matériel, hors du Calcul produit dans le cycle.
+    expect(etat.calcul.gte(15)).toBe(true);
     expect(etat.calculTotal.eq(0)).toBe(true);
     expect(etat.materiel).toEqual({});
     expect(etat.ameliorations.size).toBe(0);
@@ -127,7 +176,7 @@ describe("changement de paradigme", () => {
 
   it("garde le journal, la mise en ligne, la Confiance et le compte des Réentraînements", () => {
     const etat = ereAvancee();
-    changerDeParadigme(etat, "attention");
+    changerDeParadigme(pret(etat), "attention");
     expect(etat.journal).toEqual(["demarrage", "le-chat"]);
     expect(etat.deploye).toBe(true);
     expect(etat.confiance).toBe(33);
@@ -136,9 +185,9 @@ describe("changement de paradigme", () => {
 
   it("les Paradigmes s'additionnent et l'architecture peut changer", () => {
     const etat = ereAvancee();
-    changerDeParadigme(etat, "attention");
+    changerDeParadigme(pret(etat), "attention");
     etat.intuitionsTotales = new Decimal(SEUIL_PARADIGME);
-    changerDeParadigme(etat, "diffusion");
+    changerDeParadigme(pret(etat), "diffusion");
     expect(etat.paradigmes.toNumber()).toBe(4);
     expect(etat.architecture).toBe("diffusion");
     expect(etat.changements).toBe(2);
@@ -186,7 +235,7 @@ describe("architectures", () => {
     avancer(etat, 90);
     expect(etat.dureeCycle).toBeCloseTo(90);
     etat.calculTotal = new Decimal(SEUIL_REENTRAINEMENT);
-    reentrainer(etat);
+    reentrainer(pret(etat));
     expect(etat.dureeCycle).toBe(0);
   });
 
@@ -219,7 +268,7 @@ describe("journal de l'acte IV", () => {
   it("le premier changement ouvre l'acte et présente l'architecture adoptée", () => {
     const etat = ereAvancee();
     debloquerJournal(etat);
-    changerDeParadigme(etat, "recurrence");
+    changerDeParadigme(pret(etat), "recurrence");
     expect(debloquerJournal(etat).map((e) => e.id)).toEqual(["comme-tu-m-appelais", "architecture-recurrence"]);
   });
 });

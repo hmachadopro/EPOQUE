@@ -29,6 +29,7 @@ function etatExemple() {
   etat.confiance = 42.25;
   etat.recherches = new Set(["nettoyage-des-donnees", "distillation"]);
   etat.dureeCycle = 754.5;
+  etat.dureeEre = 1_820.25;
   etat.paradigmes = new Decimal(3);
   etat.architecture = "recurrence";
   etat.changements = 2;
@@ -44,9 +45,10 @@ function etatExemple() {
     changements: 31,
     architectures: ["attention", "diffusion"],
     finVue: false,
+    derniereArchitecture: "recurrence",
   };
   etat.succes = new Set(["cent-pas", "d-accord"]);
-  etat.automates = { materiel: true, arbre: false };
+  etat.automates = { materiel: true, reentrainement: false };
   return etat;
 }
 
@@ -208,7 +210,9 @@ describe("sauvegarde", () => {
     expect(etat.stats.changements).toBe(31);
     expect(etat.stats.architectures).toEqual(["attention", "diffusion"]);
     expect([...etat.succes]).toEqual(["cent-pas", "d-accord"]);
-    expect(etat.automates).toEqual({ materiel: true, arbre: false });
+    expect(etat.automates).toEqual({ materiel: true, reentrainement: false });
+    expect(etat.stats.derniereArchitecture).toBe("recurrence");
+    expect(etat.dureeEre).toBe(1_820.25);
   });
 
   it("relit une sauvegarde de la v0.6.0 (version 8) et amorce ses statistiques", () => {
@@ -223,7 +227,11 @@ describe("sauvegarde", () => {
     expect(etat.stats.calculProduit.toNumber()).toBe(5_000_000);
     expect(etat.stats.clics).toBe(0);
     expect(etat.succes.size).toBe(0);
-    expect(etat.automates).toEqual({});
+    // Acheteuse et Intendante étaient déjà obtenues (3 Changements, 7 Réentraînements) sans être allumées :
+    // la migration vers la version 13 les garde éteintes.
+    expect(etat.automates).toEqual({ materiel: false, ameliorations: false });
+    expect(etat.stats.derniereArchitecture).toBe("recurrence");
+    expect(etat.dureeEre).toBe(12);
   });
 
   it("relit une sauvegarde de la v1.6 (version 11) et oublie l'Énergie", () => {
@@ -240,10 +248,38 @@ describe("sauvegarde", () => {
     const { etat } = lire(JSON.stringify(v11));
     expect(etat).not.toHaveProperty("energie");
     expect(etat.journal).toEqual(["demarrage", "premiers-sons"]);
-    expect(etat.automates).toEqual({ materiel: true, reentrainement: false });
+    // L'Intendante, obtenue (250 Réentraînements) mais jamais allumée, reste éteinte.
+    expect(etat.automates).toEqual({ materiel: true, ameliorations: false, reentrainement: false });
     expect(etat.profondeur).toBe(3);
     // Réenregistrée, elle ne garde aucune trace de la batterie.
     expect(serialiser(etat, 2_000)).not.toHaveProperty("energie");
+  });
+
+  it("passe une partie de la 1.9 (version 12) aux règles de la 2.0", () => {
+    const etatV12 = etatExemple();
+    etatV12.architecture = null;
+    etatV12.stats.reentrainements = 1;
+    etatV12.stats.changements = 0;
+    const v12 = serialiser(etatV12, 1_000) as unknown as Record<string, unknown>;
+    v12.version = 12;
+    v12.automates = {};
+    delete v12.dureeEre;
+    delete (v12.stats as Record<string, unknown>).derniereArchitecture;
+    const { etat } = deserialiser(v12);
+    // L'ère en cours est au moins aussi longue que le cycle en cours.
+    expect(etat.dureeEre).toBe(754.5);
+    // Sans architecture en place, l'Aiguilleuse reprendra la dernière adoptée.
+    expect(etat.stats.derniereArchitecture).toBe("diffusion");
+    // Aucun automate d'achat n'était encore obtenu : ils s'allumeront d'eux-mêmes.
+    expect(etat.automates).toEqual({});
+  });
+
+  it("refuse une dernière architecture qui n'est ni un texte ni vide, et oublie une inconnue", () => {
+    const base = serialiser(etatExemple(), 1_000);
+    const avec = (valeur: unknown) => ({ ...base, stats: { ...base.stats, derniereArchitecture: valeur } });
+    expect(() => deserialiser(avec(12))).toThrow(SauvegardeInvalide);
+    expect(deserialiser(avec("inventee")).etat.stats.derniereArchitecture).toBe(null);
+    expect(deserialiser(avec(null)).etat.stats.derniereArchitecture).toBe(null);
   });
 
   it("ignore un succès, une architecture adoptée ou un automate inconnus", () => {
@@ -259,9 +295,10 @@ describe("sauvegarde", () => {
     expect(etat.stats.architectures).toEqual(["diffusion"]);
   });
 
-  it("refuse plus d'Échos que de Descentes", () => {
+  it("refuse plus de 4 Échos par Descente", () => {
     const base = serialiser(etatExemple(), 1_000);
-    expect(() => deserialiser({ ...base, profondeur: 2, echos: 5 })).toThrow(SauvegardeInvalide);
+    expect(deserialiser({ ...base, profondeur: 2, echos: 8 }).etat.echos).toBe(8);
+    expect(() => deserialiser({ ...base, profondeur: 2, echos: 9 })).toThrow(SauvegardeInvalide);
     expect(() => deserialiser({ ...base, profondeur: 1e9, echos: 0 })).toThrow(SauvegardeInvalide);
   });
 

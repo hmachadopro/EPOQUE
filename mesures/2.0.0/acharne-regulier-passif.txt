@@ -1,0 +1,50 @@
+Jusqu'à la Profondeur 2, 24 h au plus, 5 graine(s) à partir de 20261202, ratio 1, part 0.5.
+
+── acharne : toujours là, 3 clics/s pendant les 10 premières minutes de chaque cycle (130 s de calcul)
+graine    univers  durée   prêt après  présence  visites  clics  réentr. main  réentr. auto  paradigmes   prod. nulle  plus longue panne  plus long cycle  visites vides
+--------  -------  ------  ----------  --------  -------  -----  ------------  ------------  -----------  -----------  -----------------  ---------------  -------------
+20261202  P0       1 h 40  1 h 40      1 h 40    —        12408  14            15            7            6 s          4 s                36 min           —            
+20261202  P1       33 min  33 min      33 min    —        5886   0             27            0 + 11 auto  0 s          0 s                3 min            —            
+20261203  P0       1 h 40  1 h 40      1 h 40    —        12408  14            15            7            6 s          4 s                36 min           —            
+20261203  P1       22 min  22 min      22 min    —        3999   0             22            0 + 10 auto  0 s          0 s                1 min            —            
+20261204  P0       1 h 40  1 h 40      1 h 40    —        12408  14            15            7            6 s          4 s                36 min           —            
+20261204  P1       16 min  16 min      16 min    —        2880   0             16            0 + 8 auto   0 s          0 s                1 min            —            
+20261205  P0       1 h 40  1 h 40      1 h 40    —        12408  14            15            7            6 s          4 s                36 min           —            
+20261205  P1       22 min  22 min      22 min    —        3999   0             22            0 + 10 auto  0 s          0 s                1 min            —            
+20261206  P0       1 h 40  1 h 40      1 h 40    —        12408  14            15            7            6 s          4 s                36 min           —            
+20261206  P1       16 min  16 min      16 min    —        2880   0             16            0 + 8 auto   0 s          0 s                1 min            —            
+
+── regulier : toujours là jusqu'à l'Acheteuse, puis 3 min toutes les 15 min (1 min de clics), onglet ouvert (132 s de calcul)
+graine    univers  durée   prêt après  présence  visites  clics  réentr. main  réentr. auto  paradigmes   prod. nulle  plus longue panne  plus long cycle  visites vides
+--------  -------  ------  ----------  --------  -------  -----  ------------  ------------  -----------  -----------  -----------------  ---------------  -------------
+20261202  P0       2 h 00  2 h 00      1 h 12    3470     7374   6             30            6            6 s          4 s                36 min           3463         
+20261202  P1       43 min  43 min      7 min     3        1269   0             34            0 + 14 auto  0 s          0 s                3 min            2            
+20261203  P0       2 h 00  2 h 00      1 h 12    3470     7374   6             30            6            6 s          4 s                36 min           3463         
+20261203  P1       43 min  31 min      7 min     3        1269   0             42            0 + 18 auto  0 s          0 s                1 min            2            
+20261204  P0       2 h 00  2 h 00      1 h 12    3470     7374   6             30            6            6 s          4 s                36 min           3463         
+20261204  P1       43 min  33 min      7 min     3        1269   0             42            0 + 20 auto  0 s          0 s                2 min            2            
+20261205  P0       2 h 00  2 h 00      1 h 12    3470     7374   6             30            6            6 s          4 s                36 min           3463         
+20261205  P1       43 min  31 min      7 min     3        1269   0             42            0 + 18 auto  0 s          0 s                1 min            2            
+20261206  P0       2 h 00  2 h 00      1 h 12    3470     7374   6             30            6            6 s          4 s                36 min           3463         
+20261206  P1       43 min  33 min      7 min     3        1269   0             42            0 + 20 auto  0 s          0 s                2 min            2            
+
+── passif : 5 min toutes les 15 min jusqu'à l'Acheteuse, puis 3 min par heure, onglet ouvert, 1 clic/s (525 s de calcul)
+graine    univers  durée   prêt après  présence  visites  clics  réentr. main  réentr. auto  paradigmes   prod. nulle  plus longue panne  plus long cycle  visites vides
+--------  -------  ------  ----------  --------  -------  -----  ------------  ------------  -----------  -----------  -----------------  ---------------  -------------
+20261202  P0       5 h 15  5 h 15      54 min    13       1080   7             63            5            16 s         14 s               1 h 05           6            
+20261202  P1       2 h 00  1 h 21      6 min     2        0      0             106           0 + 45 auto  0 s          0 s                4 min            1            
+20261203  P0       5 h 15  5 h 15      54 min    13       1080   7             63            5            16 s         14 s               1 h 05           6            
+20261203  P1       1 h 00  34 min      3 min     1        0      0             59            0 + 28 auto  0 s          0 s                1 min            0            
+20261204  P0       5 h 15  5 h 15      54 min    13       1080   7             63            5            16 s         14 s               1 h 05           6            
+20261204  P1       2 h 00  1 h 21      6 min     2        0      0             106           0 + 45 auto  0 s          0 s                4 min            1            
+20261205  P0       5 h 15  5 h 15      54 min    13       1080   7             63            5            16 s         14 s               1 h 05           6            
+20261205  P1       1 h 00  34 min      3 min     1        0      0             59            0 + 28 auto  0 s          0 s                1 min            0            
+20261206  P0       5 h 15  5 h 15      54 min    13       1080   7             63            5            16 s         14 s               1 h 05           6            
+20261206  P1       2 h 00  1 h 21      6 min     2        0      0             106           0 + 45 auto  0 s          0 s                4 min            1            
+
+── Synthèse (médiane [du plus court au plus long] sur les graines)
+profil    1er Réentraînement        1er paradigme             Réentraîneuse             univers P0                dont présence             resets à la main  plus longue panne   univers P1              
+--------  ------------------------  ------------------------  ------------------------  ------------------------  ------------------------  ----------------  ------------------  ------------------------
+acharne   36 min [36 min à 36 min]  1 h 16 [1 h 16 à 1 h 16]  1 h 25 [1 h 25 à 1 h 25]  1 h 40 [1 h 40 à 1 h 40]  1 h 40 [1 h 40 à 1 h 40]  22 [22 à 22]      4 s [4 s à 4 s]     22 min [16 min à 33 min]
+regulier  36 min [36 min à 36 min]  1 h 13 [1 h 13 à 1 h 13]  1 h 28 [1 h 28 à 1 h 28]  2 h 00 [2 h 00 à 2 h 00]  1 h 12 [1 h 12 à 1 h 12]  13 [13 à 13]      4 s [4 s à 4 s]     43 min [43 min à 43 min]
+passif    1 h 05 [1 h 05 à 1 h 05]  2 h 17 [2 h 17 à 2 h 17]  3 h 15 [3 h 15 à 3 h 15]  5 h 15 [5 h 15 à 5 h 15]  54 min [54 min à 54 min]  13 [13 à 13]      14 s [14 s à 14 s]  2 h 00 [1 h 00 à 2 h 00]

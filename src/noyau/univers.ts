@@ -1,6 +1,6 @@
 import Decimal from "break_eternity.js";
 import { CHAMPS_ADDITIFS, type Loi, LOIS, type Modificateurs, SANS_LOI } from "../contenu/lois";
-import { deviationDe, facteurEcho } from "./echos";
+import { deviationDe, facteurProfondeur } from "./echos";
 import type { EtatJeu } from "./etat";
 
 /**
@@ -90,7 +90,7 @@ export function modificateurs(etat: EtatJeu): Modificateurs {
   return univers(etat).modificateurs;
 }
 
-/** Bonus de production des Échos : ×3 par Écho, davantage avec la Réminiscence « Écho long ». */
-export function multiplicateurEchos(etat: EtatJeu): Decimal {
-  return etat.echos > 0 ? Decimal.pow(facteurEcho(etat), etat.echos) : new Decimal(1);
+/** Bonus de production de la Profondeur : ×3 par Profondeur, davantage avec la Réminiscence « Écho long ». */
+export function multiplicateurProfondeur(etat: EtatJeu): Decimal {
+  return etat.profondeur > 0 ? Decimal.pow(facteurProfondeur(etat), etat.profondeur) : new Decimal(1);
 }

@@ -51,6 +51,7 @@ export function avancer(etat: EtatJeu, dtSecondes: number): void {
     gagner(etat, productionParSeconde(etat).mul(duree));
     avancerDeploiement(etat, duree);
     etat.dureeCycle += duree;
+    etat.dureeEre += duree;
   }
 }
 

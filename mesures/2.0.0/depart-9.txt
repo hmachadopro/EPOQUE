@@ -1,0 +1,27 @@
+Jusqu'à la Profondeur 11, 60 h au plus, 3 graine(s) à partir de 20261202, départ fabriqué à la Profondeur 9, avec Réminiscences, ratio 1, part 0.5.
+
+── acharne : toujours là, 3 clics/s pendant les 10 premières minutes de chaque cycle (475 s de calcul)
+graine    univers  durée   prêt après  présence  visites  clics  réentr. main  réentr. auto  paradigmes   prod. nulle  plus longue panne  plus long cycle  visites vides
+--------  -------  ------  ----------  --------  -------  -----  ------------  ------------  -----------  -----------  -----------------  ---------------  -------------
+20261202  P9       26 min  26 min      26 min    —        4680   0             26            0 + 13 auto  0 s          0 s                1 min            —            
+20261202  P10      28 min  28 min      28 min    —        5040   0             28            0 + 14 auto  0 s          0 s                1 min            —            
+20261203  P9       26 min  26 min      26 min    —        4680   0             26            0 + 13 auto  0 s          0 s                1 min            —            
+20261203  P10      28 min  28 min      28 min    —        5040   0             28            0 + 14 auto  0 s          0 s                1 min            —            
+20261204  P9       24 min  24 min      24 min    —        4320   0             24            0 + 12 auto  0 s          0 s                1 min            —            
+20261204  P10      26 min  26 min      26 min    —        4680   0             26            0 + 13 auto  0 s          0 s                1 min            —            
+
+── regulier : toujours là jusqu'à l'Acheteuse, puis 3 min toutes les 15 min (1 min de clics), onglet ouvert (151 s de calcul)
+graine    univers  durée   prêt après  présence  visites  clics  réentr. main  réentr. auto  paradigmes   prod. nulle  plus longue panne  plus long cycle  visites vides
+--------  -------  ------  ----------  --------  -------  -----  ------------  ------------  -----------  -----------  -----------------  ---------------  -------------
+20261202  P9       30 min  30 min      6 min     3        1083   0             30            0 + 15 auto  0 s          0 s                1 min            2            
+20261202  P10      45 min  36 min      9 min     3        1620   0             45            0 + 22 auto  0 s          0 s                1 min            2            
+20261203  P9       30 min  28 min      6 min     3        1083   0             30            0 + 15 auto  0 s          0 s                1 min            2            
+20261203  P10      32 min  32 min      8 min     2        1440   0             32            0 + 16 auto  0 s          0 s                1 min            1            
+20261204  P9       32 min  32 min      8 min     3        1440   0             32            0 + 16 auto  0 s          0 s                1 min            2            
+20261204  P10      43 min  38 min      7 min     3        1263   0             43            0 + 21 auto  0 s          0 s                1 min            2            
+
+── Synthèse (médiane [du plus court au plus long] sur les graines)
+profil    1er Réentraînement     1er paradigme          Réentraîneuse    univers P9                dont présence             resets à la main  plus longue panne  univers P10             
+--------  ---------------------  ---------------------  ---------------  ------------------------  ------------------------  ----------------  -----------------  ------------------------
+acharne   1 min [1 min à 1 min]  2 min [2 min à 2 min]  1 s [1 s à 1 s]  26 min [24 min à 26 min]  26 min [24 min à 26 min]  1 [1 à 1]         0 s [0 s à 0 s]    28 min [26 min à 28 min]
+regulier  1 min [1 min à 1 min]  2 min [2 min à 2 min]  1 s [1 s à 1 s]  30 min [30 min à 32 min]  6 min [6 min à 8 min]     1 [1 à 1]         0 s [0 s à 0 s]    43 min [32 min à 45 min]

@@ -75,7 +75,8 @@ describe("prochain objectif", () => {
     const etat = creerEtat();
     etat.reentrainements = 1;
     etat.calculTotal = new Decimal(0);
-    expect(prochainObjectif(etat)).toBeNull();
+    // Depuis la 1.9.3, le Portable est de nouveau en vue dès le début du cycle.
+    expect(prochainObjectif(etat)?.libelle).toBe("Portable d'occasion");
     etat.materiel = { portable: 1 };
     etat.calculTotal = new Decimal(5);
     expect(prochainObjectif(etat)?.libelle).not.toContain("Intuition");

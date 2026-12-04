@@ -5,6 +5,7 @@ import { GENERATEURS } from "../contenu/generateurs";
 import { ARBRE } from "../contenu/intuitions";
 import { JOURNAL } from "../contenu/journal";
 import { SUCCES } from "../contenu/succes";
+import { THEOREMES } from "../contenu/theoremes";
 import { avancer, entrainer } from "./actions";
 import {
   acheterMeilleurMateriel,
@@ -22,8 +23,10 @@ import { descendre, SEUIL_DESCENTE } from "./descente";
 import { creerEtat, quantite } from "./etat";
 import { productionParSeconde } from "./materiel";
 import { changerDeParadigme, SEUIL_PARADIGME } from "./paradigme";
-import { reentrainer, SEUIL_REENTRAINEMENT } from "./prestige";
+import { depenserIntuitions, reentrainer, SEUIL_REENTRAINEMENT } from "./prestige";
+import { peutAcheterTheoreme, totalNiveauxTheoremes } from "./theoremes";
 import { BONUS_PAR_SUCCES, debloquerSucces, multiplicateurSucces } from "./succes";
+import { pret } from "./pourTests";
 
 const succes = (id: string) => {
   const trouve = SUCCES.find((s) => s.id === id);
@@ -55,7 +58,7 @@ describe("statistiques", () => {
     avancer(etat, 3600);
     const produit = etat.stats.calculProduit;
     expect(produit.gte(SEUIL_REENTRAINEMENT)).toBe(true);
-    expect(reentrainer(etat)).toBe(true);
+    expect(reentrainer(pret(etat))).toBe(true);
     expect(etat.calculTotal.eq(0)).toBe(true);
     expect(etat.stats.calculProduit.eq(produit)).toBe(true);
     expect(etat.stats.reentrainements).toBe(1);
@@ -65,7 +68,7 @@ describe("statistiques", () => {
     const etat = creerEtat();
     for (const architecture of ["attention", "attention", "diffusion"]) {
       etat.intuitionsTotales = new Decimal(SEUIL_PARADIGME);
-      changerDeParadigme(etat, architecture);
+      changerDeParadigme(pret(etat), architecture);
     }
     expect(etat.stats.changements).toBe(3);
     expect(etat.stats.architectures).toEqual(["attention", "diffusion"]);
@@ -179,36 +182,24 @@ describe("automates", () => {
     expect(etat.automates).toEqual({});
   });
 
-  it("se débloquent chacun par sa propre étape", () => {
+  it("s'éteignent et se rallument, et ne travaillent qu'allumés", () => {
     const etat = creerEtat();
-    etat.stats.reentrainements = 5;
-    expect(automate("ameliorations").debloque(etat)).toBe(true);
-    expect(automate("materiel").debloque(etat)).toBe(false);
-    etat.stats.changements = 1;
-    expect(automate("materiel").debloque(etat)).toBe(true);
-    expect(automate("arbre").debloque(etat)).toBe(false);
-    etat.profondeur = 1;
-    expect(automate("arbre").debloque(etat)).toBe(true);
-  });
-
-  it("s'allument et s'éteignent, et ne travaillent qu'allumés", () => {
-    const etat = creerEtat();
-    etat.stats.changements = 1;
+    etat.stats.reentrainements = 3; // l'Acheteuse est obtenue, et allumée d'elle-même
     etat.calcul = new Decimal(1_000);
     etat.calculTotal = new Decimal(1_000);
-    agirAutomates(etat);
-    expect(etat.materiel).toEqual({});
-
-    expect(basculerAutomate(etat, automate("materiel"))).toBe(true);
-    expect(automateActif(etat, automate("materiel"))).toBe(true);
     agirAutomates(etat);
     expect(Object.keys(etat.materiel).length).toBeGreaterThan(0);
 
     const apres = { ...etat.materiel };
-    basculerAutomate(etat, automate("materiel"));
+    expect(basculerAutomate(etat, automate("materiel"))).toBe(true);
+    expect(automateActif(etat, automate("materiel"))).toBe(false);
     etat.calcul = new Decimal(1e9);
     agirAutomates(etat);
     expect(etat.materiel).toEqual(apres);
+
+    basculerAutomate(etat, automate("materiel"));
+    agirAutomates(etat);
+    expect(etat.materiel).not.toEqual(apres);
   });
 
   it("un réglage allumé ne sert à rien si l'automate n'est pas débloqué", () => {
@@ -272,8 +263,7 @@ describe("automates", () => {
 
   it("l'intendante achète améliorations et recherches abordables", () => {
     const etat = creerEtat();
-    etat.stats.reentrainements = 5;
-    basculerAutomate(etat, automate("ameliorations"));
+    etat.stats.reentrainements = 2; // l'Intendante est obtenue, et allumée d'elle-même
     etat.calcul = new Decimal(2_000);
     etat.calculTotal = new Decimal(2_000);
     etat.deploye = true;
@@ -287,25 +277,36 @@ describe("automates", () => {
     expect(etat.ameliorations.size).toBeLessThan(AMELIORATIONS.length);
   });
 
-  it("la mémoire réflexe rachète l'arbre dans l'ordre, sans toucher aux Théorèmes", () => {
+  it("« Tout dépenser » prend l'arbre dans l'ordre, puis les Théorèmes, Convergence d'abord", () => {
     const etat = creerEtat();
-    etat.profondeur = 1;
-    basculerAutomate(etat, automate("arbre"));
     etat.intuitions = new Decimal(3);
-    agirAutomates(etat);
+    expect(depenserIntuitions(etat)).toBe(3);
     expect([...etat.arbre]).toEqual(["memoire-des-gestes", "doigte", "reve-eveille"]);
     expect(etat.intuitions.toNumber()).toBe(0);
+    expect(depenserIntuitions(etat)).toBe(0);
     etat.intuitions = new Decimal(1_000);
-    agirAutomates(etat);
+    depenserIntuitions(etat);
     expect(etat.arbre.size).toBe(ARBRE.length);
+    expect(etat.theoremes.convergence ?? 0).toBeGreaterThan(0);
+    // Il ne reste pas de quoi payer le moins cher des Théorèmes.
+    expect(THEOREMES.some((theoreme) => peutAcheterTheoreme(etat, theoreme))).toBe(false);
+  });
+
+  it("l'Intendante ne prend les Théorèmes qu'après le premier Changement de paradigme", () => {
+    const etat = creerEtat();
+    etat.stats.reentrainements = 2;
+    etat.arbre = new Set(ARBRE.map((noeud) => noeud.id));
+    etat.intuitions = new Decimal(100);
+    agirAutomates(etat);
     expect(etat.theoremes).toEqual({});
-    expect(etat.intuitions.toNumber()).toBe(1_000 - 7);
+    etat.stats.changements = 1;
+    agirAutomates(etat);
+    expect(totalNiveauxTheoremes(etat)).toBeGreaterThan(0);
   });
 
   it("l'acheteuse fait avancer une partie toute seule", () => {
     const etat = creerEtat();
-    etat.stats.changements = 1;
-    basculerAutomate(etat, automate("materiel"));
+    etat.stats.reentrainements = 3;
     etat.calcul = new Decimal(15);
     etat.calculTotal = new Decimal(15);
     for (let t = 0; t < 600; t++) {

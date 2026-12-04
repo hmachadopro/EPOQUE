@@ -9,6 +9,7 @@ import { RECHERCHES } from "../contenu/recherches";
 import { creerEtat } from "./etat";
 import { debloquerJournal, entreeJournal } from "./journal";
 import { reentrainer, SEUIL_REENTRAINEMENT } from "./prestige";
+import { pret } from "./pourTests";
 
 describe("journal", () => {
   it("s'ouvre sur le démarrage du script, et rien d'autre", () => {
@@ -78,7 +79,7 @@ describe("journal", () => {
     etat.calculTotal = new Decimal(SEUIL_REENTRAINEMENT);
     debloquerJournal(etat);
     const avant = etat.journal.length;
-    reentrainer(etat);
+    reentrainer(pret(etat));
     expect(debloquerJournal(etat).map((e) => e.id)).toEqual(["j-etais-d-accord", "reveil"]);
     expect(etat.journal.length).toBe(avant + 2);
     // Le cumul est revenu à zéro : rien de déjà lu ne réapparaît.

@@ -17,7 +17,7 @@ import { idJournalValide } from "../noyau/journal";
  * Version du schéma de sauvegarde. À chaque changement de forme :
  * incrémenter, puis ajouter dans MIGRATIONS la fonction qui convertit l'ancienne version.
  */
-export const VERSION = 12;
+export const VERSION = 13;
 
 export interface Sauvegarde {
   version: number;
@@ -37,6 +37,7 @@ export interface Sauvegarde {
   confiance: number;
   recherches: string[];
   dureeCycle: number;
+  dureeEre: number;
   paradigmes: string;
   architecture: string | null;
   changements: number;
@@ -56,6 +57,7 @@ export interface Sauvegarde {
     changements: number;
     architectures: string[];
     finVue: boolean;
+    derniereArchitecture: string | null;
   };
   succes: string[];
   automates: Record<string, boolean>;
@@ -121,12 +123,35 @@ const MIGRATIONS: Migrations = {
     const { energie: _energie, ...reste } = ancienne;
     return reste;
   },
+  // v12 → v13 (version 2.0.0) : durée de l'ère, dernière architecture et automates allumés à l'obtention.
+  12: (ancienne) => {
+    const stats = typeof ancienne.stats === "object" && ancienne.stats !== null ? (ancienne.stats as Brut) : null;
+    const architectures = Array.isArray(stats?.architectures) ? (stats.architectures as unknown[]) : [];
+    const derniere = typeof ancienne.architecture === "string" ? ancienne.architecture : (architectures.at(-1) ?? null);
+    // L'ère en cours dure au moins autant que le cycle en cours : c'est tout ce que l'on en sait.
+    const dureeEre = typeof ancienne.dureeCycle === "number" ? ancienne.dureeCycle : 0;
+    // Sans réglage, un automate d'achat est maintenant allumé. Ceux que l'ancienne partie avait déjà
+    // obtenus sans les allumer restent éteints : rien ne s'allume dans le dos du joueur.
+    const automates =
+      typeof ancienne.automates === "object" && ancienne.automates !== null ? { ...(ancienne.automates as Brut) } : {};
+    const compteur = (champ: string) => (typeof stats?.[champ] === "number" ? (stats[champ] as number) : 0);
+    if (automates.materiel === undefined && compteur("changements") >= 1) automates.materiel = false;
+    if (automates.ameliorations === undefined && compteur("reentrainements") >= 5) automates.ameliorations = false;
+    return {
+      ...ancienne,
+      dureeEre,
+      automates,
+      stats: stats ? { ...stats, derniereArchitecture: derniere } : ancienne.stats,
+    };
+  },
 };
 
 /** Les graines tiennent sur 31 bits. */
 export const GRAINE_MAX = 2 ** 31;
-/** Garde-fou pour les sauvegardes importées : chaque Écho triple la production. */
+/** Garde-fou pour les sauvegardes importées : chaque Profondeur triple la production. */
 const PROFONDEUR_MAX = 1_000_000;
+/** Une Descente rapporte au plus 4 Échos (1, plus la prime de patience). */
+const ECHOS_MAX_PAR_DESCENTE = 4;
 
 function lireEntier(valeur: unknown, champ: string): number {
   if (typeof valeur !== "number" || !Number.isSafeInteger(valeur) || valeur < 0) {
@@ -167,6 +192,7 @@ export function serialiser(etat: EtatJeu, maintenant: number): Sauvegarde {
     confiance: etat.confiance,
     recherches: [...etat.recherches],
     dureeCycle: etat.dureeCycle,
+    dureeEre: etat.dureeEre,
     paradigmes: etat.paradigmes.toString(),
     architecture: etat.architecture,
     changements: etat.changements,
@@ -185,6 +211,7 @@ export function serialiser(etat: EtatJeu, maintenant: number): Sauvegarde {
       changements: etat.stats.changements,
       architectures: [...etat.stats.architectures],
       finVue: etat.stats.finVue,
+      derniereArchitecture: etat.stats.derniereArchitecture,
     },
     succes: [...etat.succes],
     automates: { ...etat.automates },
@@ -292,6 +319,7 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
   }
 
   etat.dureeCycle = lireDuree(brut.dureeCycle, "dureeCycle");
+  etat.dureeEre = lireDuree(brut.dureeEre, "dureeEre");
   etat.paradigmes = lireDecimal(brut.paradigmes, "paradigmes");
   etat.changements = lireEntier(brut.changements, "changements");
 
@@ -316,8 +344,8 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
   etat.graine = lireEntier(brut.graine, "graine") % GRAINE_MAX;
   etat.profondeur = lireEntier(brut.profondeur, "profondeur");
   etat.echos = lireEntier(brut.echos, "echos");
-  // On ne reçoit qu'un Écho par Descente : une sauvegarde qui en annonce davantage a été trafiquée.
-  if (etat.profondeur > PROFONDEUR_MAX || etat.echos > etat.profondeur) {
+  // On ne reçoit pas plus de 4 Échos par Descente : une sauvegarde qui en annonce davantage a été trafiquée.
+  if (etat.profondeur > PROFONDEUR_MAX || etat.echos > ECHOS_MAX_PAR_DESCENTE * etat.profondeur) {
     throw new SauvegardeInvalide("Profondeur ou Échos incorrects.");
   }
 
@@ -377,6 +405,12 @@ export function deserialiser(donnees: unknown): { etat: EtatJeu; horodatage: num
   etat.stats.architectures = ARCHITECTURES.map((a) => a.id).filter((id) => adoptees.includes(id));
   if (typeof s.finVue !== "boolean") throw new SauvegardeInvalide("Champ « stats.finVue » incorrect.");
   etat.stats.finVue = s.finVue;
+  const derniere = s.derniereArchitecture;
+  if (derniere !== null && typeof derniere !== "string") {
+    throw new SauvegardeInvalide("Champ « stats.derniereArchitecture » incorrect.");
+  }
+  // Une architecture retirée du jeu est oubliée : l'Aiguilleuse attendra le prochain choix du joueur.
+  etat.stats.derniereArchitecture = ARCHITECTURES.some((a) => a.id === derniere) ? derniere : null;
 
   const obtenus = lireListe(brut.succes, "succes");
   for (const succes of SUCCES) {
